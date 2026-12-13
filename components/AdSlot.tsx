@@ -1,0 +1,35 @@
+interface AdSlotProps {
+  /** 추후 Google AdSense 승인 후 발급되는 data-ad-slot 식별자 */
+  slotId: string;
+  /** 접근성 및 슬롯 구분용 라벨 */
+  label?: string;
+  className?: string;
+}
+
+/**
+ * Google AdSense 디스플레이 광고 슬롯 (CLS 방지 고정 높이 min-h-[100px]).
+ *
+ * 광고 청정구역 규칙 (DESIGN.md §4):
+ * - Step 1~3 사진 선택, 크롭, 저장 버튼 바로 위/아래에는 절대 배치하지 않는다.
+ * - 오직 Step 3 완료 화면 최하단(버튼 영역 아래) 및 하단 SEO 가이드 영역 사이에만 배치한다.
+ */
+export function AdSlot({
+  slotId,
+  label = "광고 영역",
+  className = "",
+}: AdSlotProps) {
+  return (
+    <aside
+      aria-label={label}
+      data-ad-slot={slotId}
+      className={`flex min-h-[100px] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/80 px-4 py-4 text-center ${className}`}
+    >
+      <span className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+        AD · SPONSORED
+      </span>
+      <p className="mt-1 text-xs text-slate-400">
+        무료 로컬 이미지 변환 서비스 운영을 위한 광고 영역입니다
+      </p>
+    </aside>
+  );
+}

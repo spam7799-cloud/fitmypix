@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://fitmypix.com"),
+  title: {
+    default: "FitMyPix — 제출처별 사진 크기·용량 원클릭 맞춤",
+    template: "%s | FitMyPix",
+  },
+  description:
+    "여권, 주민등록증, 국가시험, 해외 비자, K-ETA, 실손보험 영수증까지. 서버 전송 없이 브라우저에서 100% 안전하게 사진 픽셀과 용량(KB)을 맞추세요.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="ko">
+      <head>
+        <link
+          rel="stylesheet"
+          as="style"
+          crossOrigin="anonymous"
+          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+        />
+      </head>
+      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
+        <Header />
+        <div className="flex-1">{children}</div>
+        <Footer />
+      </body>
+    </html>
+  );
+}
