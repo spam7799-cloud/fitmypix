@@ -11,6 +11,11 @@ export const metadata: Metadata = {
   },
   description:
     "여권, 주민등록증, 국가시험, 해외 비자, K-ETA, 실손보험 영수증까지. 서버 전송 없이 브라우저에서 100% 안전하게 사진 픽셀과 용량(KB)을 맞추세요.",
+  verification: {
+    other: {
+      "naver-site-verification": "9e66f68a42b7eb021cb6e0275c2e2e9511e6a474",
+    },
+  },
 };
 
 export default function RootLayout({
