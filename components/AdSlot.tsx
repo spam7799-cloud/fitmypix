@@ -3,6 +3,7 @@ interface AdSlotProps {
   slotId: string;
   /** 접근성 및 슬롯 구분용 라벨 */
   label?: string;
+  locale?: "ko" | "en";
   className?: string;
 }
 
@@ -15,21 +16,26 @@ interface AdSlotProps {
  */
 export function AdSlot({
   slotId,
-  label = "광고 영역",
+  label,
+  locale = "ko",
   className = "",
 }: AdSlotProps) {
+  const defaultLabel = locale === "en" ? "Advertisement" : "광고 영역";
+  const description =
+    locale === "en"
+      ? "Sponsored space supporting free 100% local browser image processing"
+      : "무료 로컬 이미지 변환 서비스 운영을 위한 광고 영역입니다";
+
   return (
     <aside
-      aria-label={label}
+      aria-label={label ?? defaultLabel}
       data-ad-slot={slotId}
       className={`flex min-h-[100px] w-full flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-white/80 px-4 py-4 text-center ${className}`}
     >
       <span className="text-[11px] font-semibold tracking-wider text-[#6B7280]/75 uppercase">
         AD · SPONSORED
       </span>
-      <p className="mt-1 text-xs text-[#6B7280]">
-        무료 로컬 이미지 변환 서비스 운영을 위한 광고 영역입니다
-      </p>
+      <p className="mt-1 text-xs text-[#6B7280]">{description}</p>
     </aside>
   );
 }

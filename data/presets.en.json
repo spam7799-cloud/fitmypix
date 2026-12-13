@@ -1,0 +1,379 @@
+[
+  {
+    "slug": "us-visa-photo",
+    "category": "us",
+    "featured": true,
+    "title": "US Passport & Visa Photo",
+    "shortTitle": "US Passport & Visa",
+    "easySummary": "Formatted to official US 2×2 inch (600×600px, under 240KB) digital photo rules.",
+    "description": "Resize and compress your photo to official US Passport and DS-160 Visa requirements (2×2 inch, 600×600px, max 240KB, 300DPI JPG) in seconds. 100% private local browser processing.",
+    "width": 600,
+    "height": 600,
+    "maxDimension": null,
+    "minKB": null,
+    "maxKB": 240,
+    "dpi": 300,
+    "format": "jpg",
+    "mode": "single",
+    "showFaceGuide": true,
+    "guideType": "square",
+    "specLabel": "600 × 600 px (2×2 inch)",
+    "sizeLabel": "Max 240KB",
+    "koSlug": "us-visa-ds160",
+    "checkList": [
+      "Plain white or off-white background with no shadows or patterns?",
+      "No eyeglasses worn? (Eyeglasses are strictly prohibited for US passport/visa photos)",
+      "Neutral facial expression with both eyes open and facing straight ahead?",
+      "Taken within the last 6 months with head centered inside the oval guide?"
+    ],
+    "tips": [
+      "The U.S. Department of State requires digital photos for DS-160, DS-260, and online passport renewals to be a perfect 1:1 square between 600×600px and 1200×1200px, saved as a color JPEG under 240KB. FitMyPix exports an exact 600×600px, 300DPI JPEG automatically tuned under 240KB.",
+      "Position your head so the distance from the bottom of your chin to the top of your hair covers 50% to 69% of the image height, and your eyes align with the blue eye-level guide line (56% to 69% from the bottom edge).",
+      "Eyeglasses have been prohibited in U.S. passport and visa photos since 2016 unless you provide a signed medical statement. Removing glasses prevents glare rejection during automated DS-160 Photo Quality checks.",
+      "Never apply beauty filters, heavy retouching, or AI background cutouts that leave jagged hair edges. Stand in front of an evenly lit plain white wall and upload your original camera or iPhone HEIC photo directly."
+    ],
+    "faq": [
+      {
+        "q": "Does 600×600px pass the official US DS-160 and online passport renewal tool?",
+        "a": "Yes. 600×600 pixels is the exact official minimum square dimension accepted by the U.S. Department of State Photo Tool, and staying under 240KB guarantees instant upload without file-size rejection."
+      },
+      {
+        "q": "Is my passport photo uploaded to your servers?",
+        "a": "Never. FitMyPix runs 100% locally inside your browser memory using HTML5 Canvas. Your personal ID photos never leave your phone or computer."
+      },
+      {
+        "q": "Can I upload an iPhone HEIC photo directly for my US visa application?",
+        "a": "Yes. Simply select your iPhone .heic photo and FitMyPix automatically converts it locally into a standard 600×600px, 300DPI JPEG under 240KB."
+      }
+    ]
+  },
+  {
+    "slug": "uk-eu-passport-photo",
+    "category": "uk-eu",
+    "featured": true,
+    "title": "UK / Schengen / AU Passport Photo",
+    "shortTitle": "UK / EU / AU Passport",
+    "easySummary": "Sized to international 35×45mm proportions (600×750px, under 200KB) for online portals.",
+    "description": "Convert your photo to 35×45mm digital passport & visa standards (600×750px, max 200KB, 300DPI JPG) for UK, Schengen EU, and Australia online applications—100% locally in your browser.",
+    "width": 600,
+    "height": 750,
+    "maxDimension": null,
+    "minKB": null,
+    "maxKB": 200,
+    "dpi": 300,
+    "format": "jpg",
+    "mode": "single",
+    "showFaceGuide": true,
+    "guideType": "portrait",
+    "specLabel": "600 × 750 px (35×45mm)",
+    "sizeLabel": "Max 200KB",
+    "koSlug": "uk-visa-photo",
+    "checkList": [
+      "Plain light grey, cream, or white background with zero shadows behind your head?",
+      "Comfortable margin left above your head and around both shoulders?",
+      "Mouth closed, neutral expression, and eyes clearly visible without lens glare?",
+      "No red-eye, beauty filters, or distracting patterns behind you?"
+    ],
+    "tips": [
+      "Online passport and visa portals across the UK (HMPO/UKVI), Schengen Area countries, and Australia require clean vertical portrait files with at least 600×750px resolution and lightweight JPEG file sizes. FitMyPix delivers a sharp 600×750px, 300DPI JPEG strictly under 200KB.",
+      "Unlike tight ID crops, UK and European biometric checkers reject photos that zoom too closely on the face. Leave visible space above the top of your head and include the upper shoulders using the built-in portrait guide.",
+      "Backgrounds must be plain light grey, cream, or white without doorframes, curtains, or wall shadows. Even natural daylight facing a window works best to eliminate dark shadows behind the ears.",
+      "Because every conversion runs inside your local browser, sensitive biometric passport photos are never transmitted to any third-party cloud server."
+    ],
+    "faq": [
+      {
+        "q": "Can I use this 600×750px photo for UK, Schengen visa, and Australian eVisa portals?",
+        "a": "Yes. 600×750px meets the UK HMPO minimum digital pixel requirement and fits standard 35×45mm vertical passport proportions used across Schengen and Australian portals while staying safely under 200KB."
+      },
+      {
+        "q": "Will compressing under 200KB make my biometric photo blurry?",
+        "a": "No. FitMyPix uses binary-search JPEG optimization to pick the highest possible image quality that fits under 200KB, keeping facial features crisp for biometric checks."
+      },
+      {
+        "q": "Does FitMyPix store or log my passport photos?",
+        "a": "No. There is no upload server or database. All cropping, resizing, and 300DPI metadata patching happen entirely inside your browser."
+      }
+    ]
+  },
+  {
+    "slug": "india-visa-photo",
+    "category": "india",
+    "featured": true,
+    "title": "India e-Visa & Passport Photo",
+    "shortTitle": "India e-Visa",
+    "easySummary": "Ready for Indian e-Visa upload (2×2 inch, 600×600px, 10–300KB JPEG).",
+    "description": "Format your photo for the official Indian e-Visa portal (indianvisaonline.gov.in) and Indian Passport Seva: square 600×600px, under 300KB, 300DPI JPEG with 100% browser privacy.",
+    "width": 600,
+    "height": 600,
+    "maxDimension": null,
+    "minKB": 10,
+    "maxKB": 300,
+    "dpi": 300,
+    "format": "jpg",
+    "mode": "single",
+    "showFaceGuide": true,
+    "guideType": "square",
+    "specLabel": "600 × 600 px (2×2 inch)",
+    "sizeLabel": "10KB – 300KB",
+    "koSlug": null,
+    "checkList": [
+      "Square 1:1 crop showing full face from top of hair to bottom of chin?",
+      "Plain white or light-colored background without shadows or borders?",
+      "Eyes open, centered, facing camera directly with no glasses glare?",
+      "Saved as standard JPEG without special characters in the filename?"
+    ],
+    "tips": [
+      "The official Indian e-Visa portal strictly requires an equal height-and-width square JPEG (minimum 350×350px, recommended 600×600px) with a file size between 10KB and 300KB. Uploading a non-square or >1MB phone photo causes immediate portal errors.",
+      "Align your eyes and chin with the square face guide so your full face, top of your head, and upper shoulders are centered without borders or frames around the image.",
+      "The Indian visa portal also rejects filenames containing spaces or special characters. FitMyPix automatically exports a clean alphanumeric filename (fitmypix_india_visa_photo.jpg) ready for direct upload.",
+      "Use a plain light or white background without distracting patterns, shadows, or head coverings (except for religious reasons where the full face from chin to forehead remains visible)."
+    ],
+    "faq": [
+      {
+        "q": "Does this work for India Tourist, Business, and Medical e-Visas?",
+        "a": "Yes. All Indian e-Visa categories on indianvisaonline.gov.in use the exact same 1:1 square JPEG specification (under 300KB, at least 350×350px; 600×600px is ideal)."
+      },
+      {
+        "q": "Why did the Indian e-Visa site reject my original iPhone photo?",
+        "a": "Phone photos are usually rectangular (3:4), saved as HEIC, and 2–5MB in size. FitMyPix converts HEIC to standard JPEG, crops to an exact 600×600px square, and compresses under 300KB in one step."
+      },
+      {
+        "q": "Is it safe to process my visa photo here?",
+        "a": "Yes. Everything runs locally on your device—no photo is ever uploaded to any server."
+      }
+    ]
+  },
+  {
+    "slug": "canada-passport-photo",
+    "category": "global",
+    "featured": false,
+    "title": "Canada Passport & Visa Photo",
+    "shortTitle": "Canada Passport",
+    "easySummary": "Formatted to Canadian 50×70mm ratio (591×827px, under 240KB, 300DPI JPG).",
+    "description": "Create a digital Canadian Passport, PR Card, or IRCC visa photo sized to 50×70mm (591×827px at 300DPI, max 240KB JPG) directly in your browser with zero server uploads.",
+    "width": 591,
+    "height": 827,
+    "maxDimension": null,
+    "minKB": null,
+    "maxKB": 240,
+    "dpi": 300,
+    "format": "jpg",
+    "mode": "single",
+    "showFaceGuide": true,
+    "guideType": "portrait",
+    "specLabel": "591 × 827 px (50×70mm)",
+    "sizeLabel": "Max 240KB",
+    "koSlug": null,
+    "checkList": [
+      "Plain white or light-colored background with clear contrast from clothing?",
+      "Neutral expression (no smiling, mouth closed) looking straight at the camera?",
+      "Full face and top of shoulders centered inside the 50×70mm portrait guide?",
+      "Even lighting across both sides of the face with no shadows or flash glare?"
+    ],
+    "tips": [
+      "Canada uses a taller 50×70mm passport and PR photo ratio (591×827px at 300DPI) that differs from both US 2×2 inch squares and standard 35×45mm EU photos. FitMyPix locks the exact 5:7 aspect ratio and injects 300DPI metadata automatically.",
+      "Under IRCC guidelines, the head length from chin to crown must measure between 31mm and 36mm (about 44% to 51% of the 70mm photo height). Leave clear space above your head and frame the upper shoulders using the overlay guide.",
+      "IRCC online portals often enforce strict file size caps around 240KB–4MB and require clean JPEG encoding. Compressing right below 240KB ensures fast, error-free submission on every Canadian immigration portal.",
+      "Avoid wearing white shirts against a white background so your shoulders remain clearly distinguishable, and ensure there is zero glare if you wear thin prescription glasses (or remove them for highest approval rate)."
+    ],
+    "faq": [
+      {
+        "q": "Why is the Canadian passport photo 591×827 pixels?",
+        "a": "50mm × 70mm printed at 300 DPI equals exactly 591 × 827 pixels, making this file ideal for both IRCC online uploads and 300DPI studio printing."
+      },
+      {
+        "q": "Can I use this for Canada PR Card, Study Permit, or Express Entry digital photos?",
+        "a": "Yes. The 50×70mm ratio (591×827px, 300DPI JPEG under 240KB) matches the official IRCC digital photo proportions and keeps file size comfortably within portal limits."
+      },
+      {
+        "q": "Does FitMyPix save a copy of my photo?",
+        "a": "No. All resizing and JPEG compression happen strictly inside your local browser with zero server transmission."
+      }
+    ]
+  },
+  {
+    "slug": "k-eta-photo",
+    "category": "global",
+    "featured": true,
+    "title": "Korea K-ETA Photo",
+    "shortTitle": "Korea K-ETA",
+    "easySummary": "Sized for South Korea K-ETA portal (700×700px square, strictly under 100KB).",
+    "description": "Resize and compress your facial photo to official South Korea K-ETA requirements (700×700px square, max 100KB JPG) in 3 seconds. Works with iPhone HEIC photos, 100% locally.",
+    "width": 700,
+    "height": 700,
+    "maxDimension": null,
+    "minKB": null,
+    "maxKB": 100,
+    "dpi": 300,
+    "format": "jpg",
+    "mode": "single",
+    "showFaceGuide": true,
+    "guideType": "square",
+    "specLabel": "700 × 700 px (1:1 Square)",
+    "sizeLabel": "Max 100KB",
+    "koSlug": "k-eta-photo",
+    "checkList": [
+      "Bright, plain solid-color background (white recommended) with no shadows?",
+      "Full front-facing portrait with no hats, sunglasses, or masks?",
+      "Eyes and face clearly centered inside the square guide?"
+    ],
+    "tips": [
+      "The official South Korea Ministry of Justice K-ETA portal enforces one of the strictest file size limits in the world: 700×700 pixels max and strictly under 100KB in JPEG format. FitMyPix uses binary-search compression to keep your 700×700px photo crisp while staying safely below 100KB.",
+      "Do not upload travel selfies, angled portraits, or photos with busy backgrounds like curtains or rooms—K-ETA facial matching compares your upload directly against your passport photo.",
+      "Keep a natural closed-mouth expression facing straight ahead, making sure hair or eyeglass reflections do not cover your eyes or eyebrows.",
+      "Your passport and K-ETA facial photos are processed 100% locally in your browser without ever touching an external server, so you can safely prepare photos for yourself or your whole travel group."
+    ],
+    "faq": [
+      {
+        "q": "Why does the K-ETA website keep rejecting my photo?",
+        "a": "Most K-ETA rejections happen because smartphone photos exceed the strict 100KB file size cap or 700×700px dimension limit. FitMyPix fixes both automatically in one click."
+      },
+      {
+        "q": "Can I convert an iPhone HEIC selfie directly for K-ETA?",
+        "a": "Yes. Upload your iPhone .heic file directly and FitMyPix will decode it locally in your browser and save a compliant 700×700px JPEG under 100KB."
+      },
+      {
+        "q": "Will a 700×700px photo under 100KB still look clear enough for K-ETA approval?",
+        "a": "Yes. Our binary search algorithm selects the highest possible JPEG quality under 100KB so your facial features stay sharp and pass automated checks."
+      }
+    ]
+  },
+  {
+    "slug": "compress-50kb",
+    "category": "tools",
+    "featured": false,
+    "title": "Compress Image to 50KB",
+    "shortTitle": "Compress to 50KB",
+    "easySummary": "Compressed cleanly under 50KB while keeping your original aspect ratio.",
+    "description": "Compress one or multiple JPG, PNG, WEBP, or iPhone HEIC images to 50KB or less while preserving aspect ratio. 100% private browser-based compression with ZIP download.",
+    "width": null,
+    "height": null,
+    "maxDimension": 1600,
+    "minKB": null,
+    "maxKB": 50,
+    "dpi": 300,
+    "format": "jpg",
+    "mode": "batch",
+    "showFaceGuide": false,
+    "guideType": "none",
+    "specLabel": "Keep Aspect Ratio",
+    "sizeLabel": "Max 50KB",
+    "koSlug": "custom-resize",
+    "checkList": [
+      "Is important text, signature, or facial detail still clearly legible under 50KB?",
+      "Did you check the downloaded file size meets your target form limit?"
+    ],
+    "tips": [
+      "Many government exams, university admissions, Indian SSC/UPSC forms, and legacy HR portals strictly cap photo or signature uploads at 50KB. FitMyPix runs a precision binary search across JPEG quality levels to land just under 50KB with maximum visual clarity.",
+      "If an ultra-high-resolution photo still exceeds 50KB even at minimum JPEG quality, FitMyPix automatically scales dimensions down step by step while preserving your exact original aspect ratio—no stretching or cropping.",
+      "You can drop a single photo or batch-compress dozens of images at once and download them individually or bundled in a single ZIP archive.",
+      "All compression happens inside your browser memory with zero cloud uploads, keeping ID scans, signatures, and personal documents completely private."
+    ],
+    "faq": [
+      {
+        "q": "Does compressing to 50KB crop or distort my image?",
+        "a": "No. Your original aspect ratio is strictly preserved. FitMyPix first optimizes JPEG quality and only scales down dimensions proportionally if required to stay under 50KB."
+      },
+      {
+        "q": "Can I compress PNG screenshots or iPhone HEIC photos to 50KB?",
+        "a": "Yes. PNG, WEBP, and iPhone HEIC files are automatically converted to lightweight standard JPEGs under 50KB (transparent PNG areas are cleanly filled with white)."
+      },
+      {
+        "q": "Is there any daily limit or file upload to a server?",
+        "a": "No limits and zero server uploads. Everything runs locally on your own device for free."
+      }
+    ]
+  },
+  {
+    "slug": "compress-100kb",
+    "category": "tools",
+    "featured": false,
+    "title": "Compress Image to 100KB",
+    "shortTitle": "Compress to 100KB",
+    "easySummary": "Compressed cleanly under 100KB with maximum sharpness and original aspect ratio.",
+    "description": "Reduce JPG, PNG, WEBP, or HEIC images to under 100KB instantly without losing aspect ratio. Batch compress multiple files locally in your browser with ZIP download.",
+    "width": null,
+    "height": null,
+    "maxDimension": 2000,
+    "minKB": null,
+    "maxKB": 100,
+    "dpi": 300,
+    "format": "jpg",
+    "mode": "batch",
+    "showFaceGuide": false,
+    "guideType": "none",
+    "specLabel": "Keep Aspect Ratio",
+    "sizeLabel": "Max 100KB",
+    "koSlug": "custom-resize",
+    "checkList": [
+      "Are fine details and text sharp and readable after compression?",
+      "If uploading multiple files, did you review each compressed result or download the ZIP?"
+    ],
+    "tips": [
+      "100KB is the most common file-size cap across online visa forms, job applications, government ID renewals, and insurance portals. FitMyPix targets strictly under 100,000 bytes so your image passes both decimal (100KB) and binary (100KiB) portal validators.",
+      "Instead of guessing a fixed quality slider, FitMyPix executes a 9-step binary search per image to find the highest JPEG quality that stays under 100KB.",
+      "Need to shrink 5 or 20 documents at once? Drop all of them together and click 'Download All as ZIP' once batch compression finishes in seconds.",
+      "Because zero bytes are sent over the internet, confidential receipts, IDs, and personal documents stay 100% on your device."
+    ],
+    "faq": [
+      {
+        "q": "Will my compressed image definitely be under 100KB on every portal?",
+        "a": "Yes. FitMyPix compresses strictly below 100,000 bytes (approx. 97.6 KiB), ensuring it passes even strict systems that count 1KB as 1,000 bytes."
+      },
+      {
+        "q": "Can I compress multiple photos under 100KB at the same time?",
+        "a": "Yes. Select or drag multiple images at once, then save them one by one or download all of them together in a single ZIP file."
+      },
+      {
+        "q": "Are my photos uploaded anywhere during compression?",
+        "a": "Never. FitMyPix processes every file 100% locally in your web browser."
+      }
+    ]
+  },
+  {
+    "slug": "heic-to-jpg",
+    "category": "tools",
+    "featured": false,
+    "title": "iPhone HEIC to JPG Converter",
+    "shortTitle": "HEIC to JPG",
+    "easySummary": "Converted your iPhone HEIC photo(s) to high-quality universal JPG.",
+    "description": "Convert iPhone .HEIC and .HEIF photos to high-quality universal JPG files right in your browser—single or batch with ZIP download, 100% private and never uploaded.",
+    "width": null,
+    "height": null,
+    "maxDimension": null,
+    "minKB": null,
+    "maxKB": null,
+    "dpi": 300,
+    "format": "jpg",
+    "mode": "batch",
+    "showFaceGuide": false,
+    "guideType": "none",
+    "specLabel": "Original Resolution",
+    "sizeLabel": "High Quality JPG",
+    "koSlug": "custom-resize",
+    "checkList": [
+      "Ready to upload to any Windows PC, web portal, or form that rejects .heic files?",
+      "If you converted multiple photos, use the ZIP button to save all of them in one click."
+    ],
+    "tips": [
+      "Modern iPhones and iPads save photos in Apple's .HEIC format by default, which many government websites, job portals, and Windows apps still reject. FitMyPix converts .HEIC/.HEIF files into universally compatible high-quality JPEGs instantly.",
+      "Unlike online converters that force you to upload personal iPhone photos to remote servers, FitMyPix loads a lightweight decoder directly inside your browser so your photos never leave your device.",
+      "Original pixel resolution and natural colors are preserved at high JPEG quality (0.92), making converted photos ready for sharing, archiving, or printing.",
+      "Drag and drop multiple .HEIC files at once to batch-convert them into clean, web-safe filenames and download everything in a single ZIP archive."
+    ],
+    "faq": [
+      {
+        "q": "Why won't some websites accept my iPhone .HEIC photos?",
+        "a": "HEIC is Apple's High Efficiency Image Container format. Many older web portals, visa systems, and Windows programs only support standard .JPG files, so converting to JPG solves upload errors immediately."
+      },
+      {
+        "q": "Does FitMyPix keep my iPhone photo quality when converting HEIC to JPG?",
+        "a": "Yes. FitMyPix keeps your original resolution intact and encodes at high JPEG quality so your photos remain crisp and vibrant."
+      },
+      {
+        "q": "Is it safe to convert private iPhone photos here?",
+        "a": "100% safe. The HEIC decoder runs strictly inside your browser tab—no image is ever transmitted to or stored on an external server."
+      }
+    ]
+  }
+]

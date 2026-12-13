@@ -4,6 +4,7 @@ interface FaceGuideOverlayProps {
   guideType: GuideType;
   width: number;
   height: number;
+  locale?: "ko" | "en";
 }
 
 /**
@@ -14,10 +15,15 @@ export function FaceGuideOverlay({
   guideType,
   width,
   height,
+  locale = "ko",
 }: FaceGuideOverlayProps) {
   if (guideType === "none" || width <= 0 || height <= 0) {
     return null;
   }
+
+  const topLabel = locale === "en" ? "Top of head" : "정수리";
+  const eyeLabel = locale === "en" ? "Eye level" : "눈 높이";
+  const chinLabel = locale === "en" ? "Chin" : "턱 끝";
 
   // 공식 비율별 좌표계 (viewBox 0 0 100 100 기준으로 각 비율에 최적화)
   if (guideType === "square") {
@@ -97,7 +103,7 @@ export function FaceGuideOverlay({
           fontSize="9"
           fontWeight="600"
         >
-          정수리
+          {topLabel}
         </text>
         <text
           x="166"
@@ -107,7 +113,7 @@ export function FaceGuideOverlay({
           fontSize="8.5"
           fontWeight="600"
         >
-          눈 높이
+          {eyeLabel}
         </text>
       </svg>
     );
@@ -190,7 +196,7 @@ export function FaceGuideOverlay({
           fontSize="9.5"
           fontWeight="600"
         >
-          정수리
+          {topLabel}
         </text>
         <text
           x="176"
@@ -200,7 +206,7 @@ export function FaceGuideOverlay({
           fontSize="9"
           fontWeight="600"
         >
-          눈 높이
+          {eyeLabel}
         </text>
         <text
           x="100"
@@ -210,7 +216,7 @@ export function FaceGuideOverlay({
           fontSize="9"
           fontWeight="600"
         >
-          턱 끝
+          {chinLabel}
         </text>
       </svg>
     );

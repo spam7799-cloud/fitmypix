@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { LanguageBanner } from "@/components/layout/LanguageBanner";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -34,6 +35,7 @@ export default function RootLayout({
         />
       </head>
       <body className="flex min-h-screen flex-col bg-[#F4F6FA] text-[#111827] antialiased">
+        <LanguageBanner />
         <Header />
         <div className="flex-1">{children}</div>
         <Footer />

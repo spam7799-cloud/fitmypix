@@ -6,6 +6,7 @@ import { PresetSeoGuide } from "@/components/seo/PresetSeoGuide";
 import { BatchPhotoWizard } from "@/components/wizard/BatchPhotoWizard";
 import { SinglePhotoWizard } from "@/components/wizard/SinglePhotoWizard";
 import { getAllPresetSlugs, getPresetBySlug } from "@/lib/presets";
+import { KO_TO_EN_SLUG } from "@/lib/presets.en";
 import type { PresetCategory } from "@/lib/types";
 
 const SITE_URL = "https://fitmypix.com";
@@ -53,6 +54,8 @@ export async function generateMetadata({
   }
 
   const pageUrl = `${SITE_URL}/${preset.slug}`;
+  const enSlug = KO_TO_EN_SLUG[preset.slug];
+  const enUrl = enSlug ? `${SITE_URL}/en/${enSlug}` : `${SITE_URL}/en`;
   const fullTitle = `${preset.title} 사진 크기·용량 맞추기 (${preset.sizeLabel})`;
 
   return {
@@ -70,6 +73,11 @@ export async function generateMetadata({
     ],
     alternates: {
       canonical: pageUrl,
+      languages: {
+        ko: pageUrl,
+        en: enUrl,
+        "x-default": enUrl,
+      },
     },
     openGraph: {
       title: `${preset.title} 사진 규격 맞추기 | FitMyPix`,
