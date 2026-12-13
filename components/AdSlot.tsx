@@ -22,12 +22,12 @@ export function AdSlot({
     <aside
       aria-label={label}
       data-ad-slot={slotId}
-      className={`flex min-h-[100px] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/80 px-4 py-4 text-center ${className}`}
+      className={`flex min-h-[100px] w-full flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-white/80 px-4 py-4 text-center ${className}`}
     >
-      <span className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+      <span className="text-[11px] font-semibold tracking-wider text-[#6B7280]/75 uppercase">
         AD · SPONSORED
       </span>
-      <p className="mt-1 text-xs text-slate-400">
+      <p className="mt-1 text-xs text-[#6B7280]">
         무료 로컬 이미지 변환 서비스 운영을 위한 광고 영역입니다
       </p>
     </aside>

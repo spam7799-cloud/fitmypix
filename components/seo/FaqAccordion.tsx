@@ -31,23 +31,22 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => handleToggle(index)}
-                className="flex w-full items-center justify-between gap-4 py-3.5 text-left text-base font-bold text-slate-900 transition-colors hover:text-blue-600"
+                className="flex w-full items-center justify-between gap-4 py-4 text-left text-base font-bold text-[#111827] transition-colors hover:text-[#3B6EF6]"
               >
                 <span className="flex items-start gap-2.5">
-                  <span className="mt-0.5 shrink-0 text-sm font-extrabold text-blue-600">
+                  <span className="mt-0.5 shrink-0 text-sm font-extrabold text-[#3B6EF6]">
                     Q.
                   </span>
                   <span>{item.q}</span>
                 </span>
                 <ChevronDown
-                  className={`h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200 ${
-                    isOpen ? "rotate-180 text-blue-600" : ""
+                  className={`h-5 w-5 shrink-0 text-[#6B7280] transition-transform duration-200 ${
+                    isOpen ? "rotate-180 text-[#3B6EF6]" : ""
                   }`}
                 />
               </button>
             </h3>
 
-            {/* SEO 크롤러가 모든 답변을 정적 HTML에서 읽을 수 있도록 DOM을 유지하며 grid-rows로 부드럽게 전환 */}
             <div
               id={panelId}
               role="region"
@@ -59,7 +58,7 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
               }`}
             >
               <div className="overflow-hidden">
-                <p className="pb-4 pl-6 text-sm leading-relaxed text-slate-600 sm:text-base">
+                <p className="pb-4 pl-6 text-sm leading-relaxed text-[#6B7280] sm:text-base">
                   {item.a}
                 </p>
               </div>

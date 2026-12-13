@@ -1,28 +1,31 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --surface: #ffffff;
-  --primary: #2563eb;
-  --success: #059669;
+  --saas-bg: #f4f6fa;
+  --saas-surface: #ffffff;
+  --saas-primary: #3b6ef6;
+  --saas-primary-hover: #2554d6;
+  --saas-ink: #111827;
+  --saas-muted: #6b7280;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: var(--background);
-  color: #0f172a;
+  background-color: var(--saas-bg);
+  color: var(--saas-ink);
   font-family:
     "Pretendard Variable",
     "Pretendard",
     -apple-system,
     BlinkMacSystemFont,
     system-ui,
-    Roboto,
-    "Helvetica Neue",
-    "Segoe UI",
     "Apple SD Gothic Neo",
     "Noto Sans KR",
-    "Malgun Gothic",
     sans-serif;
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }

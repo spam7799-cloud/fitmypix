@@ -56,7 +56,6 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
     return 3 / 4;
   }, [preset.width, preset.height]);
 
-  // react-easy-crop 컨테이너 크기를 실측해 크롭 박스 크기와 SVG 가이드선 크기를 100% 일치시킨다.
   useEffect(() => {
     if (step !== 2 || !cropStageRef.current) {
       return;
@@ -89,7 +88,6 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
     return { width: w, height: Math.round(w / aspect) };
   }, [stageDims, aspect]);
 
-  // 컴포넌트 언마운트 시 Object URL 정리
   useEffect(() => {
     return () => {
       if (prepared?.previewUrl) {
@@ -207,7 +205,7 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
   ];
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+    <section className="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-8">
       <WizardStepIndicator currentStep={step} labels={stepLabels} />
 
       <input
@@ -221,7 +219,7 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
       {errorMessage && (
         <div
           role="alert"
-          className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+          className="mb-6 rounded-2xl border border-rose-100 bg-rose-50 px-5 py-3.5 text-sm font-medium text-rose-700"
         >
           {errorMessage}
         </div>
@@ -240,37 +238,37 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
             setIsDragging(false);
             void handleFileSelect(e.dataTransfer.files?.[0]);
           }}
-          className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors sm:py-16 ${
+          className={`flex flex-col items-center justify-center rounded-3xl border-2 border-dashed px-6 py-14 text-center transition-all sm:py-20 ${
             isDragging
-              ? "border-blue-500 bg-blue-50/70"
-              : "border-slate-300 bg-slate-50/60 hover:border-blue-400"
+              ? "border-[#3B6EF6] bg-blue-50/60"
+              : "border-slate-200 bg-[#F4F6FA]/75 hover:border-[#3B6EF6]/50"
           }`}
         >
           {busyMessage ? (
-            <div className="flex flex-col items-center gap-3 py-6">
-              <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
-              <p className="text-base font-semibold text-slate-800">
+            <div className="flex flex-col items-center gap-3.5 py-6">
+              <Loader2 className="h-10 w-10 animate-spin text-[#3B6EF6]" />
+              <p className="text-base font-semibold text-[#111827]">
                 {busyMessage}
               </p>
             </div>
           ) : (
             <>
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-[#3B6EF6]">
                 <ImagePlus className="h-8 w-8" strokeWidth={2} />
               </div>
 
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="mt-6 inline-flex h-14 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 text-lg font-bold text-white shadow-sm transition-colors hover:bg-blue-700 active:scale-[0.99]"
+                className="mt-7 inline-flex h-14 w-full max-w-xs items-center justify-center gap-2 rounded-full bg-[#3B6EF6] px-8 text-base font-bold text-white shadow-sm transition-all hover:bg-[#2554D6] active:scale-[0.99] sm:text-lg"
               >
                 {messages.wizard.upload.singleButton}
               </button>
 
-              <p className="mt-4 text-sm font-medium text-slate-600">
+              <p className="mt-5 text-sm font-medium text-[#111827]/80">
                 {messages.wizard.upload.dropHint}
               </p>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-[#6B7280]">
                 {messages.wizard.upload.heicHint}
               </p>
             </>
@@ -280,9 +278,9 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
 
       {/* STEP 2: 수동 가이드선 맞춤 */}
       {step === 2 && prepared && (
-        <div className="space-y-5">
+        <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-medium text-slate-600">
+            <p className="text-sm font-medium text-[#6B7280]">
               {preset.showFaceGuide
                 ? messages.wizard.crop.hint
                 : "사진을 움직이거나 확대해 원하는 구도로 맞춰보세요."}
@@ -292,10 +290,10 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
               <button
                 type="button"
                 onClick={() => setShowGuide((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   showGuide
-                    ? "border-blue-200 bg-blue-50 text-blue-700"
-                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    ? "bg-[#3B6EF6] text-white"
+                    : "border border-slate-200 bg-[#F4F6FA] text-[#111827] hover:bg-slate-200/70"
                 }`}
               >
                 {showGuide ? (
@@ -313,10 +311,9 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
             )}
           </div>
 
-          {/* 중앙 크롭 캔버스 + 공식 SVG 가이드선 오버레이 */}
           <div
             ref={cropStageRef}
-            className="relative h-[360px] w-full overflow-hidden rounded-2xl bg-slate-900 sm:h-[430px]"
+            className="relative h-[360px] w-full overflow-hidden rounded-3xl bg-[#0F172A] sm:h-[430px]"
           >
             <Cropper
               image={prepared.previewUrl}
@@ -343,13 +340,14 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
             )}
           </div>
 
-          {/* 확대/축소 슬라이더 */}
-          <div className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3">
+          <div className="flex items-center gap-3 rounded-full bg-[#F4F6FA] px-5 py-3">
             <button
               type="button"
-              onClick={() => setZoom((z) => Math.max(1, Number((z - 0.15).toFixed(2))))}
+              onClick={() =>
+                setZoom((z) => Math.max(1, Number((z - 0.15).toFixed(2))))
+              }
               aria-label="축소"
-              className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-200/70"
+              className="rounded-full p-1 text-[#6B7280] transition-colors hover:bg-white hover:text-[#111827]"
             >
               <ZoomOut className="h-5 w-5" />
             </button>
@@ -361,28 +359,29 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
               value={zoom}
               onChange={(e) => setZoom(Number(e.target.value))}
               aria-label={messages.wizard.crop.zoomLabel}
-              className="h-2 flex-1 cursor-pointer accent-blue-600"
+              className="h-1.5 flex-1 cursor-pointer accent-[#3B6EF6]"
             />
             <button
               type="button"
-              onClick={() => setZoom((z) => Math.min(3, Number((z + 0.15).toFixed(2))))}
+              onClick={() =>
+                setZoom((z) => Math.min(3, Number((z + 0.15).toFixed(2))))
+              }
               aria-label="확대"
-              className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-200/70"
+              className="rounded-full p-1 text-[#6B7280] transition-colors hover:bg-white hover:text-[#111827]"
             >
               <ZoomIn className="h-5 w-5" />
             </button>
-            <span className="w-12 text-right text-xs font-semibold tabular-nums text-slate-500">
+            <span className="w-12 text-right text-xs font-semibold tabular-nums text-[#6B7280]">
               {Math.round(zoom * 100)}%
             </span>
           </div>
 
-          {/* 핵심 실행 버튼 */}
           <div className="flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
               disabled={Boolean(busyMessage)}
               onClick={() => void handleGenerate()}
-              className="inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 text-lg font-bold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:opacity-60"
+              className="inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-[#3B6EF6] px-7 text-base font-bold text-white shadow-sm transition-colors hover:bg-[#2554D6] disabled:opacity-60 sm:text-lg"
             >
               {busyMessage ? (
                 <>
@@ -401,7 +400,7 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
               type="button"
               disabled={Boolean(busyMessage)}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex h-14 items-center justify-center rounded-2xl border border-slate-200 bg-white px-5 text-base font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              className="inline-flex h-14 items-center justify-center rounded-full border border-slate-200 bg-white px-6 text-base font-semibold text-[#111827] transition-colors hover:border-[#3B6EF6] hover:text-[#3B6EF6]"
             >
               {messages.wizard.crop.changePhotoButton}
             </button>
@@ -411,14 +410,14 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
 
       {/* STEP 3: 완료 및 저장 */}
       {step === 3 && result && (
-        <div className="space-y-6">
+        <div className="space-y-7">
           <div className="flex justify-center">
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 p-2 shadow-xs">
+            <div className="overflow-hidden rounded-3xl border border-slate-100 bg-[#F4F6FA] p-3 shadow-2xs">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={result.objectUrl}
                 alt={`${preset.title} 변환 결과 미리보기`}
-                className="max-h-72 w-auto rounded-xl object-contain"
+                className="max-h-72 w-auto rounded-2xl object-contain"
               />
             </div>
           </div>
@@ -433,24 +432,24 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
             <button
               type="button"
               onClick={handleDownload}
-              className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-6 text-lg font-bold text-white shadow-sm transition-colors hover:bg-blue-700 active:scale-[0.99]"
+              className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#3B6EF6] px-8 text-base font-bold text-white shadow-sm transition-all hover:bg-[#2554D6] active:scale-[0.99] sm:text-lg"
             >
               <Download className="h-5 w-5" />
               <span>{messages.wizard.result.downloadButton}</span>
             </button>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                className="inline-flex h-12 items-center justify-center rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-[#111827] transition-colors hover:border-[#3B6EF6] hover:text-[#3B6EF6]"
               >
                 위치 다시 맞추기
               </button>
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-[#111827] transition-colors hover:border-[#3B6EF6] hover:text-[#3B6EF6]"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>{messages.wizard.result.retryButton}</span>
@@ -458,7 +457,7 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
             </div>
           </div>
 
-          <div className="border-t border-slate-100 pt-5">
+          <div className="border-t border-slate-100 pt-6">
             <AdSlot
               slotId={`step3-complete-${preset.slug}`}
               label="완료 화면 하단 광고"

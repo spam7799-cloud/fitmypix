@@ -1,13 +1,36 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BadgeCheck } from "lucide-react";
 import { PresetSeoGuide } from "@/components/seo/PresetSeoGuide";
 import { BatchPhotoWizard } from "@/components/wizard/BatchPhotoWizard";
 import { SinglePhotoWizard } from "@/components/wizard/SinglePhotoWizard";
 import { getAllPresetSlugs, getPresetBySlug } from "@/lib/presets";
+import type { PresetCategory } from "@/lib/types";
 
 const SITE_URL = "https://fitmypix.com";
+
+const CATEGORY_BADGE: Record<
+  PresetCategory,
+  { label: string; pillClass: string }
+> = {
+  gov: {
+    label: "정부·민원",
+    pillClass: "bg-blue-50 text-blue-700 ring-1 ring-blue-100",
+  },
+  exam: {
+    label: "시험·자격증",
+    pillClass: "bg-violet-50 text-violet-700 ring-1 ring-violet-100",
+  },
+  visa: {
+    label: "비자·입국",
+    pillClass: "bg-pink-50 text-pink-700 ring-1 ring-pink-100",
+  },
+  daily: {
+    label: "일상·보험",
+    pillClass: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100",
+  },
+};
 
 interface PresetPageProps {
   params: Promise<{ slug: string }>;
@@ -72,6 +95,8 @@ export default async function PresetPage({ params }: PresetPageProps) {
     notFound();
   }
 
+  const cat = CATEGORY_BADGE[preset.category];
+
   const faqJsonLd =
     preset.faq.length > 0
       ? {
@@ -101,17 +126,35 @@ export default async function PresetPage({ params }: PresetPageProps) {
 
       <Link
         href="/"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 transition-colors hover:text-blue-600"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6B7280] transition-colors hover:text-[#3B6EF6]"
       >
         <ArrowLeft className="h-4 w-4" />
-        다른 제출처 고르기
+        전체 규격 목록으로
       </Link>
 
-      <header className="mt-5 mb-6">
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-          {preset.title}
-        </h1>
-        <p className="mt-2 text-base leading-relaxed text-slate-600">
+      <header className="mt-5 mb-7">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${cat.pillClass}`}
+          >
+            {cat.label}
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold tabular-nums text-[#6B7280] ring-1 ring-slate-200/70">
+            {preset.specLabel} · {preset.sizeLabel}
+          </span>
+        </div>
+
+        <div className="mt-3 flex items-center gap-2">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
+            {preset.title}
+          </h1>
+          <BadgeCheck
+            className="h-6 w-6 shrink-0 text-[#3B6EF6]"
+            aria-label="공식 규격 인증"
+          />
+        </div>
+
+        <p className="mt-2 text-base leading-relaxed text-[#6B7280]">
           {preset.description}
         </p>
       </header>
