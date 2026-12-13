@@ -73,7 +73,17 @@ export default function PrivacyPage() {
             </h2>
             <p className="mt-2 text-[#6B7280]">
               본 개인정보처리방침은 법령이나 서비스 정책 변경에 따라 수정될 수 있으며,
-              변경 시 본 페이지를 통해 고지합니다.
+              변경 시 본 페이지를 통해 고지합니다. 서비스 이용 및 개인정보 관련 문의는
+              아래 공식 이메일로 연락해 주세요.
+            </p>
+            <p className="mt-3 text-sm font-semibold text-[#111827]">
+              공식 문의 이메일:{" "}
+              <a
+                href="mailto:contact@fitmypix.com"
+                className="text-[#3B6EF6] underline underline-offset-2 hover:text-[#2554D6]"
+              >
+                contact@fitmypix.com
+              </a>
             </p>
           </section>
         </div>

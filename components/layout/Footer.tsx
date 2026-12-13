@@ -19,7 +19,7 @@ export function Footer() {
         </p>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-6 text-sm text-[#6B7280]">
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link
               href={isEn ? "/en" : "/"}
               className="font-medium transition-colors hover:text-[#111827]"
@@ -44,6 +44,12 @@ export function Footer() {
             >
               {isEn ? "Terms of Service" : messages.footer.termsLink}
             </Link>
+            <a
+              href="mailto:contact@fitmypix.com"
+              className="font-medium text-[#3B6EF6] transition-colors hover:text-[#2554D6]"
+            >
+              contact@fitmypix.com
+            </a>
           </div>
           <p className="text-xs text-[#6B7280]">
             © {year} {messages.brand.name}. All rights reserved.
