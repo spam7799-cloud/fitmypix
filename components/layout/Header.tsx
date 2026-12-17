@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Check, ChevronDown, Frame, Globe, Lock } from "lucide-react";
+import { Check, ChevronDown, Frame, Globe } from "lucide-react";
 import messages from "@/data/messages.ko.json";
 import { EN_TO_KO_SLUG, KO_TO_EN_SLUG } from "@/lib/presets.en";
 import {
@@ -132,12 +132,18 @@ export function Header() {
       : locale === "en"
         ? "/en#directory"
         : "/#directory";
-  const toolHref =
+  const heicHref =
     locale === "zh"
       ? "/zh/heic-to-jpg"
       : locale === "en"
         ? "/en/heic-to-jpg"
         : "/custom-resize";
+  const guideHref =
+    locale === "zh"
+      ? "/zh#directory"
+      : locale === "en"
+        ? "/en#guide"
+        : "/#guide";
   const startHref =
     locale === "zh"
       ? "/zh/china-passport-photo"
@@ -150,87 +156,76 @@ export function Header() {
       ? {
           homeAria: "返回 FitMyPix 首页",
           navAria: "主导航",
-          allPresets: "全部规格",
-          quickTool: "HEIC 转 JPG",
-          localBadge: "100% 本地处理",
-          localTitle: "所有图片均在您的浏览器本地处理，绝不上传服务器。",
-          startNow: "立即开始",
+          presets: "全部规格",
+          heic: "HEIC 转 JPG",
+          guide: "规格说明",
+          startNow: "立即转换",
           langAria: "切换语言",
         }
       : locale === "en"
         ? {
             homeAria: "FitMyPix Home",
             navAria: "Main navigation",
-            allPresets: "All Presets",
-            quickTool: "HEIC to JPG",
-            localBadge: "100% Local",
-            localTitle:
-              "All images are processed 100% locally in your browser. Zero server uploads.",
-            startNow: "Start Now",
+            presets: "Presets",
+            heic: "HEIC to JPG",
+            guide: "Guide",
+            startNow: "Start Converting",
             langAria: "Switch language",
           }
         : {
             homeAria: "FitMyPix 홈으로 이동",
             navAria: "주요 메뉴",
-            allPresets: "전체 규격",
-            quickTool: "자유 압축",
-            localBadge: "100% 로컬 처리",
-            localTitle:
-              "모든 이미지 변환은 브라우저 내에서만 처리되며 서버로 전송되지 않습니다.",
-            startNow: "바로 시작",
+            presets: "규격별 변환",
+            heic: "HEIC 변환",
+            guide: "가이드",
+            startNow: "사진 바로 변환",
             langAria: "언어 선택",
           };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
-        <div className="flex items-center gap-6">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07061a]/82 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        {/* 좌측: FitMyPix 로고 */}
+        <Link
+          href={homeHref}
+          className="inline-flex shrink-0 items-center gap-2.5 text-white transition-opacity hover:opacity-90"
+          aria-label={labels.homeAria}
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#4F46E5] to-[#3B6EF6] text-white shadow-[0_0_18px_rgba(99,102,241,0.45)] sm:h-9 sm:w-9">
+            <Frame className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.2} />
+          </span>
+          <span className="text-base font-extrabold tracking-tight text-white sm:text-lg">
+            {messages.brand.name}
+          </span>
+        </Link>
+
+        {/* 중앙: 초간결 핵심 메뉴 3개 + 지구본 언어 전환 */}
+        <nav
+          aria-label={labels.navAria}
+          className="hidden items-center gap-1 md:flex"
+        >
           <Link
-            href={homeHref}
-            className="inline-flex items-center gap-2.5 text-[#111827] transition-opacity hover:opacity-85"
-            aria-label={labels.homeAria}
+            href={directoryHref}
+            className="rounded-full px-4 py-2 text-sm font-medium text-indigo-100/80 transition-colors hover:bg-white/8 hover:text-white"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#3B6EF6] text-white shadow-xs">
-              <Frame className="h-5 w-5" strokeWidth={2.2} />
-            </span>
-            <span className="text-lg font-extrabold tracking-tight text-[#111827]">
-              {messages.brand.name}
-            </span>
+            {labels.presets}
           </Link>
-
-          <nav
-            aria-label={labels.navAria}
-            className="hidden items-center gap-1 md:flex"
+          <Link
+            href={heicHref}
+            className="rounded-full px-4 py-2 text-sm font-medium text-indigo-100/80 transition-colors hover:bg-white/8 hover:text-white"
           >
-            <Link
-              href={directoryHref}
-              className="rounded-full px-3.5 py-2 text-sm font-semibold text-[#6B7280] transition-colors hover:bg-[#F4F6FA] hover:text-[#111827]"
-            >
-              {labels.allPresets}
-            </Link>
-            <Link
-              href={toolHref}
-              className="rounded-full px-3.5 py-2 text-sm font-semibold text-[#6B7280] transition-colors hover:bg-[#F4F6FA] hover:text-[#111827]"
-            >
-              {labels.quickTool}
-            </Link>
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
-          {/* 100% 로컬 처리 안심 배지 */}
-          <div
-            className="hidden items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 sm:inline-flex"
-            title={labels.localTitle}
+            {labels.heic}
+          </Link>
+          <Link
+            href={guideHref}
+            className="rounded-full px-4 py-2 text-sm font-medium text-indigo-100/80 transition-colors hover:bg-white/8 hover:text-white"
           >
-            <Lock
-              className="h-3.5 w-3.5 shrink-0 text-emerald-600"
-              strokeWidth={2.3}
-            />
-            <span>{labels.localBadge}</span>
-          </div>
+            {labels.guide}
+          </Link>
+        </nav>
 
-          {/* 지구본 아이콘 다국어 드롭다운 선택기 */}
+        {/* 우측: 지구본 언어 드롭다운 + 골드·앰버 솔리드 pill CTA 버튼 1개 */}
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <div ref={dropdownRef} className="relative">
             <button
               type="button"
@@ -238,16 +233,16 @@ export function Header() {
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               aria-label={labels.langAria}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200/90 bg-[#F4F6FA] px-3 text-xs font-bold text-[#111827] transition-colors hover:border-[#3B6EF6]/40 hover:bg-white sm:h-10 sm:px-3.5"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 text-xs font-semibold text-indigo-100 transition-colors hover:border-white/30 hover:bg-white/12 hover:text-white sm:h-10 sm:px-3.5"
             >
               <Globe
-                className="h-4 w-4 shrink-0 text-[#3B6EF6]"
-                strokeWidth={2.1}
+                className="h-3.5 w-3.5 shrink-0 text-sky-300 sm:h-4 sm:w-4"
+                strokeWidth={2}
               />
               <span>{currentLang.shortLabel}</span>
               <ChevronDown
-                className={`h-3.5 w-3.5 text-[#6B7280] transition-transform duration-150 ${
-                  menuOpen ? "rotate-180 text-[#3B6EF6]" : ""
+                className={`h-3.5 w-3.5 text-indigo-200/75 transition-transform duration-150 ${
+                  menuOpen ? "rotate-180 text-white" : ""
                 }`}
               />
             </button>
@@ -256,7 +251,7 @@ export function Header() {
               <div
                 role="menu"
                 aria-label={labels.langAria}
-                className="absolute right-0 z-50 mt-2 w-44 origin-top-right rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-xl ring-1 ring-black/5"
+                className="absolute right-0 z-50 mt-2 w-44 origin-top-right rounded-2xl border border-white/15 bg-[#0f0c2b]/95 p-1.5 shadow-2xl backdrop-blur-xl ring-1 ring-black/30"
               >
                 {LANGUAGE_OPTIONS.map((option) => {
                   const isActive = option.code === locale;
@@ -269,19 +264,19 @@ export function Header() {
                       onClick={() => setMenuOpen(false)}
                       className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors ${
                         isActive
-                          ? "bg-blue-50/80 font-bold text-[#3B6EF6]"
-                          : "font-medium text-[#111827] hover:bg-[#F4F6FA]"
+                          ? "bg-indigo-500/25 font-bold text-white"
+                          : "font-medium text-indigo-100/85 hover:bg-white/8 hover:text-white"
                       }`}
                     >
                       <span className="flex flex-col leading-tight">
                         <span>{option.nativeLabel}</span>
-                        <span className="mt-0.5 text-[11px] font-normal text-[#6B7280]">
+                        <span className="mt-0.5 text-[11px] font-normal text-indigo-200/60">
                           {option.subLabel}
                         </span>
                       </span>
                       {isActive && (
                         <Check
-                          className="h-4 w-4 shrink-0 text-[#3B6EF6]"
+                          className="h-4 w-4 shrink-0 text-[#F5B400]"
                           strokeWidth={2.5}
                         />
                       )}
@@ -294,7 +289,7 @@ export function Header() {
 
           <Link
             href={startHref}
-            className="inline-flex h-9 items-center justify-center rounded-full bg-[#3B6EF6] px-3.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#2554D6] sm:h-10 sm:px-5 sm:text-sm"
+            className="inline-flex h-9 items-center justify-center rounded-full bg-[#F5B400] px-4 text-xs font-bold whitespace-nowrap text-[#07061A] shadow-[0_0_22px_rgba(245,180,0,0.28)] transition-all hover:bg-[#FFC629] hover:shadow-[0_0_28px_rgba(245,180,0,0.42)] active:scale-[0.98] sm:h-10 sm:px-5 sm:text-sm"
           >
             {labels.startNow}
           </Link>

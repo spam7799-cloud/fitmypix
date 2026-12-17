@@ -3,114 +3,102 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
-  BadgeCheck,
+  ArrowUpRight,
+  CircleHelp,
+  Download,
   FileImage,
   Flag,
   Globe,
-  Minimize2,
-  Plane,
+  Lock,
+  ScanFace,
   Search,
-  Sparkles,
-  Wrench,
+  SlidersHorizontal,
+  Upload,
   X,
 } from "lucide-react";
-import type { EnPreset, EnPresetCategory } from "@/lib/types";
+import { FaqAccordion } from "@/components/seo/FaqAccordion";
+import type { EnPreset, EnPresetCategory, PresetFaqItem } from "@/lib/types";
 
 interface EnHomeDirectoryProps {
   presets: EnPreset[];
 }
 
-type EnFilterCategory = "all" | EnPresetCategory;
-type ViewScope = "all" | "featured";
+type EnFilterCategory = "all" | "passport-visa" | EnPresetCategory;
 
 const CATEGORY_TABS: {
-  id: EnFilterCategory;
+  id: Exclude<EnFilterCategory, "passport-visa">;
   label: string;
-  icon: typeof Globe;
 }[] = [
-  { id: "all", label: "All", icon: Sparkles },
-  { id: "us", label: "US", icon: Flag },
-  { id: "uk-eu", label: "UK/EU", icon: Globe },
-  { id: "india", label: "India", icon: Flag },
-  { id: "global", label: "Global", icon: Plane },
-  { id: "tools", label: "Tools", icon: Wrench },
+  { id: "all", label: "All" },
+  { id: "us", label: "US" },
+  { id: "uk-eu", label: "UK/EU" },
+  { id: "india", label: "India" },
+  { id: "global", label: "Global" },
+  { id: "tools", label: "Tools" },
 ];
 
-const CATEGORY_STYLE: Record<
-  EnPresetCategory,
-  {
-    label: string;
-    pillClass: string;
-    iconBgClass: string;
-    iconTextClass: string;
-    defaultIcon: typeof Globe;
-  }
-> = {
-  us: {
-    label: "US",
-    pillClass: "bg-blue-50 text-blue-700 ring-1 ring-blue-100",
-    iconBgClass: "bg-blue-50",
-    iconTextClass: "text-[#3B6EF6]",
-    defaultIcon: Flag,
-  },
-  "uk-eu": {
-    label: "UK/EU",
-    pillClass: "bg-violet-50 text-violet-700 ring-1 ring-violet-100",
-    iconBgClass: "bg-violet-50",
-    iconTextClass: "text-violet-600",
-    defaultIcon: Globe,
-  },
-  india: {
-    label: "India",
-    pillClass: "bg-amber-50 text-amber-700 ring-1 ring-amber-100",
-    iconBgClass: "bg-amber-50",
-    iconTextClass: "text-amber-600",
-    defaultIcon: Flag,
-  },
-  global: {
-    label: "Global",
-    pillClass: "bg-pink-50 text-pink-700 ring-1 ring-pink-100",
-    iconBgClass: "bg-pink-50",
-    iconTextClass: "text-pink-600",
-    defaultIcon: Plane,
-  },
-  tools: {
-    label: "Tools",
-    pillClass: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100",
-    iconBgClass: "bg-emerald-50",
-    iconTextClass: "text-emerald-600",
-    defaultIcon: Wrench,
-  },
-};
+const TRUST_METRICS = [
+  { value: "0 byte", label: "Sent to Servers" },
+  { value: "22+", label: "Official Presets" },
+  { value: "50KB~", label: "Exact KB Compression" },
+  { value: "$0", label: "No Sign-up Needed" },
+  { value: "Local", label: "In-Browser Engine" },
+];
 
-const SLUG_ICON: Record<string, typeof Globe> = {
-  "us-visa-photo": Flag,
-  "uk-eu-passport-photo": Globe,
-  "india-visa-photo": Flag,
-  "canada-passport-photo": Plane,
-  "k-eta-photo": Plane,
-  "compress-50kb": Minimize2,
-  "compress-100kb": Minimize2,
-  "heic-to-jpg": FileImage,
-};
+const GUIDE_STEPS = [
+  {
+    step: "01",
+    icon: Upload,
+    title: "Select Any Photo (HEIC Ready)",
+    desc: "Upload JPG, PNG, WebP, or iPhone .heic photos directly without installing any software.",
+  },
+  {
+    step: "02",
+    icon: ScanFace,
+    title: "Align with Official Guides",
+    desc: "Crop to exact 2×2 inch, 35×45mm, or square ratios using translucent head & eye guides.",
+  },
+  {
+    step: "03",
+    icon: Download,
+    title: "Save 300DPI & Exact KB JPG",
+    desc: "Hit strict KB limits automatically and save straight to your device.",
+  },
+];
+
+const EN_HOME_FAQ: PresetFaqItem[] = [
+  {
+    q: "Are my passport or visa photos ever uploaded to a server?",
+    a: "Never. FitMyPix processes every crop, HEIC conversion, and KB compression 100% locally inside your browser memory. Even if you disconnect from the internet after loading the page, conversion continues to work privately.",
+  },
+  {
+    q: "Can I convert iPhone HEIC photos directly without installing an app?",
+    a: "Yes. Simply pick any .heic image from your iPhone or Mac—FitMyPix converts it to standard 300 DPI JPG locally and matches your chosen portal's pixel and KB limits in one step.",
+  },
+  {
+    q: "How does FitMyPix guarantee exact pixel dimensions and KB file-size limits?",
+    a: "Each preset page locks the official aspect ratio, outputs exact target pixels with 300 DPI JFIF metadata, and runs binary-search JPG compression so your file stays strictly under limits like 50KB, 100KB, or 240KB.",
+  },
+];
 
 export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [selectedCategory, setSelectedCategory] =
     useState<EnFilterCategory>("all");
-  const [viewScope, setViewScope] = useState<ViewScope>("all");
   const [query, setQuery] = useState("");
 
   const filteredPresets = useMemo(() => {
     const normalized = query.trim().toLowerCase().replace(/\s+/g, "");
 
     return presets.filter((preset) => {
-      if (viewScope === "featured" && !preset.featured) {
-        return false;
-      }
-
-      if (selectedCategory !== "all" && preset.category !== selectedCategory) {
+      if (selectedCategory === "passport-visa") {
+        if (preset.category === "tools") {
+          return false;
+        }
+      } else if (
+        selectedCategory !== "all" &&
+        preset.category !== selectedCategory
+      ) {
         return false;
       }
 
@@ -132,105 +120,218 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
 
       return haystack.includes(normalized);
     });
-  }, [presets, viewScope, selectedCategory, query]);
+  }, [presets, selectedCategory, query]);
 
-  const handleSearchIconClick = () => {
-    searchInputRef.current?.focus();
+  const scrollToDirectory = (nextCategory?: EnFilterCategory) => {
+    if (nextCategory) {
+      setSelectedCategory(nextCategory);
+      setQuery("");
+    }
     const el = document.getElementById("directory");
-    if (el && query.trim()) {
+    if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-6 pb-8 sm:px-6 sm:pt-8">
-      {/* Top Deep-Blue SaaS Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E298B] to-[#1D4ED8] px-5 py-12 text-center text-white shadow-md sm:px-10 sm:py-16">
+    <main className="w-full">
+      {/* 1. Above the Fold: Premium Dark Glow Hero + 4 Glass Cards + 5-Column Trust Bar */}
+      <section className="hero-dark-glow relative flex min-h-[calc(100svh-4rem)] flex-col justify-between overflow-hidden text-white">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-35"
+          className="pointer-events-none absolute inset-0 opacity-20"
           style={{
             backgroundImage:
-              "linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)",
-            backgroundSize: "36px 36px",
+              "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)",
+            backgroundSize: "56px 56px",
+            maskImage:
+              "radial-gradient(ellipse 75% 65% at 50% 20%, black 15%, transparent 78%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 75% 65% at 50% 20%, black 15%, transparent 78%)",
           }}
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -left-20 h-72 w-72 rounded-full bg-blue-400/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -bottom-28 h-80 w-80 rounded-full bg-indigo-400/25 blur-3xl"
-        />
 
-        <div className="relative z-10 mx-auto max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-medium text-blue-100 backdrop-blur-sm">
-            <BadgeCheck className="h-3.5 w-3.5 text-sky-300" />
-            100% Private Browser Tool · Zero Server Uploads
-          </span>
+        <div className="relative z-10 mx-auto my-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-300/20 bg-white/[0.06] px-3.5 py-1.5 text-xs font-medium text-indigo-100/95 backdrop-blur-md">
+              <Lock className="h-3.5 w-3.5 text-emerald-400" strokeWidth={2.3} />
+              <span>100% Local Browser Processing · Zero Server Uploads</span>
+            </div>
 
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.15]">
-            Where is your photo for?
-          </h1>
-          <p className="mt-3 text-sm font-normal text-blue-100/90 sm:text-lg">
-            Pass official passport, visa, and KB limits in 3 seconds—processed
-            100% locally on your device.
-          </p>
+            <h1 className="mt-6 text-3xl leading-[1.16] font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.12] lg:text-[54px]">
+              5-Second Passport &amp; Visa
+              <br />
+              <span className="bg-gradient-to-r from-white via-indigo-100 to-sky-200 bg-clip-text text-transparent">
+                Photo Resizer — 100% Local
+              </span>
+            </h1>
 
-          {/* Translucent Dark Pill Real-Time Search Bar */}
-          <div className="mx-auto mt-8 max-w-xl">
-            <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-black/45 p-1.5 shadow-lg backdrop-blur-md transition-all focus-within:border-white/35 focus-within:bg-black/55">
+            <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-indigo-100/78 sm:text-base sm:leading-relaxed lg:text-lg">
+              Match official pixel dimensions, 300 DPI, and strict KB limits automatically.
+              <br className="hidden sm:inline" /> Your photos never leave your device—everything runs privately in your browser.
+            </p>
+
+            {/* Dual Pill CTA Buttons */}
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               <button
                 type="button"
-                onClick={handleSearchIconClick}
-                aria-label="Focus search input"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#111827] shadow-sm transition-transform hover:scale-105 sm:h-11 sm:w-11"
+                onClick={() => scrollToDirectory("all")}
+                className="inline-flex h-12 min-w-[164px] items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.04] px-6 text-sm font-semibold text-white backdrop-blur-md transition-all hover:border-white/45 hover:bg-white/10 active:scale-[0.98] sm:h-13 sm:px-7 sm:text-base"
               >
-                <Search className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.4} />
+                <span>View All Presets</span>
               </button>
 
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search US Visa, UK, India, Canada, K-ETA, 50KB, HEIC..."
-                aria-label="Search photo presets"
-                className="h-10 min-w-0 flex-1 bg-transparent pr-2 text-sm text-white placeholder:text-white/60 focus:outline-none sm:h-11 sm:text-base"
-              />
-
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  aria-label="Clear search"
-                  className="mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
+              <Link
+                href="/en/us-visa-photo"
+                className="inline-flex h-12 min-w-[164px] items-center justify-center gap-2 rounded-full bg-[#F5B400] px-7 text-sm font-bold text-[#07061A] shadow-[0_0_30px_rgba(245,180,0,0.34)] transition-all hover:bg-[#FFC629] hover:shadow-[0_0_38px_rgba(245,180,0,0.48)] active:scale-[0.98] sm:h-13 sm:px-8 sm:text-base"
+              >
+                <Upload className="h-4 w-4" strokeWidth={2.4} />
+                <span>Upload Photo</span>
+              </Link>
             </div>
+          </div>
+
+          {/* 4 Glassmorphism Feature Cards (4 cols desktop, 2x2 mobile) */}
+          <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-3 sm:mt-14 sm:gap-4 lg:grid-cols-4">
+            <button
+              type="button"
+              onClick={() => scrollToDirectory("passport-visa")}
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+            >
+              <Globe
+                className="icon-glow-sky h-7 w-7 text-sky-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                strokeWidth={1.85}
+              />
+              <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
+                Passport &amp; Visa
+              </span>
+            </button>
+
+            <Link
+              href="/en/us-visa-photo"
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+            >
+              <Flag
+                className="icon-glow-violet h-7 w-7 text-violet-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                strokeWidth={1.85}
+              />
+              <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
+                US 2x2 / DS-160
+              </span>
+            </Link>
+
+            <Link
+              href="/en/heic-to-jpg"
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+            >
+              <FileImage
+                className="icon-glow-cyan h-7 w-7 text-cyan-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                strokeWidth={1.85}
+              />
+              <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
+                HEIC to JPG
+              </span>
+            </Link>
+
+            <Link
+              href="/en/compress-100kb"
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+            >
+              <SlidersHorizontal
+                className="icon-glow-amber h-7 w-7 text-amber-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                strokeWidth={1.85}
+              />
+              <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
+                Custom KB Resize
+              </span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Bottom Trust Metrics Strip (5 cols desktop, 2-3 cols mobile) */}
+        <div className="relative z-10 border-t border-white/10 bg-[#050414]/55 backdrop-blur-md">
+          <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-5 text-center sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-white/10">
+              {TRUST_METRICS.map((metric, idx) => (
+                <div
+                  key={metric.value}
+                  className={`flex flex-col items-center justify-center px-2 ${
+                    idx === TRUST_METRICS.length - 1
+                      ? "col-span-2 sm:col-span-1"
+                      : ""
+                  }`}
+                >
+                  <dt className="order-2 mt-1 text-xs font-medium text-indigo-200/70 sm:text-[13px]">
+                    {metric.label}
+                  </dt>
+                  <dd className="order-1 text-xl font-extrabold tracking-tight tabular-nums text-white sm:text-2xl">
+                    {metric.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </section>
 
-      {/* Category Filter Bar & Scope Toggle */}
-      <section
-        id="directory"
-        aria-label="Global photo presets directory"
-        className="mt-7 scroll-mt-20"
-      >
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      {/* Generous natural spacing between Hero & Directory (future AdSense ready, no fixed px boxes) */}
+      <div className="mx-auto max-w-6xl px-4 pt-16 pb-16 sm:px-6 sm:pt-24 sm:pb-20 lg:pt-28">
+        {/* 2. Slim 4-Column Single-Line Pill Links (all <a> tags rendered in initial HTML) */}
+        <section
+          id="directory"
+          aria-labelledby="en-directory-heading"
+          className="scroll-mt-24"
+        >
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h2
+                id="en-directory-heading"
+                className="text-xl font-extrabold tracking-tight text-[#111827] sm:text-2xl"
+              >
+                All Supported Photo Presets ({presets.length})
+              </h2>
+              <p className="mt-1 text-sm text-[#6B7280]">
+                Select any format to open its dedicated resizer and spec guide.
+              </p>
+            </div>
+
+            <div className="w-full md:max-w-xs">
+              <div className="flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3.5 py-1 shadow-2xs transition-all focus-within:border-[#3B6EF6] focus-within:ring-2 focus-within:ring-[#3B6EF6]/15">
+                <Search
+                  className="h-3.5 w-3.5 shrink-0 text-[#6B7280]"
+                  strokeWidth={2.2}
+                />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search US, UK, India, 50KB, HEIC..."
+                  aria-label="Search photo presets"
+                  className="h-8 min-w-0 flex-1 bg-transparent text-sm text-[#111827] placeholder:text-[#6B7280]/70 focus:outline-none"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label="Clear search"
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[#6B7280] transition-colors hover:bg-slate-200 hover:text-[#111827]"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Slim Category Filter Chips */}
           <div
             role="tablist"
             aria-label="Filter presets by country or tool"
-            className="flex flex-wrap items-center gap-1.5"
+            className="mt-5 flex flex-wrap items-center gap-1.5"
           >
             {CATEGORY_TABS.map((tab) => {
-              const Icon = tab.icon;
               const isActive = selectedCategory === tab.id;
-
               return (
                 <button
                   key={tab.id}
@@ -238,197 +339,147 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setSelectedCategory(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
                     isActive
-                      ? "bg-[#3B6EF6] text-white shadow-xs"
-                      : "text-[#6B7280] hover:bg-white hover:text-[#111827]"
+                      ? "bg-[#120d36] text-white"
+                      : "border border-slate-200/80 bg-white text-[#6B7280] hover:border-slate-300 hover:text-[#111827]"
                   }`}
                 >
-                  <Icon className="h-4 w-4" strokeWidth={2} />
-                  <span>{tab.label}</span>
+                  {tab.label}
                 </button>
               );
             })}
+
+            {selectedCategory === "passport-visa" && (
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("all")}
+                className="inline-flex items-center gap-1 rounded-full bg-[#3B6EF6] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#2554D6]"
+              >
+                <span>Passport &amp; Visa Only</span>
+                <X className="h-3 w-3" />
+              </button>
+            )}
           </div>
 
-          <div
-            role="group"
-            aria-label="Toggle popular or all presets"
-            className="inline-flex self-start rounded-full border border-slate-200/80 bg-white p-1 shadow-2xs lg:self-auto"
-          >
-            <button
-              type="button"
-              onClick={() => setViewScope("featured")}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
-                viewScope === "featured"
-                  ? "bg-[#3B6EF6] text-white shadow-xs"
-                  : "text-[#6B7280] hover:text-[#111827]"
-              }`}
-            >
-              Top 4
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewScope("all")}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
-                viewScope === "all"
-                  ? "bg-[#3B6EF6] text-white shadow-xs"
-                  : "text-[#6B7280] hover:text-[#111827]"
-              }`}
-            >
-              All {presets.length}
-            </button>
-          </div>
-        </div>
-
-        {/* White Rounded Row Directory Card */}
-        <div className="mt-4 rounded-3xl border border-slate-100 bg-white p-2 shadow-sm sm:p-4">
+          {/* 4-Column Slim Single-Line Pill Links (direct navigation to unique URLs) */}
           {filteredPresets.length > 0 ? (
-            <>
-              <div className="hidden grid-cols-[96px_minmax(0,1fr)_110px_220px_118px] items-center gap-4 border-b border-slate-100 px-4 pt-1 pb-3 text-xs font-semibold text-[#6B7280] md:grid">
-                <span>No.</span>
-                <span>Preset · Official Specification</span>
-                <span>Region</span>
-                <span>Dimensions · File Limit</span>
-                <span className="text-right">Action</span>
-              </div>
-
-              <div className="divide-y divide-slate-100">
-                {filteredPresets.map((preset, index) => {
-                  const cat = CATEGORY_STYLE[preset.category];
-                  const RowIcon = SLUG_ICON[preset.slug] ?? cat.defaultIcon;
-                  const rowNum = String(index + 1).padStart(2, "0");
-
-                  return (
-                    <Link
-                      key={preset.slug}
-                      href={`/en/${preset.slug}`}
-                      className="group flex flex-col gap-3 rounded-2xl p-4 transition-colors hover:bg-[#F4F6FA]/80 md:grid md:grid-cols-[96px_minmax(0,1fr)_110px_220px_118px] md:items-center md:gap-4 md:px-4 md:py-3.5"
-                    >
-                      <div className="flex items-center justify-between gap-3 md:contents">
-                        <div className="flex items-center gap-3">
-                          <span className="w-6 text-sm font-bold tabular-nums text-[#6B7280]">
-                            {rowNum}
-                          </span>
-                          <span
-                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${cat.iconBgClass} ${cat.iconTextClass}`}
-                          >
-                            <RowIcon className="h-5 w-5" strokeWidth={2} />
-                          </span>
-
-                          <div className="min-w-0 md:hidden">
-                            <div className="flex items-center gap-1.5">
-                              <h2 className="truncate text-base font-bold text-[#111827] group-hover:text-[#3B6EF6]">
-                                {preset.title}
-                              </h2>
-                              <BadgeCheck
-                                className="h-4 w-4 shrink-0 text-[#3B6EF6]"
-                                aria-label="Verified official spec"
-                              />
-                            </div>
-                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                              <span
-                                className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${cat.pillClass}`}
-                              >
-                                {cat.label}
-                              </span>
-                              {preset.featured && (
-                                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-100">
-                                  Popular
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="hidden min-w-0 md:block">
-                        <div className="flex items-center gap-1.5">
-                          <h2 className="truncate text-base font-bold text-[#111827] transition-colors group-hover:text-[#3B6EF6]">
-                            {preset.title}
-                          </h2>
-                          <BadgeCheck
-                            className="h-4 w-4 shrink-0 text-[#3B6EF6]"
-                            aria-label="Verified official spec"
-                          />
-                          {preset.featured && (
-                            <span className="ml-1 shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-100">
-                              Popular
-                            </span>
-                          )}
-                          {preset.mode === "batch" && (
-                            <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-[#6B7280]">
-                              Batch / ZIP
-                            </span>
-                          )}
-                        </div>
-                        <p className="mt-0.5 truncate text-xs text-[#6B7280]">
-                          {preset.easySummary}
-                        </p>
-                      </div>
-
-                      <div className="hidden md:block">
-                        <span
-                          className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${cat.pillClass}`}
-                        >
-                          {cat.label}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3 md:contents md:border-t-0 md:pt-0">
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold tabular-nums text-[#111827] sm:text-sm">
-                            {preset.specLabel}
-                          </p>
-                          <p className="mt-0.5 text-xs font-semibold tabular-nums text-[#3B6EF6]">
-                            {preset.sizeLabel}
-                          </p>
-                        </div>
-
-                        <div className="shrink-0 md:text-right">
-                          <span className="inline-flex h-10 items-center justify-center gap-1 rounded-full bg-[#F4F6FA] px-4 text-xs font-bold text-[#111827] transition-all group-hover:bg-[#3B6EF6] group-hover:text-white sm:text-sm">
-                            <span>Resize</span>
-                            <ArrowRight
-                              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                              strokeWidth={2.4}
-                            />
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </>
+            <nav
+              aria-label="Supported photo presets links"
+              className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              {filteredPresets.map((preset) => (
+                <Link
+                  key={preset.slug}
+                  href={`/en/${preset.slug}`}
+                  className="group flex min-w-0 items-center justify-between gap-2 rounded-full border border-slate-200/85 bg-white px-4 py-2.5 text-sm font-semibold text-[#111827] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all hover:border-[#3B6EF6]/50 hover:bg-indigo-50/40 hover:text-[#3B6EF6]"
+                >
+                  <span className="truncate">{preset.title}</span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#3B6EF6]"
+                    strokeWidth={2.2}
+                  />
+                </Link>
+              ))}
+            </nav>
           ) : (
-            <div className="px-6 py-14 text-center">
-              <p className="text-base font-semibold text-[#111827]">
+            <div className="mt-5 rounded-2xl border border-slate-200/80 bg-white px-6 py-10 text-center">
+              <p className="text-sm font-semibold text-[#111827]">
                 No matching preset found. Try another keyword or use our 100KB
                 compressor.
               </p>
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => {
                     setQuery("");
                     setSelectedCategory("all");
-                    setViewScope("all");
                   }}
-                  className="inline-flex h-11 items-center rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-[#111827] transition-colors hover:border-[#3B6EF6] hover:text-[#3B6EF6]"
+                  className="inline-flex h-10 items-center rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-[#111827] transition-colors hover:border-[#3B6EF6] hover:text-[#3B6EF6] sm:text-sm"
                 >
                   Reset Filters
                 </button>
                 <Link
                   href="/en/compress-100kb"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#3B6EF6] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#2554D6]"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#120d36] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#1d1654] sm:text-sm"
                 >
-                  Compress to 100KB
+                  <span>Compress to 100KB</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
           )}
-        </div>
-      </section>
+        </section>
+
+        {/* 3. Concise 3-Step Local Guide */}
+        <section
+          id="guide"
+          aria-labelledby="en-home-guide-heading"
+          className="mt-16 scroll-mt-24 sm:mt-20"
+        >
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+            <h2
+              id="en-home-guide-heading"
+              className="text-xl font-extrabold tracking-tight text-[#111827] sm:text-2xl"
+            >
+              3 Steps to Pass Official Photo Portals
+            </h2>
+            <p className="text-sm text-[#6B7280]">
+              Everything runs privately inside your browser memory.
+            </p>
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {GUIDE_STEPS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.step}
+                  className="rounded-2xl border border-slate-200/75 bg-white p-5 shadow-2xs"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-[#3B6EF6]">
+                      <Icon className="h-5 w-5" strokeWidth={2} />
+                    </span>
+                    <span className="text-xs font-extrabold tabular-nums text-indigo-300">
+                      STEP {item.step}
+                    </span>
+                  </div>
+                  <h3 className="mt-3.5 text-base font-bold text-[#111827]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#6B7280]">
+                    {item.desc}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Generous natural spacing above FAQ (future AdSense ready, no fixed px boxes) */}
+        <section
+          id="faq"
+          aria-labelledby="en-home-faq-heading"
+          className="mt-16 scroll-mt-24 sm:mt-24 lg:mt-28"
+        >
+          <div className="rounded-3xl border border-slate-200/75 bg-white p-6 shadow-xs sm:p-8">
+            <div className="mb-2 flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4F6FA] text-[#111827]">
+                <CircleHelp className="h-5 w-5" strokeWidth={2} />
+              </span>
+              <h2
+                id="en-home-faq-heading"
+                className="text-lg font-extrabold tracking-tight text-[#111827] sm:text-xl"
+              >
+                Frequently Asked Questions
+              </h2>
+            </div>
+
+            <FaqAccordion items={EN_HOME_FAQ} />
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

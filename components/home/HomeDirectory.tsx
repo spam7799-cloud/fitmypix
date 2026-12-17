@@ -3,119 +3,102 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
+  ArrowUpRight,
   Award,
-  BadgeCheck,
   BookOpen,
-  Briefcase,
-  CreditCard,
-  Globe,
-  GraduationCap,
-  Landmark,
-  Layers,
-  Plane,
-  ReceiptText,
+  CircleHelp,
+  Download,
+  FileImage,
+  Lock,
+  ScanFace,
   Search,
   SlidersHorizontal,
-  Sparkles,
-  Video,
+  Upload,
   X,
 } from "lucide-react";
+import { FaqAccordion } from "@/components/seo/FaqAccordion";
 import messages from "@/data/messages.ko.json";
-import type { Preset, PresetCategory } from "@/lib/types";
+import type { Preset, PresetCategory, PresetFaqItem } from "@/lib/types";
 
 interface HomeDirectoryProps {
   presets: Preset[];
 }
 
-type FilterCategory = "all" | PresetCategory;
-type ViewScope = "all" | "featured";
+type FilterCategory = "all" | "passport-visa" | PresetCategory;
 
 const CATEGORY_TABS: {
-  id: FilterCategory;
+  id: Exclude<FilterCategory, "passport-visa">;
   label: string;
-  icon: typeof Layers;
 }[] = [
-  { id: "all", label: "전체", icon: Sparkles },
-  { id: "gov", label: "정부·민원", icon: Landmark },
-  { id: "exam", label: "시험·자격증", icon: GraduationCap },
-  { id: "visa", label: "비자·입국", icon: Globe },
-  { id: "daily", label: "일상·보험", icon: Layers },
+  { id: "all", label: "전체" },
+  { id: "gov", label: "정부·민원" },
+  { id: "exam", label: "시험·자격증" },
+  { id: "visa", label: "비자·입국" },
+  { id: "daily", label: "일상·보험" },
 ];
 
-const CATEGORY_STYLE: Record<
-  PresetCategory,
-  {
-    label: string;
-    pillClass: string;
-    iconBgClass: string;
-    iconTextClass: string;
-    defaultIcon: typeof Landmark;
-  }
-> = {
-  gov: {
-    label: "정부·민원",
-    pillClass: "bg-blue-50 text-blue-700 ring-1 ring-blue-100",
-    iconBgClass: "bg-blue-50",
-    iconTextClass: "text-[#3B6EF6]",
-    defaultIcon: Landmark,
-  },
-  exam: {
-    label: "시험·자격증",
-    pillClass: "bg-violet-50 text-violet-700 ring-1 ring-violet-100",
-    iconBgClass: "bg-violet-50",
-    iconTextClass: "text-violet-600",
-    defaultIcon: GraduationCap,
-  },
-  visa: {
-    label: "비자·입국",
-    pillClass: "bg-pink-50 text-pink-700 ring-1 ring-pink-100",
-    iconBgClass: "bg-pink-50",
-    iconTextClass: "text-pink-600",
-    defaultIcon: Plane,
-  },
-  daily: {
-    label: "일상·보험",
-    pillClass: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100",
-    iconBgClass: "bg-emerald-50",
-    iconTextClass: "text-emerald-600",
-    defaultIcon: Layers,
-  },
-};
+const TRUST_METRICS = [
+  { value: "0 byte", label: "서버 전송 사진" },
+  { value: "22종", label: "한·영 공식 규격" },
+  { value: "50KB~", label: "정밀 용량 압축" },
+  { value: "0원", label: "가입·결제 없음" },
+  { value: "로컬", label: "브라우저 즉시 처리" },
+];
 
-const SLUG_ICON: Record<string, typeof BookOpen> = {
-  "gov24-passport": BookOpen,
-  "gov24-id": CreditCard,
-  "qnet-photo": Award,
-  "gosi-photo": Landmark,
-  "history-exam": GraduationCap,
-  "resume-photo": Briefcase,
-  "us-visa-ds160": Globe,
-  "china-visa-cova": Globe,
-  "uk-visa-photo": Globe,
-  "k-eta-photo": Plane,
-  "korea-visa-photo": Plane,
-  "youtube-thumbnail": Video,
-  "insurance-receipt": ReceiptText,
-  "custom-resize": SlidersHorizontal,
-};
+const GUIDE_STEPS = [
+  {
+    step: "01",
+    icon: Upload,
+    title: "사진 고르기 (HEIC 자동 지원)",
+    desc: "아이폰 HEIC부터 고화질 JPG·PNG까지 별도 프로그램 없이 그대로 선택하세요.",
+  },
+  {
+    step: "02",
+    icon: ScanFace,
+    title: "공식 가이드선 맞추기",
+    desc: "여권·비자·자격증 제출처별 반투명 얼굴·어깨 가이드선에 맞춰 비율을 정확히 자릅니다.",
+  },
+  {
+    step: "03",
+    icon: Download,
+    title: "목표 KB · 300DPI 즉시 저장",
+    desc: "허용 KB 용량과 300DPI 규격으로 자동 압축해 내 기기에 바로 저장합니다.",
+  },
+];
+
+const HOME_FAQ: PresetFaqItem[] = [
+  {
+    q: "정말 사진이 외부 서버에 전송되거나 저장되지 않나요?",
+    a: "네, 100% 브라우저 로컬에서만 처리됩니다. 별도의 이미지 업로드 서버가 없으며, 페이지를 연 뒤 오프라인 상태에서도 동일하게 크롭과 용량 압축이 동작합니다.",
+  },
+  {
+    q: "아이폰 HEIC 사진도 별도 앱 없이 바로 JPG 규격으로 바꿀 수 있나요?",
+    a: "가능합니다. 아이폰에서 촬영한 .heic 파일을 그대로 올리면 브라우저 안에서 자동으로 JPG로 변환한 뒤 선택한 제출처의 픽셀·KB 규격에 맞춰 저장해 줍니다.",
+  },
+  {
+    q: "여권·주민등록증·큐넷 사진이 업로드 반려되지 않게 어떤 규격이 자동 적용되나요?",
+    a: "각 제출처 전용 페이지에서 공식 픽셀 비율 고정 크롭, 300DPI 메타데이터 삽입, 목표 KB 이하(중국 비자는 40~120KB 구간) 자동 이진 탐색 압축과 영문 파일명 정규화까지 한 번에 처리합니다.",
+  },
+];
 
 export function HomeDirectory({ presets }: HomeDirectoryProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [selectedCategory, setSelectedCategory] =
     useState<FilterCategory>("all");
-  const [viewScope, setViewScope] = useState<ViewScope>("all");
   const [query, setQuery] = useState("");
 
   const filteredPresets = useMemo(() => {
     const normalized = query.trim().toLowerCase().replace(/\s+/g, "");
 
     return presets.filter((preset) => {
-      if (viewScope === "featured" && !preset.featured) {
-        return false;
-      }
-
-      if (selectedCategory !== "all" && preset.category !== selectedCategory) {
+      if (selectedCategory === "passport-visa") {
+        if (preset.category !== "gov" && preset.category !== "visa") {
+          return false;
+        }
+      } else if (
+        selectedCategory !== "all" &&
+        preset.category !== selectedCategory
+      ) {
         return false;
       }
 
@@ -137,106 +120,222 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
 
       return haystack.includes(normalized);
     });
-  }, [presets, viewScope, selectedCategory, query]);
+  }, [presets, selectedCategory, query]);
 
-  const handleSearchIconClick = () => {
-    searchInputRef.current?.focus();
+  const scrollToDirectory = (nextCategory?: FilterCategory) => {
+    if (nextCategory) {
+      setSelectedCategory(nextCategory);
+      setQuery("");
+    }
     const el = document.getElementById("directory");
-    if (el && query.trim()) {
+    if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-6 pb-8 sm:px-6 sm:pt-8">
-      {/* 상단 딥블루 다크 히어로 배너 */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E298B] to-[#1D4ED8] px-5 py-12 text-center text-white shadow-md sm:px-10 sm:py-16">
-        {/* 은은한 그리드 & 원형 글로우 패턴 오버레이 */}
+    <main className="w-full">
+      {/* 1. 첫 화면(Above the Fold): 다크 글로우 히어로 + 대표 4단 글래스 카드 + 5개 스펙 바 */}
+      <section className="hero-dark-glow relative flex min-h-[calc(100svh-4rem)] flex-col justify-between overflow-hidden text-white">
+        {/* 아주 은은한 상단 원형 광원 마스크 그리드 (순수 CSS) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-35"
+          className="pointer-events-none absolute inset-0 opacity-20"
           style={{
             backgroundImage:
-              "linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)",
-            backgroundSize: "36px 36px",
+              "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)",
+            backgroundSize: "56px 56px",
+            maskImage:
+              "radial-gradient(ellipse 75% 65% at 50% 20%, black 15%, transparent 78%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 75% 65% at 50% 20%, black 15%, transparent 78%)",
           }}
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -left-20 h-72 w-72 rounded-full bg-blue-400/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -bottom-28 h-80 w-80 rounded-full bg-indigo-400/25 blur-3xl"
-        />
 
-        <div className="relative z-10 mx-auto max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-medium text-blue-100 backdrop-blur-sm">
-            <BadgeCheck className="h-3.5 w-3.5 text-sky-300" />
-            국내·해외 공식 사진 규격 {presets.length}종 지원
-          </span>
+        <div className="relative z-10 mx-auto my-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+          {/* 중앙 히어로 콘텐츠 */}
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-300/20 bg-white/[0.06] px-3.5 py-1.5 text-xs font-medium text-indigo-100/95 backdrop-blur-md">
+              <Lock className="h-3.5 w-3.5 text-emerald-400" strokeWidth={2.3} />
+              <span>100% 브라우저 로컬 처리 · 외부 서버 전송 없음</span>
+            </div>
 
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.15]">
-            {messages.home.heroTitle}
-          </h1>
-          <p className="mt-3 text-sm font-normal text-blue-100/90 sm:text-lg">
-            {messages.home.heroSubtitle}
-          </p>
+            <h1 className="mt-6 text-3xl leading-[1.18] font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.14] lg:text-[56px]">
+              서버 저장 없는 5초
+              <br />
+              <span className="bg-gradient-to-r from-white via-indigo-100 to-sky-200 bg-clip-text text-transparent">
+                증명·비자 사진 변환
+              </span>
+            </h1>
 
-          {/* 반투명 다크 알약 실시간 검색창 + 좌측 흰색 원형 돋보기 버튼 */}
-          <div className="mx-auto mt-8 max-w-xl">
-            <div className="flex items-center gap-2.5 rounded-full border border-white/15 bg-black/45 p-1.5 shadow-lg backdrop-blur-md transition-all focus-within:border-white/35 focus-within:bg-black/55">
+            <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-indigo-100/78 sm:text-base sm:leading-relaxed lg:text-lg">
+              여권·주민등록증·큐넷·해외 비자의 공식 픽셀과 KB 용량을 자동으로 맞춥니다.
+              <br className="hidden sm:inline" /> 사진은 외부 서버로 전송되지 않고 내 기기 브라우저에서만 안전하게 처리됩니다.
+            </p>
+
+            {/* 나란히 배치한 2개 Pill CTA 버튼 */}
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               <button
                 type="button"
-                onClick={handleSearchIconClick}
-                aria-label="검색창 포커스"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#111827] shadow-sm transition-transform hover:scale-105 sm:h-11 sm:w-11"
+                onClick={() => scrollToDirectory("all")}
+                className="inline-flex h-12 min-w-[156px] items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.04] px-6 text-sm font-semibold text-white backdrop-blur-md transition-all hover:border-white/45 hover:bg-white/10 active:scale-[0.98] sm:h-13 sm:px-7 sm:text-base"
               >
-                <Search className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.4} />
+                <span>전체 규격 보기</span>
               </button>
 
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={messages.home.searchPlaceholder}
-                aria-label="제출처 실시간 검색"
-                className="h-10 min-w-0 flex-1 bg-transparent pr-2 text-sm text-white placeholder:text-white/60 focus:outline-none sm:h-11 sm:text-base"
-              />
-
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  aria-label="검색어 지우기"
-                  className="mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
+              <Link
+                href="/gov24-passport"
+                className="inline-flex h-12 min-w-[156px] items-center justify-center gap-2 rounded-full bg-[#F5B400] px-7 text-sm font-bold text-[#07061A] shadow-[0_0_30px_rgba(245,180,0,0.34)] transition-all hover:bg-[#FFC629] hover:shadow-[0_0_38px_rgba(245,180,0,0.48)] active:scale-[0.98] sm:h-13 sm:px-8 sm:text-base"
+              >
+                <Upload className="h-4 w-4" strokeWidth={2.4} />
+                <span>사진 올리기</span>
+              </Link>
             </div>
+          </div>
+
+          {/* 히어로 하단 4단 글래스모피즘 대표 카드 (가로 4열, 모바일 2x2) */}
+          <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-3 sm:mt-14 sm:gap-4 lg:grid-cols-4">
+            <button
+              type="button"
+              onClick={() => scrollToDirectory("passport-visa")}
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+            >
+              <BookOpen
+                className="icon-glow-sky h-7 w-7 text-sky-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                strokeWidth={1.85}
+              />
+              <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
+                여권·비자 사진
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => scrollToDirectory("exam")}
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+            >
+              <Award
+                className="icon-glow-violet h-7 w-7 text-violet-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                strokeWidth={1.85}
+              />
+              <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
+                자격증·원서(큐넷 등)
+              </span>
+            </button>
+
+            <Link
+              href="/custom-resize"
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+            >
+              <FileImage
+                className="icon-glow-cyan h-7 w-7 text-cyan-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                strokeWidth={1.85}
+              />
+              <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
+                HEIC → JPG 변환
+              </span>
+            </Link>
+
+            <Link
+              href="/custom-resize"
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+            >
+              <SlidersHorizontal
+                className="icon-glow-amber h-7 w-7 text-amber-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                strokeWidth={1.85}
+              />
+              <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
+                자유 크기·용량 조절
+              </span>
+            </Link>
+          </div>
+        </div>
+
+        {/* 하단 신뢰 지표 바 (반투명 다크 스트립, 가로 5열 / 모바일 2~3열) */}
+        <div className="relative z-10 border-t border-white/10 bg-[#050414]/55 backdrop-blur-md">
+          <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-5 text-center sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-white/10">
+              {TRUST_METRICS.map((metric, idx) => (
+                <div
+                  key={metric.value}
+                  className={`flex flex-col items-center justify-center px-2 ${
+                    idx === TRUST_METRICS.length - 1
+                      ? "col-span-2 sm:col-span-1"
+                      : ""
+                  }`}
+                >
+                  <dt className="order-2 mt-1 text-xs font-medium text-indigo-200/70 sm:text-[13px]">
+                    {metric.label}
+                  </dt>
+                  <dd className="order-1 text-xl font-extrabold tracking-tight tabular-nums text-white sm:text-2xl">
+                    {metric.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </section>
 
-      {/* 카테고리 필터 바 & [대표 4대장 / 전체 14종] 토글 */}
-      <section
-        id="directory"
-        aria-label="제출처 규격 디렉터리"
-        className="mt-7 scroll-mt-20"
-      >
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          {/* 좌측 가로 카테고리 탭 */}
+      {/* 히어로 ↔ 하단 규격 디렉터리 사이: 추후 광고 삽입 대비 넉넉한 자연 여백 */}
+      <div className="mx-auto max-w-6xl px-4 pt-16 pb-16 sm:px-6 sm:pt-24 sm:pb-20 lg:pt-28">
+        {/* 2. 하단 14종 전체 지원 양식: 4열 슬림 1줄 pill 링크 목록 (초기 HTML에 모든 <a> 포함) */}
+        <section
+          id="directory"
+          aria-labelledby="directory-heading"
+          className="scroll-mt-24"
+        >
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h2
+                id="directory-heading"
+                className="text-xl font-extrabold tracking-tight text-[#111827] sm:text-2xl"
+              >
+                지원 양식 전체 목록 ({presets.length}종)
+              </h2>
+              <p className="mt-1 text-sm text-[#6B7280]">
+                제출처를 선택하면 전용 규격 변환 페이지로 바로 이동합니다.
+              </p>
+            </div>
+
+            {/* 얇은 인라인 검색 입력 */}
+            <div className="w-full md:max-w-xs">
+              <div className="flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3.5 py-1 shadow-2xs transition-all focus-within:border-[#3B6EF6] focus-within:ring-2 focus-within:ring-[#3B6EF6]/15">
+                <Search
+                  className="h-3.5 w-3.5 shrink-0 text-[#6B7280]"
+                  strokeWidth={2.2}
+                />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="양식 검색 (여권, 큐넷, 비자...)"
+                  aria-label="지원 양식 검색"
+                  className="h-8 min-w-0 flex-1 bg-transparent text-sm text-[#111827] placeholder:text-[#6B7280]/70 focus:outline-none"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    aria-label="검색어 지우기"
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[#6B7280] transition-colors hover:bg-slate-200 hover:text-[#111827]"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* 초간결 카테고리 필터 칩 */}
           <div
             role="tablist"
             aria-label="카테고리 필터"
-            className="flex flex-wrap items-center gap-1.5"
+            className="mt-5 flex flex-wrap items-center gap-1.5"
           >
             {CATEGORY_TABS.map((tab) => {
-              const Icon = tab.icon;
               const isActive = selectedCategory === tab.id;
-
               return (
                 <button
                   key={tab.id}
@@ -244,205 +343,146 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setSelectedCategory(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
                     isActive
-                      ? "bg-[#3B6EF6] text-white shadow-xs"
-                      : "text-[#6B7280] hover:bg-white hover:text-[#111827]"
+                      ? "bg-[#120d36] text-white"
+                      : "border border-slate-200/80 bg-white text-[#6B7280] hover:border-slate-300 hover:text-[#111827]"
                   }`}
                 >
-                  <Icon className="h-4 w-4" strokeWidth={2} />
-                  <span>{tab.label}</span>
+                  {tab.label}
                 </button>
               );
             })}
+
+            {selectedCategory === "passport-visa" && (
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("all")}
+                className="inline-flex items-center gap-1 rounded-full bg-[#3B6EF6] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#2554D6]"
+              >
+                <span>여권·비자 모아보기</span>
+                <X className="h-3 w-3" />
+              </button>
+            )}
           </div>
 
-          {/* 우측 [대표 4대장 / 전체 14종] 전환 필 토글 */}
-          <div
-            role="group"
-            aria-label="보기 범위 전환"
-            className="inline-flex self-start rounded-full border border-slate-200/80 bg-white p-1 shadow-2xs lg:self-auto"
-          >
-            <button
-              type="button"
-              onClick={() => setViewScope("featured")}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
-                viewScope === "featured"
-                  ? "bg-[#3B6EF6] text-white shadow-xs"
-                  : "text-[#6B7280] hover:text-[#111827]"
-              }`}
-            >
-              대표 4대장
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewScope("all")}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
-                viewScope === "all"
-                  ? "bg-[#3B6EF6] text-white shadow-xs"
-                  : "text-[#6B7280] hover:text-[#111827]"
-              }`}
-            >
-              전체 {presets.length}종
-            </button>
-          </div>
-        </div>
-
-        {/* 단일 화이트 라운드 카드 리스트 */}
-        <div className="mt-4 rounded-3xl border border-slate-100 bg-white p-2 shadow-sm sm:p-4">
+          {/* 4열 슬림 1줄 텍스트 pill 링크 그리드 (고유 URL로 직접 이동) */}
           {filteredPresets.length > 0 ? (
-            <>
-              {/* PC 컬럼 헤더 */}
-              <div className="hidden grid-cols-[96px_minmax(0,1fr)_120px_220px_118px] items-center gap-4 border-b border-slate-100 px-4 pt-1 pb-3 text-xs font-semibold text-[#6B7280] md:grid">
-                <span>번호</span>
-                <span>제출처 · 공식 규격</span>
-                <span>분류</span>
-                <span>권장 픽셀 · 용량 제한</span>
-                <span className="text-right">바로가기</span>
-              </div>
-
-              <div className="divide-y divide-slate-100">
-                {filteredPresets.map((preset, index) => {
-                  const cat = CATEGORY_STYLE[preset.category];
-                  const RowIcon = SLUG_ICON[preset.slug] ?? cat.defaultIcon;
-                  const rowNum = String(index + 1).padStart(2, "0");
-
-                  return (
-                    <Link
-                      key={preset.slug}
-                      href={`/${preset.slug}`}
-                      className="group flex flex-col gap-3 rounded-2xl p-4 transition-colors hover:bg-[#F4F6FA]/80 md:grid md:grid-cols-[96px_minmax(0,1fr)_120px_220px_118px] md:items-center md:gap-4 md:px-4 md:py-3.5"
-                    >
-                      {/* 모바일 상단 / PC 1·2열 통합 대응 */}
-                      <div className="flex items-center justify-between gap-3 md:contents">
-                        {/* ① 순번 + 둥근 사각 아이콘 */}
-                        <div className="flex items-center gap-3">
-                          <span className="w-6 text-sm font-bold tabular-nums text-[#6B7280]">
-                            {rowNum}
-                          </span>
-                          <span
-                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${cat.iconBgClass} ${cat.iconTextClass}`}
-                          >
-                            <RowIcon className="h-5 w-5" strokeWidth={2} />
-                          </span>
-
-                          {/* 모바일 전용 제목 블록 (md 이상에서는 숨김) */}
-                          <div className="min-w-0 md:hidden">
-                            <div className="flex items-center gap-1.5">
-                              <h2 className="truncate text-base font-bold text-[#111827] group-hover:text-[#3B6EF6]">
-                                {preset.title}
-                              </h2>
-                              <BadgeCheck
-                                className="h-4 w-4 shrink-0 text-[#3B6EF6]"
-                                aria-label="공식 규격 인증"
-                              />
-                            </div>
-                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                              <span
-                                className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${cat.pillClass}`}
-                              >
-                                {cat.label}
-                              </span>
-                              {preset.featured && (
-                                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-100">
-                                  인기
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* ② PC 전용 프리셋명 + 파란 공식규격 인증 체크 배지 */}
-                      <div className="hidden min-w-0 md:block">
-                        <div className="flex items-center gap-1.5">
-                          <h2 className="truncate text-base font-bold text-[#111827] transition-colors group-hover:text-[#3B6EF6]">
-                            {preset.title}
-                          </h2>
-                          <BadgeCheck
-                            className="h-4 w-4 shrink-0 text-[#3B6EF6]"
-                            aria-label="공식 규격 인증"
-                          />
-                          {preset.featured && (
-                            <span className="ml-1 shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-100">
-                              인기
-                            </span>
-                          )}
-                          {preset.mode === "batch" && (
-                            <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-[#6B7280]">
-                              다중 압축
-                            </span>
-                          )}
-                        </div>
-                        <p className="mt-0.5 truncate text-xs text-[#6B7280]">
-                          {preset.easySummary}
-                        </p>
-                      </div>
-
-                      {/* ③ PC 전용 파스텔톤 카테고리 알약 태그 */}
-                      <div className="hidden md:block">
-                        <span
-                          className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${cat.pillClass}`}
-                        >
-                          {cat.label}
-                        </span>
-                      </div>
-
-                      {/* ④ 권장 픽셀 & 용량 제한 + ⑤ [맞추기 →] (모바일은 하단 1줄 배치, PC는 개별 열) */}
-                      <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3 md:contents md:border-t-0 md:pt-0">
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-semibold tabular-nums text-[#111827] sm:text-sm">
-                            {preset.specLabel}
-                          </p>
-                          <p className="mt-0.5 text-xs font-semibold tabular-nums text-[#3B6EF6]">
-                            {preset.sizeLabel}
-                          </p>
-                        </div>
-
-                        <div className="shrink-0 md:text-right">
-                          <span className="inline-flex h-10 items-center justify-center gap-1 rounded-full bg-[#F4F6FA] px-4 text-xs font-bold text-[#111827] transition-all group-hover:bg-[#3B6EF6] group-hover:text-white sm:text-sm">
-                            <span>맞추기</span>
-                            <ArrowRight
-                              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                              strokeWidth={2.4}
-                            />
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </>
+            <nav
+              aria-label="지원 양식 바로가기 목록"
+              className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              {filteredPresets.map((preset) => (
+                <Link
+                  key={preset.slug}
+                  href={`/${preset.slug}`}
+                  className="group flex min-w-0 items-center justify-between gap-2 rounded-full border border-slate-200/85 bg-white px-4 py-2.5 text-sm font-semibold text-[#111827] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all hover:border-[#3B6EF6]/50 hover:bg-indigo-50/40 hover:text-[#3B6EF6]"
+                >
+                  <span className="truncate">{preset.title}</span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#3B6EF6]"
+                    strokeWidth={2.2}
+                  />
+                </Link>
+              ))}
+            </nav>
           ) : (
-            <div className="px-6 py-14 text-center">
-              <p className="text-base font-semibold text-[#111827]">
+            <div className="mt-5 rounded-2xl border border-slate-200/80 bg-white px-6 py-10 text-center">
+              <p className="text-sm font-semibold text-[#111827]">
                 {messages.home.emptySearch}
               </p>
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => {
                     setQuery("");
                     setSelectedCategory("all");
-                    setViewScope("all");
                   }}
-                  className="inline-flex h-11 items-center rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-[#111827] transition-colors hover:border-[#3B6EF6] hover:text-[#3B6EF6]"
+                  className="inline-flex h-10 items-center rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-[#111827] transition-colors hover:border-[#3B6EF6] hover:text-[#3B6EF6] sm:text-sm"
                 >
                   필터 초기화
                 </button>
                 <Link
                   href="/custom-resize"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#3B6EF6] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#2554D6]"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#120d36] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#1d1654] sm:text-sm"
                 >
-                  <SlidersHorizontal className="h-4 w-4" />
-                  자유 크기·용량(KB) 맞추기
+                  <span>자유 크기·용량(KB) 맞추기</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
           )}
-        </div>
-      </section>
+        </section>
+
+        {/* 3. 간결한 3단계 이용 가이드 */}
+        <section
+          id="guide"
+          aria-labelledby="home-guide-heading"
+          className="mt-16 scroll-mt-24 sm:mt-20"
+        >
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+            <h2
+              id="home-guide-heading"
+              className="text-xl font-extrabold tracking-tight text-[#111827] sm:text-2xl"
+            >
+              설치 없이 3단계로 끝나는 로컬 사진 변환
+            </h2>
+            <p className="text-sm text-[#6B7280]">
+              모든 작업은 브라우저 메모리에서만 처리됩니다.
+            </p>
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {GUIDE_STEPS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.step}
+                  className="rounded-2xl border border-slate-200/75 bg-white p-5 shadow-2xs"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-[#3B6EF6]">
+                      <Icon className="h-5 w-5" strokeWidth={2} />
+                    </span>
+                    <span className="text-xs font-extrabold tabular-nums text-indigo-300">
+                      STEP {item.step}
+                    </span>
+                  </div>
+                  <h3 className="mt-3.5 text-base font-bold text-[#111827]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#6B7280]">
+                    {item.desc}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* FAQ 위쪽: 추후 애드센스 광고 삽입 대비 넉넉한 자연 여백 (고정 px 높이 미적용) */}
+        <section
+          id="faq"
+          aria-labelledby="home-faq-heading"
+          className="mt-16 scroll-mt-24 sm:mt-24 lg:mt-28"
+        >
+          <div className="rounded-3xl border border-slate-200/75 bg-white p-6 shadow-xs sm:p-8">
+            <div className="mb-2 flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4F6FA] text-[#111827]">
+                <CircleHelp className="h-5 w-5" strokeWidth={2} />
+              </span>
+              <h2
+                id="home-faq-heading"
+                className="text-lg font-extrabold tracking-tight text-[#111827] sm:text-xl"
+              >
+                자주 묻는 질문 (FAQ)
+              </h2>
+            </div>
+
+            <FaqAccordion items={HOME_FAQ} />
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

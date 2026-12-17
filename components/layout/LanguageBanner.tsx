@@ -83,7 +83,7 @@ export function LanguageBanner() {
           ? "中文版本切换提示"
           : "English language suggestion"
       }
-      className="border-b border-blue-800/30 bg-[#0F172A] px-4 py-2 text-xs text-white sm:text-sm"
+      className="border-b border-white/10 bg-[#050414] px-4 py-2 text-xs text-white sm:text-sm"
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
         <div className="flex flex-1 flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center">

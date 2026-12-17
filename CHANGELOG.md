@@ -5,6 +5,23 @@
 
 ---
 
+## `v1.3-dark-hero-redesign` — 2026-12-18 (프리미엄 다크 글로우 히어로 & 4열 슬림 양식 목록 개편)
+
+- **디자인·UI 변경점**
+  - 한국어(`/`)·영문(`/en`) 첫 화면을 무거운 이미지·영상 없는 **순수 CSS `radial-gradient` + `backdrop-filter` 딥 네이비/미드나잇 퍼플(`#07061a`~`#120d36`) 다크 글로우 히어로** 구조로 전면 개편
+  - 상단 헤더를 초간결 내비게이션(좌측 로고 / 중앙 핵심 메뉴 3개 / 우측 지구본 다국어 드롭다운 + 골드·앰버 `#F5B400` 솔리드 pill CTA 버튼)으로 정리
+  - 첫 화면(Above the Fold)에는 2줄 볼드 헤드라인, 2개 pill CTA(`전체 규격 보기` 고스트 / `사진 올리기` 골드 솔리드), **대표 4단 글래스모피즘 카드**(모바일 2×2), **5열 실제 사양 신뢰 지표 바**(`0 byte`, `22종`, `50KB~`, `0원`, `로컬`)만 배치해 혼잡도 완전 제거
+  - 스크롤 하단 지원 양식 목록(한국어 14종·영문 8종)을 뚱뚱한 행 카드 대신 **4열 슬림 1줄 pill 링크**로 단순화하고, 3단계 이용 가이드 및 메인 FAQ 아코디언 추가
+  - 추후 애드센스 배치를 고려해 히어로↔디렉터리 사이 및 FAQ 위쪽에 고정 `px` 높이 없는 넉넉한 자연 여백 확보, 모바일(390×844) 가로 넘침 `0px` 검증 완료
+- **기능·SEO 변경점**
+  - 기존 SEO 메타태그(`naver-site-verification`, `hreflang`, OpenGraph), `sitemap.xml`(35개 URL), 모든 고유 URL 경로(`/[slug]`, `/en/[slug]`, `/zh/[slug]`), 프리셋 데이터(`data/presets*.json`), 100% 브라우저 로컬 변환 엔진(`lib/imageProcessor.ts`) 무변경 보존
+  - 초기 정적 HTML(`out/index.html`, `out/en.html`)에 모든 지원 양식 `<a>` 링크(14종·8종)가 직접 렌더링되며, 클릭 시 팝업 없이 각 고유 URL 페이지로 직행하도록 보장
+- **변경된 주요 파일**
+  - `app/globals.css`, `components/layout/Header.tsx`, `components/layout/LanguageBanner.tsx`
+  - `components/home/HomeDirectory.tsx`, `components/home/EnHomeDirectory.tsx`, `CHANGELOG.md`
+
+---
+
 ## `v1.2-zh-globe-i18n` — 2026-12-17 (지구본 다국어 드롭다운 & 중국어 간체 `/zh` 추가)
 
 - **디자인·UI 변경점**
