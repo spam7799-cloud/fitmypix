@@ -5,6 +5,26 @@
 
 ---
 
+## `v1.2-zh-globe-i18n` — 2026-12-17 (지구본 다국어 드롭다운 & 중국어 간체 `/zh` 추가)
+
+- **디자인·UI 변경점**
+  - 상단 헤더의 기존 `KR | EN` 스위치를 **지구본(Globe) 아이콘 드롭다운 메뉴**로 업그레이드하여 클릭 한 번으로 `한국어` · `English` · `简体中文`을 전환할 수 있도록 개선 (외부 클릭 및 `Esc` 키 닫기 지원)
+  - 중국어 메인(`/zh`)에 `[全部 | 中国证件 | 签证·护照 | 实用工具]` 카테고리 필터 탭과 `[热门 4 种 / 全部 8 种]` 토글, 실시간 중국어 검색창 적용
+  - 중국어 브라우저(`zh*`)로 한국어 페이지(`/`)에 접속한 방문자에게는 상단 스마트 배너에서 바로 `/zh`로 이동하도록 안내 (강제 리다이렉트 없음)
+  - 얼굴 가이드선 라벨(`头顶 / 眼部齐平 / 下巴`), 푸터, 광고 청정구역 안내 문구 3개 국어 대응 완료
+- **기능·SEO 변경점**
+  - 중국어 간체 메인(`/zh`) 및 전용 프리셋 **8종**(`/zh/[slug]`) 정적 페이지 추가 (중국 여권·홍콩/마카오 통행증·COVA, 표준 1인치 증명사진, 미국 비자 DS-160, 영국/솅겐/호주, 한국 비자·외국인등록증, 한국 K-ETA, 100KB 이하 일괄 압축, 아이폰 HEIC→JPG 변환)
+  - 3개 언어 간 스마트 슬러그 매핑 적용 (예: `/china-visa-cova` ↔ `/zh/china-passport-photo`, `/us-visa-ds160` ↔ `/en/us-visa-photo` ↔ `/zh/us-visa-photo`)
+  - 한국어·영어·중국어 전체 페이지에 `hreflang`(`ko`, `en`, `zh-Hans`, `x-default`) 및 중국어 페이지별 `FAQPage` JSON-LD 구조화 데이터 적용
+  - `sitemap.xml`에 `/zh` 및 중국어 프리셋 8종을 추가하여 총 **35개 URL**로 확장
+- **변경된 주요 파일**
+  - `data/presets.zh.json`, `lib/presets.zh.ts`, `lib/types.ts`
+  - `components/layout/Header.tsx`, `components/layout/Footer.tsx`, `components/layout/LanguageBanner.tsx`, `components/wizard/FaceGuideOverlay.tsx`, `components/AdSlot.tsx`
+  - `components/home/ZhHomeDirectory.tsx`, `components/wizard/ZhSinglePhotoWizard.tsx`, `components/wizard/ZhBatchPhotoWizard.tsx`, `components/seo/ZhPresetSeoGuide.tsx`
+  - `app/zh/page.tsx`, `app/zh/[slug]/page.tsx`, `app/page.tsx`, `app/[slug]/page.tsx`, `app/en/page.tsx`, `app/en/[slug]/page.tsx`, `app/sitemap.ts`, `CHANGELOG.md`
+
+---
+
 ## `v1.1.1-app-icon` — 2026-12-17 (브랜드 앱 아이콘 및 멀티 파비콘 추가)
 
 - **디자인·UI 변경점**

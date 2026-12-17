@@ -3,7 +3,7 @@ interface AdSlotProps {
   slotId: string;
   /** 접근성 및 슬롯 구분용 라벨 */
   label?: string;
-  locale?: "ko" | "en";
+  locale?: "ko" | "en" | "zh";
   className?: string;
 }
 
@@ -20,11 +20,18 @@ export function AdSlot({
   locale = "ko",
   className = "",
 }: AdSlotProps) {
-  const defaultLabel = locale === "en" ? "Advertisement" : "광고 영역";
+  const defaultLabel =
+    locale === "zh"
+      ? "广告区域"
+      : locale === "en"
+        ? "Advertisement"
+        : "광고 영역";
   const description =
-    locale === "en"
-      ? "Sponsored space supporting free 100% local browser image processing"
-      : "무료 로컬 이미지 변환 서비스 운영을 위한 광고 영역입니다";
+    locale === "zh"
+      ? "用于支持 100% 本地浏览器免费图片处理的广告展示位"
+      : locale === "en"
+        ? "Sponsored space supporting free 100% local browser image processing"
+        : "무료 로컬 이미지 변환 서비스 운영을 위한 광고 영역입니다";
 
   return (
     <aside

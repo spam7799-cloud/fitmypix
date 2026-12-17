@@ -1,15 +1,17 @@
 import type { MetadataRoute } from "next";
 import { getAllPresets } from "@/lib/presets";
 import { getAllEnPresets } from "@/lib/presets.en";
+import { getAllZhPresets } from "@/lib/presets.zh";
 
 export const dynamic = "force-static";
 
 const SITE_URL = "https://fitmypix.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date("2026-12-13T00:00:00.000Z");
+  const lastModified = new Date("2026-12-17T00:00:00.000Z");
   const koPresets = getAllPresets();
   const enPresets = getAllEnPresets();
+  const zhPresets = getAllZhPresets();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -20,6 +22,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${SITE_URL}/en`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 1.0,
+    },
+    {
+      url: `${SITE_URL}/zh`,
       lastModified,
       changeFrequency: "weekly",
       priority: 1.0,
@@ -52,5 +60,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: preset.featured ? 0.9 : 0.8,
   }));
 
-  return [...staticRoutes, ...koPresetRoutes, ...enPresetRoutes];
+  const zhPresetRoutes: MetadataRoute.Sitemap = zhPresets.map((preset) => ({
+    url: `${SITE_URL}/zh/${preset.slug}`,
+    lastModified,
+    changeFrequency: "monthly",
+    priority: preset.featured ? 0.9 : 0.8,
+  }));
+
+  return [
+    ...staticRoutes,
+    ...koPresetRoutes,
+    ...enPresetRoutes,
+    ...zhPresetRoutes,
+  ];
 }

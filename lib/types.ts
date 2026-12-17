@@ -2,6 +2,8 @@ export type PresetCategory = "gov" | "exam" | "visa" | "daily";
 
 export type EnPresetCategory = "us" | "uk-eu" | "india" | "global" | "tools";
 
+export type ZhPresetCategory = "cn" | "visa" | "tools";
+
 export type PresetMode = "single" | "batch";
 
 export type GuideType = "passport" | "square" | "portrait" | "none";
@@ -57,6 +59,33 @@ export interface EnPreset {
   specLabel: string;
   sizeLabel: string;
   koSlug?: string | null;
+  checkList: string[];
+  tips: string[];
+  faq: PresetFaqItem[];
+}
+
+export interface ZhPreset {
+  slug: string;
+  category: ZhPresetCategory;
+  featured: boolean;
+  title: string;
+  shortTitle: string;
+  easySummary: string;
+  description: string;
+  width: number | null;
+  height: number | null;
+  maxDimension?: number | null;
+  minKB: number | null;
+  maxKB: number | null;
+  dpi: number;
+  format: "jpg";
+  mode: PresetMode;
+  showFaceGuide: boolean;
+  guideType: GuideType;
+  specLabel: string;
+  sizeLabel: string;
+  koSlug?: string | null;
+  enSlug?: string | null;
   checkList: string[];
   tips: string[];
   faq: PresetFaqItem[];

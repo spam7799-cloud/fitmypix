@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     languages: {
       ko: "https://fitmypix.com",
       en: "https://fitmypix.com/en",
+      "zh-Hans": "https://fitmypix.com/zh",
       "x-default": "https://fitmypix.com/en",
     },
   },

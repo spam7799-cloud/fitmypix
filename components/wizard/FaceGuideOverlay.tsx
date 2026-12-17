@@ -4,7 +4,7 @@ interface FaceGuideOverlayProps {
   guideType: GuideType;
   width: number;
   height: number;
-  locale?: "ko" | "en";
+  locale?: "ko" | "en" | "zh";
 }
 
 /**
@@ -21,9 +21,12 @@ export function FaceGuideOverlay({
     return null;
   }
 
-  const topLabel = locale === "en" ? "Top of head" : "정수리";
-  const eyeLabel = locale === "en" ? "Eye level" : "눈 높이";
-  const chinLabel = locale === "en" ? "Chin" : "턱 끝";
+  const topLabel =
+    locale === "zh" ? "头顶" : locale === "en" ? "Top of head" : "정수리";
+  const eyeLabel =
+    locale === "zh" ? "眼部齐平" : locale === "en" ? "Eye level" : "눈 높이";
+  const chinLabel =
+    locale === "zh" ? "下巴" : locale === "en" ? "Chin" : "턱 끝";
 
   // 공식 비율별 좌표계 (viewBox 0 0 100 100 기준으로 각 비율에 최적화)
   if (guideType === "square") {

@@ -6,43 +6,85 @@ import messages from "@/data/messages.ko.json";
 
 export function Footer() {
   const pathname = usePathname() || "/";
-  const isEn = pathname === "/en" || pathname.startsWith("/en/");
+  const locale =
+    pathname === "/zh" || pathname.startsWith("/zh/")
+      ? "zh"
+      : pathname === "/en" || pathname.startsWith("/en/")
+        ? "en"
+        : "ko";
   const year = new Date().getFullYear();
+
+  const notice =
+    locale === "zh"
+      ? "FitMyPix 的所有证件照裁剪、压缩与格式转换均在您的浏览器本地完成，绝不会向任何外部服务器上传或保存图片。"
+      : locale === "en"
+        ? "All photo resizing, cropping, and compression on FitMyPix run 100% locally inside your browser. Zero images are ever uploaded to or stored on any server."
+        : messages.footer.privacyNotice;
+
+  const homeHref = locale === "zh" ? "/zh" : locale === "en" ? "/en" : "/";
+  const homeLabel =
+    locale === "zh" ? "首页" : locale === "en" ? "Home" : messages.footer.homeLink;
+  const privacyLabel =
+    locale === "zh"
+      ? "隐私政策"
+      : locale === "en"
+        ? "Privacy Policy"
+        : messages.footer.privacyLink;
+  const termsLabel =
+    locale === "zh"
+      ? "服务条款"
+      : locale === "en"
+        ? "Terms of Service"
+        : messages.footer.termsLink;
 
   return (
     <footer className="mt-16 border-t border-slate-200/70 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <p className="text-sm leading-relaxed text-[#6B7280]">
-          {isEn
-            ? "All photo resizing, cropping, and compression on FitMyPix run 100% locally inside your browser. Zero images are ever uploaded to or stored on any server."
-            : messages.footer.privacyNotice}
-        </p>
+        <p className="text-sm leading-relaxed text-[#6B7280]">{notice}</p>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-6 text-sm text-[#6B7280]">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link
-              href={isEn ? "/en" : "/"}
+              href={homeHref}
               className="font-medium transition-colors hover:text-[#111827]"
             >
-              {isEn ? "Home" : messages.footer.homeLink}
+              {homeLabel}
             </Link>
-            <Link
-              href={isEn ? "/" : "/en"}
-              className="font-medium transition-colors hover:text-[#111827]"
-            >
-              {isEn ? "한국어 (KR)" : "English (EN)"}
-            </Link>
+            {locale !== "ko" && (
+              <Link
+                href="/"
+                className="font-medium transition-colors hover:text-[#111827]"
+              >
+                한국어
+              </Link>
+            )}
+            {locale !== "en" && (
+              <Link
+                href="/en"
+                className="font-medium transition-colors hover:text-[#111827]"
+              >
+                English
+              </Link>
+            )}
+            {locale !== "zh" && (
+              <Link
+                href="/zh"
+                className="font-medium transition-colors hover:text-[#111827]"
+              >
+                简体中文
+              </Link>
+            )}
             <Link
               href="/privacy"
               className="font-medium transition-colors hover:text-[#111827]"
             >
-              {isEn ? "Privacy Policy" : messages.footer.privacyLink}
+              {privacyLabel}
             </Link>
             <Link
               href="/terms"
               className="font-medium transition-colors hover:text-[#111827]"
             >
-              {isEn ? "Terms of Service" : messages.footer.termsLink}
+              {termsLabel}
             </Link>
             <a
               href="mailto:contact@fitmypix.com"

@@ -7,6 +7,7 @@ import { BatchPhotoWizard } from "@/components/wizard/BatchPhotoWizard";
 import { SinglePhotoWizard } from "@/components/wizard/SinglePhotoWizard";
 import { getAllPresetSlugs, getPresetBySlug } from "@/lib/presets";
 import { KO_TO_EN_SLUG } from "@/lib/presets.en";
+import { KO_TO_ZH_SLUG } from "@/lib/presets.zh";
 import type { PresetCategory } from "@/lib/types";
 
 const SITE_URL = "https://fitmypix.com";
@@ -56,6 +57,8 @@ export async function generateMetadata({
   const pageUrl = `${SITE_URL}/${preset.slug}`;
   const enSlug = KO_TO_EN_SLUG[preset.slug];
   const enUrl = enSlug ? `${SITE_URL}/en/${enSlug}` : `${SITE_URL}/en`;
+  const zhSlug = KO_TO_ZH_SLUG[preset.slug];
+  const zhUrl = zhSlug ? `${SITE_URL}/zh/${zhSlug}` : `${SITE_URL}/zh`;
   const fullTitle = `${preset.title} 사진 크기·용량 맞추기 (${preset.sizeLabel})`;
 
   return {
@@ -76,6 +79,7 @@ export async function generateMetadata({
       languages: {
         ko: pageUrl,
         en: enUrl,
+        "zh-Hans": zhUrl,
         "x-default": enUrl,
       },
     },

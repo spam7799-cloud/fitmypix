@@ -10,6 +10,7 @@ import {
   getAllEnPresetSlugs,
   getEnPresetBySlug,
 } from "@/lib/presets.en";
+import { EN_TO_ZH_SLUG } from "@/lib/presets.zh";
 import type { EnPresetCategory } from "@/lib/types";
 
 const SITE_URL = "https://fitmypix.com";
@@ -63,6 +64,8 @@ export async function generateMetadata({
   const pageUrl = `${SITE_URL}/en/${preset.slug}`;
   const koSlug = EN_TO_KO_SLUG[preset.slug];
   const koUrl = koSlug ? `${SITE_URL}/${koSlug}` : SITE_URL;
+  const zhSlug = EN_TO_ZH_SLUG[preset.slug];
+  const zhUrl = zhSlug ? `${SITE_URL}/zh/${zhSlug}` : `${SITE_URL}/zh`;
   const fullTitle = `${preset.title} Resizer & Compressor (${preset.sizeLabel})`;
 
   return {
@@ -83,6 +86,7 @@ export async function generateMetadata({
       languages: {
         en: pageUrl,
         ko: koUrl,
+        "zh-Hans": zhUrl,
         "x-default": pageUrl,
       },
     },
