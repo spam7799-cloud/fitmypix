@@ -5,6 +5,20 @@
 
 ---
 
+## `v1.1.1-app-icon` — 2026-12-17 (브랜드 앱 아이콘 및 멀티 파비콘 추가)
+
+- **디자인·UI 변경점**
+  - FitMyPix 로고와 통일된 코발트 블루(`#3B6EF6` → `#2554D6`) 둥근 사각 배경 + 화이트 프레임 브랜드 앱 아이콘 4종 제작
+  - PC 브라우저 탭, 모바일 북마크, iOS 홈 화면 추가 시 선명한 전용 아이콘 노출
+- **기능·SEO 변경점**
+  - `favicon.ico`(16/32/48px 멀티 해상도), `icon.svg`, `apple-touch-icon.png`(180px), `icon-512.png`(512px) 정적 배포 추가
+  - 구글 검색 결과 파비콘 수집 및 해외 소프트웨어 디렉터리(AlternativeTo 등)의 `https://fitmypix.com/favicon.ico` 자동 아이콘 수집 대응 완료
+- **변경된 주요 파일**
+  - `public/favicon.ico`, `public/icon.svg`, `public/apple-touch-icon.png`, `public/icon-512.png`
+  - `app/layout.tsx`, `CHANGELOG.md`
+
+---
+
 ## `v1.1-en-global` — 2026-12-13 (글로벌 영문판 오픈 & 공식 이메일 연결)
 > 커밋: `6a31b9c` (포함: `8ce4cf2`)
 
