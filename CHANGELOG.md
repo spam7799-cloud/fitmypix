@@ -5,6 +5,19 @@
 
 ---
 
+## `v1.4.1-seo-ctr` — 2026-12-25 (고노출 페이지 SEO CTR 타이틀·설명 최적화 & 사이트맵 최신화)
+
+- **디자인·UI 변경점**
+  - 화면 디자인 변경 없음 (`v1.4-dynamic-ui` 그대로 유지)
+- **기능·SEO 변경점**
+  - Google Search Console 실측 노출 데이터 기반으로 영문 8종(`/en/us-visa-photo`, `/en/compress-50kb`, `/en/compress-100kb`, `/en/k-eta-photo` 등)의 중복 문구를 제거하고 `Free · No Upload · Exact px/KB` 중심 고CTR 메타 타이틀·설명 적용
+  - 한국어 핵심 8종(`/gov24-passport`, `/gov24-id`, `/qnet-photo`, `/resume-photo`, `/history-exam`, `/gosi-photo`, `/insurance-receipt`, `/custom-resize`)에 실검색어 직결형(`무료 · 서버 미저장` + 픽셀/KB) 고CTR 메타 타이틀·설명 적용
+  - `sitemap.xml`(35개 URL)의 `lastModified`를 `2026-12-25`로 갱신하여 구글·네이버 재크롤링 신호 강화
+- **변경된 주요 파일**
+  - `app/[slug]/page.tsx`, `app/en/[slug]/page.tsx`, `app/sitemap.ts`, `CHANGELOG.md`
+
+---
+
 ## `v1.4-dynamic-ui` — 2026-12-25 (경량 동적 UI 인터랙션 & 스크롤 리빌 이식)
 
 - **디자인·UI 변경점**

@@ -15,6 +15,49 @@ import type { EnPresetCategory } from "@/lib/types";
 
 const SITE_URL = "https://fitmypix.com";
 
+const EN_CTR_SEO: Record<string, { title: string; description: string }> = {
+  "us-visa-photo": {
+    title: "Free US Passport & DS-160 Visa Photo Tool (2×2\", <240KB, No Upload)",
+    description:
+      "Free online US passport & DS-160 visa photo maker. Auto-crop to exact 600×600px (2×2 inch), 300 DPI JPG strictly under 240KB—100% private in your browser with zero server uploads.",
+  },
+  "uk-eu-passport-photo": {
+    title: "Free UK, Schengen & AU Passport Photo Resizer (35×45mm, <200KB)",
+    description:
+      "Resize digital passport & visa photos to 35×45mm proportions (600×750px, 300 DPI JPG under 200KB) for UK, Schengen EU, and Australia portals. 100% local browser tool, no server upload.",
+  },
+  "india-visa-photo": {
+    title: "Free India e-Visa Photo Resizer (2×2\", 600×600px, 10–300KB)",
+    description:
+      "Pass Indian e-Visa & Passport Seva photo checks in 3 seconds: square 600×600px, 300 DPI JPEG between 10KB and 300KB with clean filename. 100% private local browser processing.",
+  },
+  "canada-passport-photo": {
+    title: "Free Canada Passport & IRCC Visa Photo Tool (50×70mm, <240KB)",
+    description:
+      "Resize Canadian Passport, PR Card, and IRCC visa photos to exact 50×70mm ratio (591×827px, 300 DPI JPG under 240KB) privately in your browser—zero server uploads.",
+  },
+  "k-eta-photo": {
+    title: "Free Korea K-ETA Photo Resizer (700×700px, Under 100KB, No Upload)",
+    description:
+      "Fix South Korea K-ETA photo upload errors in 3 seconds. Auto-crop to 700×700px square and compress strictly under 100KB JPG locally in your browser—supports iPhone HEIC.",
+  },
+  "compress-50kb": {
+    title: "Compress Image to 50KB Free — JPG, PNG & HEIC (No Server Upload)",
+    description:
+      "Shrink any photo, signature, or passport image strictly under 50KB in 3 seconds while preserving aspect ratio. Free 100% local browser compressor with batch ZIP download.",
+  },
+  "compress-100kb": {
+    title: "Compress Image to 100KB Free — Exact <100KB Passport & Form Tool",
+    description:
+      "Compress JPG, PNG, WebP, or iPhone HEIC photos strictly under 100KB without losing clarity. Free 100% private browser-local batch compressor with instant ZIP download.",
+  },
+  "heic-to-jpg": {
+    title: "Free iPhone HEIC to JPG Converter — 100% Local & No Upload",
+    description:
+      "Convert iPhone .HEIC and .HEIF photos to high-quality JPG directly inside your browser—single or batch ZIP download with zero server uploads.",
+  },
+};
+
 const CATEGORY_BADGE: Record<
   EnPresetCategory,
   { label: string; pillClass: string }
@@ -66,11 +109,14 @@ export async function generateMetadata({
   const koUrl = koSlug ? `${SITE_URL}/${koSlug}` : SITE_URL;
   const zhSlug = EN_TO_ZH_SLUG[preset.slug];
   const zhUrl = zhSlug ? `${SITE_URL}/zh/${zhSlug}` : `${SITE_URL}/zh`;
-  const fullTitle = `${preset.title} Resizer & Compressor (${preset.sizeLabel})`;
+  const ctrSeo = EN_CTR_SEO[preset.slug];
+  const fullTitle =
+    ctrSeo?.title ?? `${preset.title} Resizer & Compressor (${preset.sizeLabel})`;
+  const metaDescription = ctrSeo?.description ?? preset.description;
 
   return {
     title: fullTitle,
-    description: preset.description,
+    description: metaDescription,
     keywords: [
       preset.title,
       preset.shortTitle,
@@ -91,8 +137,8 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: `${preset.title} | FitMyPix`,
-      description: preset.description,
+      title: `${fullTitle} | FitMyPix`,
+      description: metaDescription,
       url: pageUrl,
       siteName: "FitMyPix",
       type: "website",
@@ -100,8 +146,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary",
-      title: `${preset.title} | FitMyPix`,
-      description: preset.description,
+      title: `${fullTitle} | FitMyPix`,
+      description: metaDescription,
     },
   };
 }
