@@ -1,6 +1,12 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import {
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+} from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -16,6 +22,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { useScrollReveal } from "@/components/motion/useScrollReveal";
 import { FaqAccordion } from "@/components/seo/FaqAccordion";
 import messages from "@/data/messages.ko.json";
 import type { Preset, PresetCategory, PresetFaqItem } from "@/lib/types";
@@ -81,11 +88,26 @@ const HOME_FAQ: PresetFaqItem[] = [
   },
 ];
 
+function handleCardPointerMove(event: MouseEvent<HTMLElement>) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.style.setProperty(
+    "--mx",
+    `${Math.round(event.clientX - rect.left)}px`
+  );
+  event.currentTarget.style.setProperty(
+    "--my",
+    `${Math.round(event.clientY - rect.top)}px`
+  );
+}
+
 export function HomeDirectory({ presets }: HomeDirectoryProps) {
+  const mainRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [selectedCategory, setSelectedCategory] =
     useState<FilterCategory>("all");
   const [query, setQuery] = useState("");
+
+  useScrollReveal(mainRef);
 
   const filteredPresets = useMemo(() => {
     const normalized = query.trim().toLowerCase().replace(/\s+/g, "");
@@ -134,10 +156,20 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
   };
 
   return (
-    <main className="w-full">
-      {/* 1. 첫 화면(Above the Fold): 다크 글로우 히어로 + 대표 4단 글래스 카드 + 5개 스펙 바 */}
+    <main ref={mainRef} className="w-full">
+      {/* 1. 첫 화면(Above the Fold): 경량 다크 글로우 히어로 + 대표 4단 글래스 카드 + 5개 스펙 바 */}
       <section className="hero-dark-glow relative flex min-h-[calc(100svh-4rem)] flex-col justify-between overflow-hidden text-white">
-        {/* 아주 은은한 상단 원형 광원 마스크 그리드 (순수 CSS) */}
+        {/* 순수 CSS 브리딩 스포트라이트 글로우 (transform + opacity GPU 합성 전용) */}
+        <div
+          aria-hidden="true"
+          className="hero-glow-orb-a pointer-events-none absolute -top-24 left-1/2 h-[34rem] w-[52rem] -translate-x-1/2 rounded-full"
+        />
+        <div
+          aria-hidden="true"
+          className="hero-glow-orb-b pointer-events-none absolute top-1/3 left-1/2 h-[26rem] w-[44rem] -translate-x-1/2 rounded-full"
+        />
+
+        {/* 아주 은은한 상단 원형 광원 마스크 그리드 */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -153,14 +185,18 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
         />
 
         <div className="relative z-10 mx-auto my-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-          {/* 중앙 히어로 콘텐츠 */}
+          {/* 중앙 히어로 콘텐츠 (65ms 스태거 등장) */}
           <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-300/20 bg-white/[0.06] px-3.5 py-1.5 text-xs font-medium text-indigo-100/95 backdrop-blur-md">
+            <div className="hero-rise hero-rise-1 inline-flex items-center gap-2 rounded-full border border-indigo-300/20 bg-white/[0.06] px-3.5 py-1.5 text-xs font-medium text-indigo-100/95 backdrop-blur-md">
+              <span
+                aria-hidden="true"
+                className="live-dot-pulse h-2 w-2 rounded-full bg-emerald-400"
+              />
               <Lock className="h-3.5 w-3.5 text-emerald-400" strokeWidth={2.3} />
               <span>100% 브라우저 로컬 처리 · 외부 서버 전송 없음</span>
             </div>
 
-            <h1 className="mt-6 text-3xl leading-[1.18] font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.14] lg:text-[56px]">
+            <h1 className="hero-rise hero-rise-2 mt-6 text-3xl leading-[1.18] font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.14] lg:text-[56px]">
               서버 저장 없는 5초
               <br />
               <span className="bg-gradient-to-r from-white via-indigo-100 to-sky-200 bg-clip-text text-transparent">
@@ -168,24 +204,24 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
               </span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-indigo-100/78 sm:text-base sm:leading-relaxed lg:text-lg">
+            <p className="hero-rise hero-rise-3 mx-auto mt-5 max-w-xl text-sm leading-relaxed text-indigo-100/78 sm:text-base sm:leading-relaxed lg:text-lg">
               여권·주민등록증·큐넷·해외 비자의 공식 픽셀과 KB 용량을 자동으로 맞춥니다.
               <br className="hidden sm:inline" /> 사진은 외부 서버로 전송되지 않고 내 기기 브라우저에서만 안전하게 처리됩니다.
             </p>
 
             {/* 나란히 배치한 2개 Pill CTA 버튼 */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <div className="hero-rise hero-rise-4 mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               <button
                 type="button"
                 onClick={() => scrollToDirectory("all")}
-                className="inline-flex h-12 min-w-[156px] items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.04] px-6 text-sm font-semibold text-white backdrop-blur-md transition-all hover:border-white/45 hover:bg-white/10 active:scale-[0.98] sm:h-13 sm:px-7 sm:text-base"
+                className="inline-flex h-12 min-w-[156px] items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.04] px-6 text-sm font-semibold text-white backdrop-blur-md transition-[transform,background-color,border-color] duration-200 hover:-translate-y-0.5 hover:border-white/45 hover:bg-white/10 active:scale-[0.98] sm:h-13 sm:px-7 sm:text-base"
               >
                 <span>전체 규격 보기</span>
               </button>
 
               <Link
                 href="/gov24-passport"
-                className="inline-flex h-12 min-w-[156px] items-center justify-center gap-2 rounded-full bg-[#F5B400] px-7 text-sm font-bold text-[#07061A] shadow-[0_0_30px_rgba(245,180,0,0.34)] transition-all hover:bg-[#FFC629] hover:shadow-[0_0_38px_rgba(245,180,0,0.48)] active:scale-[0.98] sm:h-13 sm:px-8 sm:text-base"
+                className="cta-gold-sheen inline-flex h-12 min-w-[156px] items-center justify-center gap-2 rounded-full bg-[#F5B400] px-7 text-sm font-bold text-[#07061A] shadow-[0_0_30px_rgba(245,180,0,0.34)] hover:bg-[#FFC629] hover:shadow-[0_0_40px_rgba(245,180,0,0.5)] sm:h-13 sm:px-8 sm:text-base"
               >
                 <Upload className="h-4 w-4" strokeWidth={2.4} />
                 <span>사진 올리기</span>
@@ -193,15 +229,19 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
             </div>
           </div>
 
-          {/* 히어로 하단 4단 글래스모피즘 대표 카드 (가로 4열, 모바일 2x2) */}
-          <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-3 sm:mt-14 sm:gap-4 lg:grid-cols-4">
+          {/* 히어로 하단 4단 포인터-스포트라이트 글래스 대표 카드 (가로 4열, 모바일 2x2) */}
+          <div className="hero-rise hero-rise-5 mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-3 sm:mt-14 sm:gap-4 lg:grid-cols-4">
             <button
               type="button"
               onClick={() => scrollToDirectory("passport-visa")}
-              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+              onMouseMove={handleCardPointerMove}
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center sm:py-7"
             >
+              <span className="chrome-kicker absolute top-3 left-3.5 text-indigo-200/45 transition-colors duration-200 group-hover:text-sky-300/90">
+                01
+              </span>
               <BookOpen
-                className="icon-glow-sky h-7 w-7 text-sky-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                className="icon-glow-sky h-7 w-7 text-sky-300 transition-transform duration-300 group-hover:scale-110 sm:h-8 sm:w-8"
                 strokeWidth={1.85}
               />
               <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
@@ -212,10 +252,14 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
             <button
               type="button"
               onClick={() => scrollToDirectory("exam")}
-              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+              onMouseMove={handleCardPointerMove}
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center sm:py-7"
             >
+              <span className="chrome-kicker absolute top-3 left-3.5 text-indigo-200/45 transition-colors duration-200 group-hover:text-violet-300/90">
+                02
+              </span>
               <Award
-                className="icon-glow-violet h-7 w-7 text-violet-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                className="icon-glow-violet h-7 w-7 text-violet-300 transition-transform duration-300 group-hover:scale-110 sm:h-8 sm:w-8"
                 strokeWidth={1.85}
               />
               <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
@@ -225,10 +269,14 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
 
             <Link
               href="/custom-resize"
-              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+              onMouseMove={handleCardPointerMove}
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center sm:py-7"
             >
+              <span className="chrome-kicker absolute top-3 left-3.5 text-indigo-200/45 transition-colors duration-200 group-hover:text-cyan-300/90">
+                03
+              </span>
               <FileImage
-                className="icon-glow-cyan h-7 w-7 text-cyan-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                className="icon-glow-cyan h-7 w-7 text-cyan-300 transition-transform duration-300 group-hover:scale-110 sm:h-8 sm:w-8"
                 strokeWidth={1.85}
               />
               <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
@@ -238,10 +286,14 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
 
             <Link
               href="/custom-resize"
-              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+              onMouseMove={handleCardPointerMove}
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center sm:py-7"
             >
+              <span className="chrome-kicker absolute top-3 left-3.5 text-indigo-200/45 transition-colors duration-200 group-hover:text-amber-300/90">
+                04
+              </span>
               <SlidersHorizontal
-                className="icon-glow-amber h-7 w-7 text-amber-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                className="icon-glow-amber h-7 w-7 text-amber-300 transition-transform duration-300 group-hover:scale-110 sm:h-8 sm:w-8"
                 strokeWidth={1.85}
               />
               <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
@@ -277,7 +329,7 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
         </div>
       </section>
 
-      {/* 히어로 ↔ 하단 규격 디렉터리 사이: 추후 광고 삽입 대비 넉넉한 자연 여백 */}
+      {/* 히어로 ↔ 하단 규격 디렉터리 사이: 추후 광고 삽입 대비 넉넉한 고정 안정 여백 */}
       <div className="mx-auto max-w-6xl px-4 pt-16 pb-16 sm:px-6 sm:pt-24 sm:pb-20 lg:pt-28">
         {/* 2. 하단 14종 전체 지원 양식: 4열 슬림 1줄 pill 링크 목록 (초기 HTML에 모든 <a> 포함) */}
         <section
@@ -285,11 +337,17 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
           aria-labelledby="directory-heading"
           className="scroll-mt-24"
         >
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div
+            data-reveal
+            className="flex flex-col gap-4 border-b border-slate-200/80 pb-5 md:flex-row md:items-end md:justify-between"
+          >
             <div>
+              <span className="chrome-kicker text-[#6B7280]">
+                01 / OFFICIAL DIRECTORY · {presets.length} FORMATS
+              </span>
               <h2
                 id="directory-heading"
-                className="text-xl font-extrabold tracking-tight text-[#111827] sm:text-2xl"
+                className="mt-1.5 text-xl font-extrabold tracking-tight text-[#111827] sm:text-2xl"
               >
                 지원 양식 전체 목록 ({presets.length}종)
               </h2>
@@ -343,7 +401,7 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setSelectedCategory(tab.id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 sm:text-sm ${
                     isActive
                       ? "bg-[#120d36] text-white"
                       : "border border-slate-200/80 bg-white text-[#6B7280] hover:border-slate-300 hover:text-[#111827]"
@@ -358,7 +416,7 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
               <button
                 type="button"
                 onClick={() => setSelectedCategory("all")}
-                className="inline-flex items-center gap-1 rounded-full bg-[#3B6EF6] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#2554D6]"
+                className="inline-flex items-center gap-1 rounded-full bg-[#3B6EF6] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#2554D6]"
               >
                 <span>여권·비자 모아보기</span>
                 <X className="h-3 w-3" />
@@ -366,21 +424,27 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
             )}
           </div>
 
-          {/* 4열 슬림 1줄 텍스트 pill 링크 그리드 (고유 URL로 직접 이동) */}
+          {/* 4열 슬림 1줄 텍스트 pill 링크 그리드 (55ms 스태거 스크롤 리빌, 고유 URL 직행) */}
           {filteredPresets.length > 0 ? (
             <nav
               aria-label="지원 양식 바로가기 목록"
               className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
             >
-              {filteredPresets.map((preset) => (
+              {filteredPresets.map((preset, idx) => (
                 <Link
                   key={preset.slug}
                   href={`/${preset.slug}`}
-                  className="group flex min-w-0 items-center justify-between gap-2 rounded-full border border-slate-200/85 bg-white px-4 py-2.5 text-sm font-semibold text-[#111827] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all hover:border-[#3B6EF6]/50 hover:bg-indigo-50/40 hover:text-[#3B6EF6]"
+                  data-reveal
+                  style={
+                    {
+                      "--reveal-delay": `${Math.min(idx, 11) * 45}ms`,
+                    } as CSSProperties
+                  }
+                  className="slim-preset-pill group flex min-w-0 items-center justify-between gap-2 rounded-full border border-slate-200/85 bg-white px-4 py-2.5 text-sm font-semibold text-[#111827] shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-[#3B6EF6]/50 hover:bg-indigo-50/40 hover:text-[#3B6EF6] hover:shadow-[0_6px_18px_rgba(59,110,246,0.1)]"
                 >
                   <span className="truncate">{preset.title}</span>
                   <ArrowUpRight
-                    className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#3B6EF6]"
+                    className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#3B6EF6]"
                     strokeWidth={2.2}
                   />
                 </Link>
@@ -414,37 +478,49 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
           )}
         </section>
 
-        {/* 3. 간결한 3단계 이용 가이드 */}
+        {/* 3. 간결한 3단계 이용 가이드 (70ms 스태거 리빌) */}
         <section
           id="guide"
           aria-labelledby="home-guide-heading"
           className="mt-16 scroll-mt-24 sm:mt-20"
         >
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-            <h2
-              id="home-guide-heading"
-              className="text-xl font-extrabold tracking-tight text-[#111827] sm:text-2xl"
-            >
-              설치 없이 3단계로 끝나는 로컬 사진 변환
-            </h2>
+          <div
+            data-reveal
+            className="flex flex-col gap-1 border-b border-slate-200/80 pb-4 sm:flex-row sm:items-end sm:justify-between"
+          >
+            <div>
+              <span className="chrome-kicker text-[#6B7280]">
+                02 / LOCAL ENGINE WORKFLOW
+              </span>
+              <h2
+                id="home-guide-heading"
+                className="mt-1.5 text-xl font-extrabold tracking-tight text-[#111827] sm:text-2xl"
+              >
+                설치 없이 3단계로 끝나는 로컬 사진 변환
+              </h2>
+            </div>
             <p className="text-sm text-[#6B7280]">
               모든 작업은 브라우저 메모리에서만 처리됩니다.
             </p>
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-            {GUIDE_STEPS.map((item) => {
+            {GUIDE_STEPS.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.step}
-                  className="rounded-2xl border border-slate-200/75 bg-white p-5 shadow-2xs"
+                  data-reveal
+                  style={
+                    { "--reveal-delay": `${idx * 75}ms` } as CSSProperties
+                  }
+                  className="rounded-2xl border border-slate-200/75 bg-white p-5 shadow-2xs transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-sm"
                 >
                   <div className="flex items-center justify-between">
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-[#3B6EF6]">
                       <Icon className="h-5 w-5" strokeWidth={2} />
                     </span>
-                    <span className="text-xs font-extrabold tabular-nums text-indigo-300">
+                    <span className="chrome-kicker text-indigo-400">
                       STEP {item.step}
                     </span>
                   </div>
@@ -460,7 +536,7 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
           </div>
         </section>
 
-        {/* FAQ 위쪽: 추후 애드센스 광고 삽입 대비 넉넉한 자연 여백 (고정 px 높이 미적용) */}
+        {/* FAQ 위쪽: 추후 애드센스 광고 삽입 대비 넉넉한 고정 안정 여백 (애니메이션 배제) */}
         <section
           id="faq"
           aria-labelledby="home-faq-heading"
@@ -471,12 +547,17 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4F6FA] text-[#111827]">
                 <CircleHelp className="h-5 w-5" strokeWidth={2} />
               </span>
-              <h2
-                id="home-faq-heading"
-                className="text-lg font-extrabold tracking-tight text-[#111827] sm:text-xl"
-              >
-                자주 묻는 질문 (FAQ)
-              </h2>
+              <div>
+                <span className="chrome-kicker block text-[#6B7280]">
+                  03 / FREQUENTLY ASKED
+                </span>
+                <h2
+                  id="home-faq-heading"
+                  className="text-lg font-extrabold tracking-tight text-[#111827] sm:text-xl"
+                >
+                  자주 묻는 질문 (FAQ)
+                </h2>
+              </div>
             </div>
 
             <FaqAccordion items={HOME_FAQ} />

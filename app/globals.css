@@ -11,6 +11,15 @@
   --dark-deep: #120d36;
   --gold-accent: #f5b400;
   --gold-accent-hover: #ffc629;
+
+  /* Shutabug 레퍼런스 기반 절제된 모션·크롬 토큰 */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 160ms;
+  --dur-base: 320ms;
+  --dur-slow: 640ms;
+  --font-chrome-mono:
+    ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "Roboto Mono", monospace;
 }
 
 html {
@@ -34,7 +43,15 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* 순수 CSS 기반 다크 글로우 히어로 (무거운 배경 이미지·영상 없음) */
+/* 모노스페이스 대문자 에디토리얼 크롬 키커 */
+.chrome-kicker {
+  font-family: var(--font-chrome-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* 순수 CSS 기반 다크 글로우 히어로 (무거운 배경 이미지·WebGL·영상 없음) */
 .hero-dark-glow {
   background-color: #07061a;
   background-image:
@@ -64,8 +81,116 @@ body {
     linear-gradient(180deg, #07061a 0%, #0d0a2b 54%, #120d36 100%);
 }
 
-/* 반투명 블루·인디고 글래스모피즘 대표 카드 */
+/* GPU 합성 전용 경량 브리딩 스포트라이트 글로우 (transform + opacity 전용) */
+@keyframes heroOrbDriftA {
+  0% {
+    opacity: 0.52;
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+  50% {
+    opacity: 0.82;
+    transform: translate3d(4%, 3%, 0) scale(1.08);
+  }
+  100% {
+    opacity: 0.56;
+    transform: translate3d(-2%, 5%, 0) scale(0.97);
+  }
+}
+
+@keyframes heroOrbDriftB {
+  0% {
+    opacity: 0.42;
+    transform: translate3d(3%, 2%, 0) scale(1.02);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translate3d(-5%, -3%, 0) scale(0.95);
+  }
+  100% {
+    opacity: 0.46;
+    transform: translate3d(2%, -1%, 0) scale(1.06);
+  }
+}
+
+.hero-glow-orb-a {
+  background: radial-gradient(
+    ellipse 60% 55% at 50% 50%,
+    rgba(99, 102, 241, 0.34) 0%,
+    rgba(56, 189, 248, 0.14) 45%,
+    transparent 74%
+  );
+  animation: heroOrbDriftA 14s var(--ease-soft) infinite alternate;
+  will-change: transform, opacity;
+}
+
+.hero-glow-orb-b {
+  background: radial-gradient(
+    ellipse 55% 50% at 50% 50%,
+    rgba(139, 92, 246, 0.28) 0%,
+    rgba(59, 110, 246, 0.12) 48%,
+    transparent 74%
+  );
+  animation: heroOrbDriftB 18s var(--ease-soft) infinite alternate;
+  will-change: transform, opacity;
+}
+
+/* 히어로 스태거 등장 (transform + opacity 전용, CLS 0) */
+@keyframes heroRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-rise {
+  animation: heroRise var(--dur-slow) var(--ease-out) both;
+}
+
+.hero-rise-1 {
+  animation-delay: 0ms;
+}
+
+.hero-rise-2 {
+  animation-delay: 65ms;
+}
+
+.hero-rise-3 {
+  animation-delay: 130ms;
+}
+
+.hero-rise-4 {
+  animation-delay: 195ms;
+}
+
+.hero-rise-5 {
+  animation-delay: 260ms;
+}
+
+/* 100% 로컬 처리 상태 도트 미세 펄스 (opacity + scale 전용) */
+@keyframes liveDotPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.live-dot-pulse {
+  animation: liveDotPulse 2.4s var(--ease-soft) infinite;
+}
+
+/* 반투명 블루·인디고 글래스모피즘 대표 카드 + 포인터 반응형 스포트라이트 */
 .glass-hero-card {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(
     180deg,
     rgba(67, 56, 202, 0.22) 0%,
@@ -77,18 +202,112 @@ body {
     0 12px 32px rgba(4, 3, 20, 0.35);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    border-color var(--dur-fast) ease,
+    box-shadow var(--dur-base) var(--ease-out),
+    background var(--dur-base) var(--ease-out);
+}
+
+.glass-hero-card::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(165, 180, 252, 0.24) 0%,
+    rgba(56, 189, 248, 0.08) 42%,
+    transparent 72%
+  );
+  transition: opacity var(--dur-base) var(--ease-out);
 }
 
 .glass-hero-card:hover {
+  transform: translate3d(0, -4px, 0);
   background: linear-gradient(
     180deg,
     rgba(79, 70, 229, 0.32) 0%,
     rgba(30, 27, 84, 0.68) 100%
   );
-  border-color: rgba(165, 180, 252, 0.34);
+  border-color: rgba(165, 180, 252, 0.38);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 16px 38px rgba(30, 27, 94, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 18px 42px rgba(30, 27, 94, 0.5);
+}
+
+.glass-hero-card:hover::before {
+  opacity: 1;
+}
+
+.glass-hero-card:active {
+  transform: translate3d(0, -1px, 0) scale(0.99);
+}
+
+/* 골드 CTA 버튼 호버 시머 스윕 (transform 전용) */
+.cta-gold-sheen {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) ease,
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.cta-gold-sheen::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 75%
+  );
+  transform: translate3d(-120%, 0, 0);
+  transition: transform 520ms var(--ease-out);
+}
+
+.cta-gold-sheen:hover {
+  transform: translate3d(0, -1px, 0);
+}
+
+.cta-gold-sheen:hover::after {
+  transform: translate3d(120%, 0, 0);
+}
+
+.cta-gold-sheen:active {
+  transform: translate3d(0, 0, 0) scale(0.98);
+}
+
+/* 55ms 스태거 스크롤 리빌 (초기 SSR HTML은 항상 보이며, 뷰포트 하단 대기 요소만 전환) */
+[data-reveal][data-reveal-state="pending"] {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+}
+
+[data-reveal][data-reveal-state="shown"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms),
+    transform var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+/* 슬림 링크 필 택타일 호버 (transform + border + color) */
+.slim-preset-pill {
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.slim-preset-pill:hover {
+  transform: translate3d(0, -1.5px, 0);
 }
 
 /* 은은한 SVG 아이콘 글로우 */
@@ -106,4 +325,38 @@ body {
 
 .icon-glow-amber {
   filter: drop-shadow(0 0 12px rgba(245, 180, 0, 0.5));
+}
+
+/* 모션 축소 환경(prefers-reduced-motion) 전면 대응 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .hero-glow-orb-a,
+  .hero-glow-orb-b,
+  .hero-rise,
+  .live-dot-pulse {
+    animation: none !important;
+  }
+
+  .cta-gold-sheen::after {
+    display: none !important;
+  }
+
+  [data-reveal][data-reveal-state="pending"],
+  [data-reveal][data-reveal-state="shown"] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

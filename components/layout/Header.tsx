@@ -48,7 +48,17 @@ const LANGUAGE_OPTIONS: {
 export function Header() {
   const pathname = usePathname() || "/";
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 16);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const locale: SiteLocale =
     pathname === "/zh" || pathname.startsWith("/zh/")
@@ -183,7 +193,13 @@ export function Header() {
           };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07061a]/82 backdrop-blur-xl">
+    <header
+      className={`sticky top-0 z-40 border-b backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-300 ${
+        scrolled
+          ? "border-white/15 bg-[#07061a]/92 shadow-[0_8px_30px_rgba(4,3,20,0.35)]"
+          : "border-white/8 bg-[#07061a]/78"
+      }`}
+    >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         {/* 좌측: FitMyPix 로고 */}
         <Link
@@ -289,7 +305,7 @@ export function Header() {
 
           <Link
             href={startHref}
-            className="inline-flex h-9 items-center justify-center rounded-full bg-[#F5B400] px-4 text-xs font-bold whitespace-nowrap text-[#07061A] shadow-[0_0_22px_rgba(245,180,0,0.28)] transition-all hover:bg-[#FFC629] hover:shadow-[0_0_28px_rgba(245,180,0,0.42)] active:scale-[0.98] sm:h-10 sm:px-5 sm:text-sm"
+            className="cta-gold-sheen inline-flex h-9 items-center justify-center rounded-full bg-[#F5B400] px-4 text-xs font-bold whitespace-nowrap text-[#07061A] shadow-[0_0_22px_rgba(245,180,0,0.28)] hover:bg-[#FFC629] hover:shadow-[0_0_28px_rgba(245,180,0,0.44)] sm:h-10 sm:px-5 sm:text-sm"
           >
             {labels.startNow}
           </Link>

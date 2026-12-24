@@ -1,6 +1,12 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import {
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+} from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -16,6 +22,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { useScrollReveal } from "@/components/motion/useScrollReveal";
 import { FaqAccordion } from "@/components/seo/FaqAccordion";
 import type { EnPreset, EnPresetCategory, PresetFaqItem } from "@/lib/types";
 
@@ -81,11 +88,26 @@ const EN_HOME_FAQ: PresetFaqItem[] = [
   },
 ];
 
+function handleCardPointerMove(event: MouseEvent<HTMLElement>) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.style.setProperty(
+    "--mx",
+    `${Math.round(event.clientX - rect.left)}px`
+  );
+  event.currentTarget.style.setProperty(
+    "--my",
+    `${Math.round(event.clientY - rect.top)}px`
+  );
+}
+
 export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
+  const mainRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [selectedCategory, setSelectedCategory] =
     useState<EnFilterCategory>("all");
   const [query, setQuery] = useState("");
+
+  useScrollReveal(mainRef);
 
   const filteredPresets = useMemo(() => {
     const normalized = query.trim().toLowerCase().replace(/\s+/g, "");
@@ -134,9 +156,19 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
   };
 
   return (
-    <main className="w-full">
-      {/* 1. Above the Fold: Premium Dark Glow Hero + 4 Glass Cards + 5-Column Trust Bar */}
+    <main ref={mainRef} className="w-full">
+      {/* 1. Above the Fold: Lightweight Kinetic Dark Glow Hero + 4 Glass Cards + 5-Column Trust Bar */}
       <section className="hero-dark-glow relative flex min-h-[calc(100svh-4rem)] flex-col justify-between overflow-hidden text-white">
+        {/* Pure-CSS GPU-composited breathing ambient glow orbs */}
+        <div
+          aria-hidden="true"
+          className="hero-glow-orb-a pointer-events-none absolute -top-24 left-1/2 h-[34rem] w-[52rem] -translate-x-1/2 rounded-full"
+        />
+        <div
+          aria-hidden="true"
+          className="hero-glow-orb-b pointer-events-none absolute top-1/3 left-1/2 h-[26rem] w-[44rem] -translate-x-1/2 rounded-full"
+        />
+
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -153,12 +185,16 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
 
         <div className="relative z-10 mx-auto my-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-300/20 bg-white/[0.06] px-3.5 py-1.5 text-xs font-medium text-indigo-100/95 backdrop-blur-md">
+            <div className="hero-rise hero-rise-1 inline-flex items-center gap-2 rounded-full border border-indigo-300/20 bg-white/[0.06] px-3.5 py-1.5 text-xs font-medium text-indigo-100/95 backdrop-blur-md">
+              <span
+                aria-hidden="true"
+                className="live-dot-pulse h-2 w-2 rounded-full bg-emerald-400"
+              />
               <Lock className="h-3.5 w-3.5 text-emerald-400" strokeWidth={2.3} />
               <span>100% Local Browser Processing · Zero Server Uploads</span>
             </div>
 
-            <h1 className="mt-6 text-3xl leading-[1.16] font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.12] lg:text-[54px]">
+            <h1 className="hero-rise hero-rise-2 mt-6 text-3xl leading-[1.16] font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.12] lg:text-[54px]">
               5-Second Passport &amp; Visa
               <br />
               <span className="bg-gradient-to-r from-white via-indigo-100 to-sky-200 bg-clip-text text-transparent">
@@ -166,24 +202,24 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
               </span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-indigo-100/78 sm:text-base sm:leading-relaxed lg:text-lg">
+            <p className="hero-rise hero-rise-3 mx-auto mt-5 max-w-xl text-sm leading-relaxed text-indigo-100/78 sm:text-base sm:leading-relaxed lg:text-lg">
               Match official pixel dimensions, 300 DPI, and strict KB limits automatically.
               <br className="hidden sm:inline" /> Your photos never leave your device—everything runs privately in your browser.
             </p>
 
             {/* Dual Pill CTA Buttons */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <div className="hero-rise hero-rise-4 mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               <button
                 type="button"
                 onClick={() => scrollToDirectory("all")}
-                className="inline-flex h-12 min-w-[164px] items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.04] px-6 text-sm font-semibold text-white backdrop-blur-md transition-all hover:border-white/45 hover:bg-white/10 active:scale-[0.98] sm:h-13 sm:px-7 sm:text-base"
+                className="inline-flex h-12 min-w-[164px] items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.04] px-6 text-sm font-semibold text-white backdrop-blur-md transition-[transform,background-color,border-color] duration-200 hover:-translate-y-0.5 hover:border-white/45 hover:bg-white/10 active:scale-[0.98] sm:h-13 sm:px-7 sm:text-base"
               >
                 <span>View All Presets</span>
               </button>
 
               <Link
                 href="/en/us-visa-photo"
-                className="inline-flex h-12 min-w-[164px] items-center justify-center gap-2 rounded-full bg-[#F5B400] px-7 text-sm font-bold text-[#07061A] shadow-[0_0_30px_rgba(245,180,0,0.34)] transition-all hover:bg-[#FFC629] hover:shadow-[0_0_38px_rgba(245,180,0,0.48)] active:scale-[0.98] sm:h-13 sm:px-8 sm:text-base"
+                className="cta-gold-sheen inline-flex h-12 min-w-[164px] items-center justify-center gap-2 rounded-full bg-[#F5B400] px-7 text-sm font-bold text-[#07061A] shadow-[0_0_30px_rgba(245,180,0,0.34)] hover:bg-[#FFC629] hover:shadow-[0_0_40px_rgba(245,180,0,0.5)] sm:h-13 sm:px-8 sm:text-base"
               >
                 <Upload className="h-4 w-4" strokeWidth={2.4} />
                 <span>Upload Photo</span>
@@ -191,15 +227,19 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
             </div>
           </div>
 
-          {/* 4 Glassmorphism Feature Cards (4 cols desktop, 2x2 mobile) */}
-          <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-3 sm:mt-14 sm:gap-4 lg:grid-cols-4">
+          {/* 4 Pointer-Spotlight Glassmorphism Feature Cards (4 cols desktop, 2x2 mobile) */}
+          <div className="hero-rise hero-rise-5 mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-3 sm:mt-14 sm:gap-4 lg:grid-cols-4">
             <button
               type="button"
               onClick={() => scrollToDirectory("passport-visa")}
-              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+              onMouseMove={handleCardPointerMove}
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center sm:py-7"
             >
+              <span className="chrome-kicker absolute top-3 left-3.5 text-indigo-200/45 transition-colors duration-200 group-hover:text-sky-300/90">
+                01
+              </span>
               <Globe
-                className="icon-glow-sky h-7 w-7 text-sky-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                className="icon-glow-sky h-7 w-7 text-sky-300 transition-transform duration-300 group-hover:scale-110 sm:h-8 sm:w-8"
                 strokeWidth={1.85}
               />
               <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
@@ -209,10 +249,14 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
 
             <Link
               href="/en/us-visa-photo"
-              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+              onMouseMove={handleCardPointerMove}
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center sm:py-7"
             >
+              <span className="chrome-kicker absolute top-3 left-3.5 text-indigo-200/45 transition-colors duration-200 group-hover:text-violet-300/90">
+                02
+              </span>
               <Flag
-                className="icon-glow-violet h-7 w-7 text-violet-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                className="icon-glow-violet h-7 w-7 text-violet-300 transition-transform duration-300 group-hover:scale-110 sm:h-8 sm:w-8"
                 strokeWidth={1.85}
               />
               <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
@@ -222,10 +266,14 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
 
             <Link
               href="/en/heic-to-jpg"
-              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+              onMouseMove={handleCardPointerMove}
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center sm:py-7"
             >
+              <span className="chrome-kicker absolute top-3 left-3.5 text-indigo-200/45 transition-colors duration-200 group-hover:text-cyan-300/90">
+                03
+              </span>
               <FileImage
-                className="icon-glow-cyan h-7 w-7 text-cyan-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                className="icon-glow-cyan h-7 w-7 text-cyan-300 transition-transform duration-300 group-hover:scale-110 sm:h-8 sm:w-8"
                 strokeWidth={1.85}
               />
               <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
@@ -235,10 +283,14 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
 
             <Link
               href="/en/compress-100kb"
-              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 sm:py-7"
+              onMouseMove={handleCardPointerMove}
+              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center sm:py-7"
             >
+              <span className="chrome-kicker absolute top-3 left-3.5 text-indigo-200/45 transition-colors duration-200 group-hover:text-amber-300/90">
+                04
+              </span>
               <SlidersHorizontal
-                className="icon-glow-amber h-7 w-7 text-amber-300 transition-transform duration-200 group-hover:scale-110 sm:h-8 sm:w-8"
+                className="icon-glow-amber h-7 w-7 text-amber-300 transition-transform duration-300 group-hover:scale-110 sm:h-8 sm:w-8"
                 strokeWidth={1.85}
               />
               <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
@@ -274,7 +326,7 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
         </div>
       </section>
 
-      {/* Generous natural spacing between Hero & Directory (future AdSense ready, no fixed px boxes) */}
+      {/* Generous steady spacing between Hero & Directory (future AdSense ready, no fixed px boxes) */}
       <div className="mx-auto max-w-6xl px-4 pt-16 pb-16 sm:px-6 sm:pt-24 sm:pb-20 lg:pt-28">
         {/* 2. Slim 4-Column Single-Line Pill Links (all <a> tags rendered in initial HTML) */}
         <section
@@ -282,11 +334,17 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
           aria-labelledby="en-directory-heading"
           className="scroll-mt-24"
         >
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div
+            data-reveal
+            className="flex flex-col gap-4 border-b border-slate-200/80 pb-5 md:flex-row md:items-end md:justify-between"
+          >
             <div>
+              <span className="chrome-kicker text-[#6B7280]">
+                01 / OFFICIAL DIRECTORY · {presets.length} PRESETS
+              </span>
               <h2
                 id="en-directory-heading"
-                className="text-xl font-extrabold tracking-tight text-[#111827] sm:text-2xl"
+                className="mt-1.5 text-xl font-extrabold tracking-tight text-[#111827] sm:text-2xl"
               >
                 All Supported Photo Presets ({presets.length})
               </h2>
@@ -339,7 +397,7 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setSelectedCategory(tab.id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 sm:text-sm ${
                     isActive
                       ? "bg-[#120d36] text-white"
                       : "border border-slate-200/80 bg-white text-[#6B7280] hover:border-slate-300 hover:text-[#111827]"
@@ -354,7 +412,7 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
               <button
                 type="button"
                 onClick={() => setSelectedCategory("all")}
-                className="inline-flex items-center gap-1 rounded-full bg-[#3B6EF6] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#2554D6]"
+                className="inline-flex items-center gap-1 rounded-full bg-[#3B6EF6] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#2554D6]"
               >
                 <span>Passport &amp; Visa Only</span>
                 <X className="h-3 w-3" />
@@ -362,21 +420,27 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
             )}
           </div>
 
-          {/* 4-Column Slim Single-Line Pill Links (direct navigation to unique URLs) */}
+          {/* 4-Column Slim Single-Line Pill Links (55ms staggered scroll reveal, unique URL routing) */}
           {filteredPresets.length > 0 ? (
             <nav
               aria-label="Supported photo presets links"
               className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
             >
-              {filteredPresets.map((preset) => (
+              {filteredPresets.map((preset, idx) => (
                 <Link
                   key={preset.slug}
                   href={`/en/${preset.slug}`}
-                  className="group flex min-w-0 items-center justify-between gap-2 rounded-full border border-slate-200/85 bg-white px-4 py-2.5 text-sm font-semibold text-[#111827] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all hover:border-[#3B6EF6]/50 hover:bg-indigo-50/40 hover:text-[#3B6EF6]"
+                  data-reveal
+                  style={
+                    {
+                      "--reveal-delay": `${Math.min(idx, 11) * 45}ms`,
+                    } as CSSProperties
+                  }
+                  className="slim-preset-pill group flex min-w-0 items-center justify-between gap-2 rounded-full border border-slate-200/85 bg-white px-4 py-2.5 text-sm font-semibold text-[#111827] shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-[#3B6EF6]/50 hover:bg-indigo-50/40 hover:text-[#3B6EF6] hover:shadow-[0_6px_18px_rgba(59,110,246,0.1)]"
                 >
                   <span className="truncate">{preset.title}</span>
                   <ArrowUpRight
-                    className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#3B6EF6]"
+                    className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#3B6EF6]"
                     strokeWidth={2.2}
                   />
                 </Link>
@@ -417,31 +481,43 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
           aria-labelledby="en-home-guide-heading"
           className="mt-16 scroll-mt-24 sm:mt-20"
         >
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-            <h2
-              id="en-home-guide-heading"
-              className="text-xl font-extrabold tracking-tight text-[#111827] sm:text-2xl"
-            >
-              3 Steps to Pass Official Photo Portals
-            </h2>
+          <div
+            data-reveal
+            className="flex flex-col gap-1 border-b border-slate-200/80 pb-4 sm:flex-row sm:items-end sm:justify-between"
+          >
+            <div>
+              <span className="chrome-kicker text-[#6B7280]">
+                02 / LOCAL ENGINE WORKFLOW
+              </span>
+              <h2
+                id="en-home-guide-heading"
+                className="mt-1.5 text-xl font-extrabold tracking-tight text-[#111827] sm:text-2xl"
+              >
+                3 Steps to Pass Official Photo Portals
+              </h2>
+            </div>
             <p className="text-sm text-[#6B7280]">
               Everything runs privately inside your browser memory.
             </p>
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-            {GUIDE_STEPS.map((item) => {
+            {GUIDE_STEPS.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.step}
-                  className="rounded-2xl border border-slate-200/75 bg-white p-5 shadow-2xs"
+                  data-reveal
+                  style={
+                    { "--reveal-delay": `${idx * 75}ms` } as CSSProperties
+                  }
+                  className="rounded-2xl border border-slate-200/75 bg-white p-5 shadow-2xs transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-sm"
                 >
                   <div className="flex items-center justify-between">
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-[#3B6EF6]">
                       <Icon className="h-5 w-5" strokeWidth={2} />
                     </span>
-                    <span className="text-xs font-extrabold tabular-nums text-indigo-300">
+                    <span className="chrome-kicker text-indigo-400">
                       STEP {item.step}
                     </span>
                   </div>
@@ -457,7 +533,7 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
           </div>
         </section>
 
-        {/* Generous natural spacing above FAQ (future AdSense ready, no fixed px boxes) */}
+        {/* Generous steady spacing above FAQ (future AdSense ready, no distracting motion) */}
         <section
           id="faq"
           aria-labelledby="en-home-faq-heading"
@@ -468,12 +544,17 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4F6FA] text-[#111827]">
                 <CircleHelp className="h-5 w-5" strokeWidth={2} />
               </span>
-              <h2
-                id="en-home-faq-heading"
-                className="text-lg font-extrabold tracking-tight text-[#111827] sm:text-xl"
-              >
-                Frequently Asked Questions
-              </h2>
+              <div>
+                <span className="chrome-kicker block text-[#6B7280]">
+                  03 / FREQUENTLY ASKED
+                </span>
+                <h2
+                  id="en-home-faq-heading"
+                  className="text-lg font-extrabold tracking-tight text-[#111827] sm:text-xl"
+                >
+                  Frequently Asked Questions
+                </h2>
+              </div>
             </div>
 
             <FaqAccordion items={EN_HOME_FAQ} />

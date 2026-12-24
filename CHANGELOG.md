@@ -5,6 +5,24 @@
 
 ---
 
+## `v1.4-dynamic-ui` — 2026-12-25 (경량 동적 UI 인터랙션 & 스크롤 리빌 이식)
+
+- **디자인·UI 변경점**
+  - 외부 3D/WebGL 라이브러리 없이 순수 CSS(`transform`·`opacity` GPU 합성 전용)로 **브리딩 스포트라이트 글로우**, **히어로 `65ms` 스태거 등장**, **로컬 처리 도트 미세 펄스** 적용 (CLS `0` 유지)
+  - 4단 글래스 카드에 포인터 위치(`--mx`/`--my` CSS 변수, 리렌더 없음)를 따라 반응하는 **스포트라이트 반사광**과 모노스페이스 에디토리얼 번호(`01`~`04`) 추가
+  - 골드 CTA 버튼(`사진 올리기` / `사진 바로 변환` / `Upload Photo`)에 호버 시 대각선 빛이 스쳐 지나가는 **시머 스윕** 효과 및 스크롤에 반응하는 **헤더 반투명 베일 강화** 적용
+  - 하단 4열 슬림 규격 링크와 3단계 가이드에 초경량 `IntersectionObserver` 기반 **`55ms` 스태거 스크롤 리빌** 적용 (추후 애드센스 예정 여백 및 FAQ·편집기 영역은 고정 안정감 유지)
+  - `prefers-reduced-motion: reduce` 설정 기기에서 모든 애니메이션·트랜지션을 `1ms` 이하로 자동 축소 대응
+- **기능·SEO 변경점**
+  - 초기 SSR/정적 HTML은 숨김 없이 100% 렌더링되어 모든 지원 양식 `<a>` 링크(한국어 14종·영문 8종)의 검색 크롤링 및 고유 URL 직행 구조 유지
+  - 기존 SEO 메타태그(`naver-site-verification`, `hreflang`), `sitemap.xml`(35개 URL), 프리셋 데이터(`data/presets*.json`), 100% 브라우저 로컬 변환 엔진(`lib/imageProcessor.ts`) 무변경 보존
+- **변경된 주요 파일**
+  - `components/motion/useScrollReveal.ts` (신규)
+  - `app/globals.css`, `components/layout/Header.tsx`
+  - `components/home/HomeDirectory.tsx`, `components/home/EnHomeDirectory.tsx`, `CHANGELOG.md`
+
+---
+
 ## `v1.3-dark-hero-redesign` — 2026-12-18 (프리미엄 다크 글로우 히어로 & 4열 슬림 양식 목록 개편)
 
 - **디자인·UI 변경점**
