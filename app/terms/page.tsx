@@ -2,9 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
+const SITE_URL = "https://fitmypix.com";
+
 export const metadata: Metadata = {
   title: "이용약관",
   description: "FitMyPix 이미지 규격 변환 웹 유틸리티 이용약관입니다.",
+  alternates: {
+    canonical: `${SITE_URL}/terms`,
+  },
+  openGraph: {
+    title: "이용약관 | FitMyPix",
+    description: "FitMyPix 이미지 규격 변환 웹 유틸리티 이용약관입니다.",
+    url: `${SITE_URL}/terms`,
+    siteName: "FitMyPix",
+    type: "website",
+    locale: "ko_KR",
+  },
 };
 
 export default function TermsPage() {

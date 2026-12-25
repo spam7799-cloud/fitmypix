@@ -2,10 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 
+const SITE_URL = "https://fitmypix.com";
+
 export const metadata: Metadata = {
   title: "개인정보처리방침",
   description:
     "FitMyPix는 모든 이미지를 사용자 브라우저 내부에서만 처리하며 어떠한 사진 파일도 외부 서버로 전송하거나 저장하지 않습니다.",
+  alternates: {
+    canonical: `${SITE_URL}/privacy`,
+  },
+  openGraph: {
+    title: "개인정보처리방침 | FitMyPix",
+    description:
+      "FitMyPix는 모든 이미지를 사용자 브라우저 내부에서만 처리하며 어떠한 사진 파일도 외부 서버로 전송하거나 저장하지 않습니다.",
+    url: `${SITE_URL}/privacy`,
+    siteName: "FitMyPix",
+    type: "website",
+    locale: "ko_KR",
+  },
 };
 
 export default function PrivacyPage() {

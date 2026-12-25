@@ -5,6 +5,18 @@
 
 ---
 
+## `fix/gsc-indexing-4urls` — 2026-12-25 (GSC 표준 미지정 중복 페이지 2건 canonical 명시 및 미색인 2건 검증)
+
+- **디자인·UI 변경점**
+  - 화면 디자인 변경 없음 (`v1.4-dynamic-ui` 그대로 유지)
+- **기능·SEO 변경점**
+  - GSC "중복 페이지(사용자가 표준을 선택하지 않음)" 2건(`http://fitmypix.com/privacy`, `http://fitmypix.com/terms`)의 근본 원인이었던 `alternates.canonical` 누락을 수정하여, 각 페이지에 정확한 HTTPS 절대경로 표준 URL(`https://fitmypix.com/privacy`, `https://fitmypix.com/terms`)과 OpenGraph URL 명시
+  - GSC "크롤링됨 - 현재 색인이 생성되지 않음" 2건(`http://fitmypix.com/favicon.ico`, `https://fitmypix.com/favicon.ico`)은 `sitemap.xml` 미포함 바이너리 아이콘 파일로, 웹페이지 미색인이 정상 상태임을 확인(검색 결과 파비콘 표시를 위해 `robots.txt` 차단 금지 유지)
+- **변경된 주요 파일**
+  - `app/privacy/page.tsx`, `app/terms/page.tsx`, `CHANGELOG.md`
+
+---
+
 ## `v1.4.1-seo-ctr` — 2026-12-25 (고노출 페이지 SEO CTR 타이틀·설명 최적화 & 사이트맵 최신화)
 
 - **디자인·UI 변경점**
