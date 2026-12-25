@@ -37,11 +37,13 @@ export const KO_TO_ZH_SLUG: Record<string, string> = {
   "korea-visa-photo": "korea-visa-photo",
   "k-eta-photo": "k-eta-photo",
   "custom-resize": "compress-100kb",
+  "heic-to-jpg": "heic-to-jpg",
 };
 
 /** 영문 슬러그 → 대응되는 중국어 슬러그 매핑 */
 export const EN_TO_ZH_SLUG: Record<string, string> = {
   "us-visa-photo": "us-visa-photo",
+  "ds-160-photo-tool": "us-visa-photo",
   "uk-eu-passport-photo": "uk-eu-passport-photo",
   "k-eta-photo": "k-eta-photo",
   "compress-100kb": "compress-100kb",
@@ -57,7 +59,7 @@ export const ZH_TO_KO_SLUG: Record<string, string> = {
   "korea-visa-photo": "korea-visa-photo",
   "k-eta-photo": "k-eta-photo",
   "compress-100kb": "custom-resize",
-  "heic-to-jpg": "custom-resize",
+  "heic-to-jpg": "heic-to-jpg",
 };
 
 /** 중국어 슬러그 → 대응되는 영문 슬러그 매핑 */

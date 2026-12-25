@@ -5,6 +5,30 @@
 
 ---
 
+## `feat/v1.5-week1-seo` — 2026-12-25 (1주차 ROI 핵심 신규 페이지 5종 추가 & 애드센스 신뢰 기반 구축)
+
+- **디자인·UI 변경점**
+  - 기존 `v1.4` 다크 글로우 히어로·4열 슬림 지원 양식 목록·광고 청정구역 여백(`CLS 0`) 시스템을 그대로 유지
+  - 한국어 `/about` 및 영문 `/en/about` 신뢰 페이지에 `v1.4` 다크 글로우 상단 카드 + 깔끔한 화이트 섹션 카드 톤 통일 적용
+  - 한국어 헤더(`HEIC 변환`) 및 메인 3번 글래스 카드(`HEIC → JPG 변환`)가 신규 전용 페이지(`/heic-to-jpg`)로 직결되도록 연결
+  - 한국어·영문·중국어 공통 푸터에 `/about`(영문·중문은 `/en/about`) 링크 추가 및 헤더 지구본 언어 전환의 `/about` ↔ `/en/about` 상호 이동 지원
+- **기능·SEO 변경점**
+  - **한국어 `/heic-to-jpg` 신설:** 아이폰 `.heic`/`.heif` → 고화질 JPG 무료 로컬 변환(`heic2any` 동적 임포트 유지), 정부24·큐넷 업로드 오류 원인·보안 장점·3단계 실전 팁 고유 가이드, `FAQPage` JSON-LD 4문항, 연관 내부 링크(`/gov24-passport`, `/qnet-photo`, `/custom-resize`, `/resume-photo`) 및 한·영·중 3개 언어 `hreflang` 상호 연결
+  - **영문 `/en/compress-20kb` 신설:** 기존 9단계 이진 탐색 압축 엔진을 재사용한 `20KB` 이하 무료 로컬 압축 페이지, 시험 포털·전자서명 사례 및 화질 보존 실전 팁 고유 영문 가이드, `FAQPage` JSON-LD 4문항, 연관 내부 링크(`/en/compress-50kb`, `/en/compress-100kb`, `/en/ds-160-photo-tool`, `/en/us-visa-photo`) 반영
+  - **영문 `/en/ds-160-photo-tool` 신설:** 미 국무부 CEAC DS-160 공식 규격(`600×600px`, `240KB` 이하, `300DPI` JPEG) 전용 페이지, 키워드 자기잠식 방지를 위한 자체 `canonical`(`https://fitmypix.com/en/ds-160-photo-tool`) 유지, CEAC 3대 반려 사유 및 `travel.state.gov` 기준 고유 가이드·`FAQPage` JSON-LD 4문항·연관 내부 링크 반영
+  - **애드센스 신뢰 페이지 `/about` · `/en/about` 신설:** 1인 개발 제작 배경, HTML5 Canvas·9단계 이진 탐색·로컬 HEIC 디코딩 보안 아키텍처, 사용자가 브라우저 개발자 도구(Network 탭)로 서버 무전송(0바이트)을 직접 검증하는 방법, 언어별 지원 규격 범위 및 공식 문의 이메일(`contact@fitmypix.com`) 명시
+  - **`sitemap.xml` 업데이트:** 신규 5개 URL을 포함해 총 `40`개 URL 정적 생성 확인 (`output: 'export'` 총 `45`개 정적 페이지, 메인 First Load JS `115 kB` 유지)
+- **변경된 주요 파일**
+  - `data/presets.json`, `data/presets.en.json`
+  - `app/[slug]/page.tsx`, `app/en/[slug]/page.tsx`
+  - `app/about/page.tsx` (신규), `app/en/about/page.tsx` (신규)
+  - `lib/presets.en.ts`, `lib/presets.zh.ts`
+  - `components/seo/PresetSeoGuide.tsx`, `components/seo/EnPresetSeoGuide.tsx`
+  - `components/wizard/BatchPhotoWizard.tsx`, `components/home/HomeDirectory.tsx`
+  - `components/layout/Header.tsx`, `components/layout/Footer.tsx`, `app/sitemap.ts`, `CHANGELOG.md`
+
+---
+
 ## `v1.4.1-seo-ctr` — 2026-12-25 (고노출 페이지 SEO CTR 타이틀·설명 최적화 & 사이트맵 최신화)
 
 - **디자인·UI 변경점**

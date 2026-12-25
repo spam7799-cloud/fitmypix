@@ -24,19 +24,28 @@ const GUIDE_TYPE_LABEL: Record<Preset["guideType"], string> = {
   none: "자유 비율 / 원본 비율 유지",
 };
 
+const RELATED_SLUG_OVERRIDES: Record<string, string[]> = {
+  "heic-to-jpg": ["gov24-passport", "qnet-photo", "custom-resize", "resume-photo"],
+};
+
 export function PresetSeoGuide({ preset }: PresetSeoGuideProps) {
   const allPresets = getAllPresets();
-  const relatedPresets = [
-    ...allPresets.filter(
-      (p) => p.category === preset.category && p.slug !== preset.slug
-    ),
-    ...allPresets.filter(
-      (p) =>
-        p.featured &&
-        p.category !== preset.category &&
-        p.slug !== preset.slug
-    ),
-  ].slice(0, 4);
+  const overrideSlugs = RELATED_SLUG_OVERRIDES[preset.slug];
+  const relatedPresets = overrideSlugs
+    ? overrideSlugs
+        .map((slug) => allPresets.find((p) => p.slug === slug))
+        .filter((p): p is Preset => Boolean(p))
+    : [
+        ...allPresets.filter(
+          (p) => p.category === preset.category && p.slug !== preset.slug
+        ),
+        ...allPresets.filter(
+          (p) =>
+            p.featured &&
+            p.category !== preset.category &&
+            p.slug !== preset.slug
+        ),
+      ].slice(0, 4);
 
   const specRows = [
     { label: "권장 픽셀 크기", value: preset.specLabel },

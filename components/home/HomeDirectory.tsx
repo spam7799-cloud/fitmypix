@@ -46,8 +46,8 @@ const CATEGORY_TABS: {
 
 const TRUST_METRICS = [
   { value: "0 byte", label: "서버 전송 사진" },
-  { value: "22종", label: "한·영 공식 규격" },
-  { value: "50KB~", label: "정밀 용량 압축" },
+  { value: "25종", label: "한·영 공식 규격" },
+  { value: "20KB~", label: "정밀 용량 압축" },
   { value: "0원", label: "가입·결제 없음" },
   { value: "로컬", label: "브라우저 즉시 처리" },
 ];
@@ -268,7 +268,7 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
             </button>
 
             <Link
-              href="/custom-resize"
+              href="/heic-to-jpg"
               onMouseMove={handleCardPointerMove}
               className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center sm:py-7"
             >

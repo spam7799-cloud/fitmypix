@@ -24,6 +24,9 @@ export function Footer() {
   const homeHref = locale === "zh" ? "/zh" : locale === "en" ? "/en" : "/";
   const homeLabel =
     locale === "zh" ? "首页" : locale === "en" ? "Home" : messages.footer.homeLink;
+  const aboutHref = locale === "ko" ? "/about" : "/en/about";
+  const aboutLabel =
+    locale === "zh" ? "关于我们" : locale === "en" ? "About" : "소개";
   const privacyLabel =
     locale === "zh"
       ? "隐私政策"
@@ -74,6 +77,12 @@ export function Footer() {
                 简体中文
               </Link>
             )}
+            <Link
+              href={aboutHref}
+              className="font-medium transition-colors hover:text-[#111827]"
+            >
+              {aboutLabel}
+            </Link>
             <Link
               href="/privacy"
               className="font-medium transition-colors hover:text-[#111827]"

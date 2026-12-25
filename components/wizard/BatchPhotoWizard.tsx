@@ -49,6 +49,7 @@ function formatFileSize(bytes: number): string {
 
 export function BatchPhotoWizard({ preset }: BatchPhotoWizardProps) {
   const isCustom = preset.slug === "custom-resize";
+  const isHeicTool = preset.slug === "heic-to-jpg";
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -295,7 +296,9 @@ export function BatchPhotoWizard({ preset }: BatchPhotoWizardProps) {
           </button>
 
           <p className="mt-5 text-sm font-medium text-[#111827]/80">
-            영수증이나 사진 여러 장을 한꺼번에 끌어다 놓아도 돼요
+            {isHeicTool
+              ? "아이폰 .heic · .heif 사진을 한 장부터 여러 장까지 한꺼번에 끌어다 놓으세요"
+              : "영수증이나 사진 여러 장을 한꺼번에 끌어다 놓아도 돼요"}
           </p>
           <p className="mt-1 text-xs text-[#6B7280]">
             {messages.wizard.upload.heicHint}
@@ -489,13 +492,18 @@ export function BatchPhotoWizard({ preset }: BatchPhotoWizardProps) {
               <>
                 <Loader2 className="h-5 w-5 animate-spin" />
                 <span className="tabular-nums">
-                  압축 중... ({progress.done} / {progress.total}장)
+                  {isHeicTool ? "JPG 변환 중..." : "압축 중..."} ({progress.done} /{" "}
+                  {progress.total}장)
                 </span>
               </>
             ) : (
               <>
                 <Sparkles className="h-5 w-5" />
-                <span>{files.length}장 한 번에 규격 맞추기</span>
+                <span>
+                  {isHeicTool
+                    ? `${files.length}장 고화질 JPG로 변환하기`
+                    : `${files.length}장 한 번에 규격 맞추기`}
+                </span>
               </>
             )}
           </button>

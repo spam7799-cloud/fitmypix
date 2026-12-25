@@ -103,6 +103,9 @@ export function Header() {
 
     if (locale === "ko") {
       const slug = pathname.replace(/^\/+|\/+$/g, "");
+      if (slug === "about") {
+        return target === "en" ? "/en/about" : "/zh";
+      }
       if (target === "en") {
         const mapped = slug ? KO_TO_EN_SLUG[slug] : undefined;
         return mapped ? `/en/${mapped}` : "/en";
@@ -113,6 +116,9 @@ export function Header() {
 
     if (locale === "en") {
       const enSlug = pathname.replace(/^\/en\/?|\/+$/g, "");
+      if (enSlug === "about") {
+        return target === "ko" ? "/about" : "/zh";
+      }
       if (target === "ko") {
         const mapped = enSlug ? EN_TO_KO_SLUG[enSlug] : undefined;
         return mapped ? `/${mapped}` : "/";
@@ -147,7 +153,7 @@ export function Header() {
       ? "/zh/heic-to-jpg"
       : locale === "en"
         ? "/en/heic-to-jpg"
-        : "/custom-resize";
+        : "/heic-to-jpg";
   const guideHref =
     locale === "zh"
       ? "/zh#directory"

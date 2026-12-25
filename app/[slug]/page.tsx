@@ -53,6 +53,12 @@ const KO_CTR_SEO: Record<string, { title: string; description: string }> = {
     description:
       "원하는 픽셀 크기와 목표 용량(50KB·100KB·200KB·500KB)을 직접 입력해 한 장부터 여러 장까지 3초 만에 무료 변환. 서버 업로드 없는 100% 브라우저 로컬 처리.",
   },
+  "heic-to-jpg": {
+    title:
+      "아이폰 HEIC JPG 무료 변환 — 서버 저장 없음 · 정부24·관공서 업로드 오류 해결",
+    description:
+      "아이폰 HEIC·HEIF 사진을 설치·회원가입 없이 3초 만에 고화질 JPG로 무료 변환하세요. 정부24·큐넷·채용 사이트 업로드 오류를 해결하며 사진은 서버에 저장되지 않고 브라우저에서 100% 로컬 처리됩니다.",
+  },
 };
 
 const CATEGORY_BADGE: Record<

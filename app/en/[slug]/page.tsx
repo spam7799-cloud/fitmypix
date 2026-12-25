@@ -56,6 +56,16 @@ const EN_CTR_SEO: Record<string, { title: string; description: string }> = {
     description:
       "Convert iPhone .HEIC and .HEIF photos to high-quality JPG directly inside your browser—single or batch ZIP download with zero server uploads.",
   },
+  "compress-20kb": {
+    title: "Compress Image to 20KB Free – No Upload, Local Browser Tool",
+    description:
+      "Free online tool to compress JPG, PNG, WebP, or iPhone HEIC images strictly under 20KB with zero server uploads. Built for exam portals, government forms, and e-signatures—100% private in your browser.",
+  },
+  "ds-160-photo-tool": {
+    title: "Free US Visa DS-160 Photo Tool (600x600, Under 240KB) – No Upload",
+    description:
+      "Free US Visa DS-160 & CEAC online photo tool. Auto-crop to exact 600×600px square JPEG under 240KB with 300 DPI metadata—100% private local browser processing with zero server uploads.",
+  },
 };
 
 const CATEGORY_BADGE: Record<

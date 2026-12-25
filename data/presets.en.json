@@ -350,7 +350,7 @@
     "guideType": "none",
     "specLabel": "Original Resolution",
     "sizeLabel": "High Quality JPG",
-    "koSlug": "custom-resize",
+    "koSlug": "heic-to-jpg",
     "checkList": [
       "Ready to upload to any Windows PC, web portal, or form that rejects .heic files?",
       "If you converted multiple photos, use the ZIP button to save all of them in one click."
@@ -373,6 +373,108 @@
       {
         "q": "Is it safe to convert private iPhone photos here?",
         "a": "100% safe. The HEIC decoder runs strictly inside your browser tab—no image is ever transmitted to or stored on an external server."
+      }
+    ]
+  },
+  {
+    "slug": "compress-20kb",
+    "category": "tools",
+    "featured": false,
+    "title": "Compress Image to 20KB",
+    "shortTitle": "Compress to 20KB",
+    "easySummary": "Compressed your image(s) strictly under 20KB while keeping key details readable.",
+    "description": "Free online tool to compress JPG, PNG, WebP, or iPhone HEIC images strictly under 20KB right in your browser with zero server uploads. Built for strict exam portals, government forms, and e-signatures.",
+    "width": null,
+    "height": null,
+    "maxDimension": 1200,
+    "minKB": null,
+    "maxKB": 20,
+    "dpi": 300,
+    "format": "jpg",
+    "mode": "batch",
+    "showFaceGuide": false,
+    "guideType": "none",
+    "specLabel": "Keep Aspect Ratio (≤ 1200px)",
+    "sizeLabel": "Under 20KB",
+    "koSlug": "custom-resize",
+    "checkList": [
+      "Did you crop out extra empty margins around a signature or face before compressing to 20KB?",
+      "Is text, ink stroke, or facial detail still clear and legible at 100% zoom?",
+      "For multiple exam documents or signatures, use the ZIP download button to save all files together."
+    ],
+    "tips": [
+      "Why do online portals still enforce a strict 20KB image ceiling? High-volume public exam boards (such as SSC, UPSC, IBPS, banking recruitment tests, university entrance forms, and civil service portals), municipal tax filings, and handwritten e-signature upload boxes routinely cap files between 10KB and 20KB so millions of applicant records can be stored and printed on admit cards quickly. Standard smartphone photos are 2MB to 6MB—more than 100 times larger than allowed—causing immediate upload rejection.",
+      "How to prevent blurry faces or smeared text below 20KB: Start by tightly cropping away unnecessary wall background, desk surface, or blank paper around your signature or headshot. Fewer wasted pixels mean more of the 20KB byte budget goes directly toward sharp eyes, clean facial contours, and dark ink strokes. Shooting on a bright, plain white background with even lighting also removes sensor grain, which dramatically lowers JPEG file size without hurting clarity.",
+      "Precision 9-step binary search with smart dimension fallback: Manually dragging a quality slider almost always leaves you either slightly over 20KB or crushed down to an unreadable 6KB thumbnail. FitMyPix runs a 9-step binary search inside your browser to locate the highest JPEG quality that stays strictly below 20,000 bytes (approx. 19.5 KiB), passing both decimal (1KB = 1,000B) and binary (1KiB = 1,024B) validators. If a high-resolution original still exceeds 20KB at low quality, the engine gradually steps down dimensions so the output stays crisp instead of blocky.",
+      "Zero server uploads for sensitive signatures and IDs: Handwritten signatures, thumbprints, national exam portraits, and identity documents should never sit on an unknown third-party server. FitMyPix executes all decoding, resizing, binary-search JPEG compression, and ZIP packaging 100% locally in your browser memory—zero bytes of your photo ever leave your device, and you can even batch-process multiple files in seconds without registration or watermarks."
+    ],
+    "faq": [
+      {
+        "q": "Will my compressed file stay strictly under 20KB on strict exam portals?",
+        "a": "Yes. FitMyPix targets strictly under 20,000 bytes (about 19.5 KiB), so your JPG passes portals that measure 20KB using either decimal (1,000 bytes) or binary (1,024 bytes) rules."
+      },
+      {
+        "q": "Can I use this 20KB compressor for handwritten e-signatures and exam forms?",
+        "a": "Yes. Many government and recruitment portals require a 10KB–20KB signature scan or headshot. Crop closely around your black-ink signature on white paper first, then compress here for crisp strokes under 20KB."
+      },
+      {
+        "q": "What happens if my photo is very large (5MB+ or iPhone HEIC) and won't fit under 20KB?",
+        "a": "FitMyPix automatically converts iPhone HEIC locally and runs a 9-step binary search. If quality alone cannot reach 20KB, it gently scales down pixel dimensions step by step until the image fits cleanly under 20KB."
+      },
+      {
+        "q": "Are my signature or ID photos uploaded to a server during compression?",
+        "a": "Never. Every step runs 100% inside your local browser tab using HTML5 Canvas. No image is ever transmitted to or stored on an external server."
+      }
+    ]
+  },
+  {
+    "slug": "ds-160-photo-tool",
+    "category": "us",
+    "featured": false,
+    "title": "US Visa DS-160 Photo Tool",
+    "shortTitle": "US DS-160 Photo",
+    "easySummary": "Formatted your US Visa DS-160 photo to exact 600×600px square JPEG under 240KB.",
+    "description": "Free US Visa DS-160 & CEAC online photo cropper and compressor. Format to exact 600×600px (2×2 inch) square JPEG under 240KB with 300 DPI metadata—100% local in your browser with no server upload.",
+    "width": 600,
+    "height": 600,
+    "maxDimension": null,
+    "minKB": null,
+    "maxKB": 240,
+    "dpi": 300,
+    "format": "jpg",
+    "mode": "single",
+    "showFaceGuide": true,
+    "guideType": "square",
+    "specLabel": "600 × 600 px (1:1 · 600–1200px)",
+    "sizeLabel": "Under 240KB",
+    "koSlug": "us-visa-ds160",
+    "checkList": [
+      "Taken within the last 6 months in full color with a plain white or off-white background?",
+      "No eyeglasses, tinted lenses, hats, headphones, or harsh shadows behind your head?",
+      "Eyes aligned inside the square guide zone (56%–69% from the bottom edge) with neutral expression?"
+    ],
+    "tips": [
+      "Official U.S. Department of State (travel.state.gov) CEAC DS-160 digital photo standards: Your uploaded visa image must be a true square (1:1 aspect ratio) in sRGB color JPEG format, measuring at least 600×600 pixels and at most 1200×1200 pixels, with a file size of 240KB or less and maximum 20:1 compression. FitMyPix outputs an exact 600×600px square JPEG with 300 DPI metadata and binary-search compression strictly under 240KB so it passes the CEAC validator on the first attempt.",
+      "Top 3 reasons the CEAC DS-160 portal rejects applicant photos: (1) File size exceeding 240KB—raw smartphone and studio photos are typically 1.5MB to 5MB and fail immediately. (2) Non-square aspect ratio or oversized pixels—rectangular 3:4 or 4:3 photos, or images larger than 1200×1200px, trigger automatic dimension errors. (3) Eyeglasses glare, background shadows, or wrong head height—since November 2016, eyeglasses are strictly prohibited in U.S. visa photos, and shadows behind the ears or neck cause the automated CEAC quality check to fail.",
+      "How to align your head and eyes accurately in Step 2: According to travel.state.gov composition rules, your head from the bottom of the chin to the top of the hair must occupy between 50% and 69% of the image height, and your eye line must sit between 56% and 69% from the bottom edge. Turn on the built-in square face guide overlay in FitMyPix, zoom smoothly until your chin and crown match the template, and keep a relaxed, neutral expression looking straight into the camera.",
+      "100% browser-local privacy for sensitive visa applications: A DS-160 visa headshot is biometric identity data. Unlike cloud photo croppers that upload your portrait to remote servers for processing or AI upscaling, FitMyPix performs HEIC decoding, aspect-locked Canvas cropping, 300 DPI JFIF patching, and 240KB compression exclusively inside your browser tab—zero bytes are sent to any server, and your file is saved with a clean English filename ready for CEAC upload."
+    ],
+    "faq": [
+      {
+        "q": "What are the exact pixel and KB requirements for a US Visa DS-160 photo?",
+        "a": "Per travel.state.gov, a CEAC DS-160 digital photo must be a square JPEG between 600×600px and 1200×1200px (1:1 ratio) and no larger than 240KB. FitMyPix automatically outputs an exact 600×600px, 300 DPI JPEG strictly under 240KB."
+      },
+      {
+        "q": "Why did the CEAC DS-160 website reject my photo even after cropping it square?",
+        "a": "The most common causes are a file size slightly over 240KB, wearing eyeglasses (strictly disallowed), uneven shadows on the white background, or eyes placed too high or too low. Use our square guide overlay and a bright, shadow-free white wall."
+      },
+      {
+        "q": "Can I convert an iPhone HEIC photo directly into a DS-160 compliant JPEG?",
+        "a": "Yes. Select your iPhone .heic photo directly—FitMyPix decodes it locally inside your browser, lets you align your face to the 600×600px square guide, and saves a CEAC-ready JPEG under 240KB."
+      },
+      {
+        "q": "Is my DS-160 visa photo uploaded or stored on FitMyPix servers?",
+        "a": "No. FitMyPix has no photo upload backend. Every crop and compression step runs 100% locally in your web browser, keeping your personal visa photo completely private."
       }
     ]
   }

@@ -34,11 +34,14 @@ export const KO_TO_EN_SLUG: Record<string, string> = {
   "uk-visa-photo": "uk-eu-passport-photo",
   "k-eta-photo": "k-eta-photo",
   "custom-resize": "compress-100kb",
+  "heic-to-jpg": "heic-to-jpg",
 };
 
 /** 영문 슬러그 → 대응되는 한국어 슬러그 매핑 */
 export const EN_TO_KO_SLUG: Record<string, string> = {
   "us-visa-photo": "us-visa-ds160",
+  "ds-160-photo-tool": "us-visa-ds160",
   "uk-eu-passport-photo": "uk-visa-photo",
   "k-eta-photo": "k-eta-photo",
+  "heic-to-jpg": "heic-to-jpg",
 };

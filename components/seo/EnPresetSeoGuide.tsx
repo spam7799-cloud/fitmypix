@@ -23,22 +23,45 @@ const GUIDE_TYPE_LABEL: Record<EnPreset["guideType"], string> = {
   none: "Original aspect ratio preserved",
 };
 
+const RELATED_SLUG_OVERRIDES: Record<string, string[]> = {
+  "compress-20kb": [
+    "compress-50kb",
+    "compress-100kb",
+    "ds-160-photo-tool",
+    "us-visa-photo",
+  ],
+  "ds-160-photo-tool": [
+    "us-visa-photo",
+    "compress-100kb",
+    "heic-to-jpg",
+    "uk-eu-passport-photo",
+  ],
+};
+
 export function EnPresetSeoGuide({ preset }: EnPresetSeoGuideProps) {
   const allPresets = getAllEnPresets();
-  const relatedPresets = [
-    ...allPresets.filter(
-      (p) => p.category === preset.category && p.slug !== preset.slug
-    ),
-    ...allPresets.filter(
-      (p) =>
-        p.featured &&
-        p.category !== preset.category &&
-        p.slug !== preset.slug
-    ),
-    ...allPresets.filter((p) => p.slug !== preset.slug),
-  ]
-    .filter((item, idx, arr) => arr.findIndex((x) => x.slug === item.slug) === idx)
-    .slice(0, 4);
+  const overrideSlugs = RELATED_SLUG_OVERRIDES[preset.slug];
+  const relatedPresets = overrideSlugs
+    ? overrideSlugs
+        .map((slug) => allPresets.find((p) => p.slug === slug))
+        .filter((p): p is EnPreset => Boolean(p))
+    : [
+        ...allPresets.filter(
+          (p) => p.category === preset.category && p.slug !== preset.slug
+        ),
+        ...allPresets.filter(
+          (p) =>
+            p.featured &&
+            p.category !== preset.category &&
+            p.slug !== preset.slug
+        ),
+        ...allPresets.filter((p) => p.slug !== preset.slug),
+      ]
+        .filter(
+          (item, idx, arr) =>
+            arr.findIndex((x) => x.slug === item.slug) === idx
+        )
+        .slice(0, 4);
 
   const specRows = [
     { label: "Recommended Dimensions", value: preset.specLabel },
