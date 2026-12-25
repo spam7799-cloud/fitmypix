@@ -59,6 +59,18 @@ const KO_CTR_SEO: Record<string, { title: string; description: string }> = {
     description:
       "아이폰 HEIC·HEIF 사진을 설치·회원가입 없이 3초 만에 고화질 JPG로 무료 변환하세요. 정부24·큐넷·채용 사이트 업로드 오류를 해결하며 사진은 서버에 저장되지 않고 브라우저에서 100% 로컬 처리됩니다.",
   },
+  "compress-photo": {
+    title:
+      "사진 용량 줄이기 무료 — 50KB·100KB·200KB·500KB 원클릭 압축 (서버 전송 없음)",
+    description:
+      "정부24·채용 사이트·블로그 첨부 사진 용량 초과를 50KB·100KB·200KB·500KB 원클릭 버튼으로 3초 만에 무료 해결. 사진은 서버에 저장되지 않고 브라우저에서 100% 로컬 압축됩니다.",
+  },
+  "driver-license-photo": {
+    title:
+      "운전면허증 사진 크기·250KB 용량 줄이기 무료 — 안전운전 통합민원 (350×450px)",
+    description:
+      "한국도로교통공단 안전운전 통합민원 운전면허증 온라인 갱신·적성검사·재발급 공식 사진 규격(3.5×4.5cm, 350×450px, 250KB 이하, 300DPI JPG)을 서버 전송 없이 3초 만에 무료 변환하세요.",
+  },
 };
 
 const CATEGORY_BADGE: Record<

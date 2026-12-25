@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   description: "FitMyPix 이미지 규격 변환 웹 유틸리티 이용약관입니다.",
   alternates: {
     canonical: `${SITE_URL}/terms`,
+    languages: {
+      ko: `${SITE_URL}/terms`,
+      en: `${SITE_URL}/en/terms`,
+      "x-default": `${SITE_URL}/en/terms`,
+    },
   },
   openGraph: {
     title: "이용약관 | FitMyPix",

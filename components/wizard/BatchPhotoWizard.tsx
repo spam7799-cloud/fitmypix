@@ -25,6 +25,7 @@ import {
 } from "@/lib/imageProcessor";
 import type { ImageProcessResult, Preset } from "@/lib/types";
 import { AdSlot } from "@/components/AdSlot";
+import { CompletionRecommendations } from "@/components/wizard/CompletionRecommendations";
 import { WizardStepIndicator } from "@/components/wizard/WizardStepIndicator";
 
 interface BatchPhotoWizardProps {
@@ -50,6 +51,7 @@ function formatFileSize(bytes: number): string {
 export function BatchPhotoWizard({ preset }: BatchPhotoWizardProps) {
   const isCustom = preset.slug === "custom-resize";
   const isHeicTool = preset.slug === "heic-to-jpg";
+  const isCompressTool = preset.slug === "compress-photo";
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -61,7 +63,9 @@ export function BatchPhotoWizard({ preset }: BatchPhotoWizardProps) {
   const [customMaxDim, setCustomMaxDim] = useState("1200");
   const [customWidth, setCustomWidth] = useState("800");
   const [customHeight, setCustomHeight] = useState("");
-  const [customMaxKB, setCustomMaxKB] = useState("300");
+  const [customMaxKB, setCustomMaxKB] = useState(
+    preset.slug === "compress-photo" ? "100" : "300"
+  );
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
@@ -129,11 +133,14 @@ export function BatchPhotoWizard({ preset }: BatchPhotoWizardProps) {
       }
     });
 
-    const parsedMaxKB = isCustom
-      ? Number(customMaxKB) > 0
-        ? Number(customMaxKB)
-        : null
-      : preset.maxKB;
+    const parsedMaxKB =
+      isCustom || isCompressTool
+        ? Number(customMaxKB) > 0
+          ? Number(customMaxKB)
+          : isCompressTool
+            ? 100
+            : null
+        : preset.maxKB;
 
     const parsedMaxDim =
       isCustom && resizeMode === "maxDimension" && Number(customMaxDim) > 0
@@ -238,7 +245,11 @@ export function BatchPhotoWizard({ preset }: BatchPhotoWizardProps) {
 
   const stepLabels: [string, string, string] = [
     "1. 사진 고르기",
-    isCustom ? "2. 크기·용량 설정" : "2. 목록 확인",
+    isCustom
+      ? "2. 크기·용량 설정"
+      : isCompressTool
+        ? "2. 목표 용량 선택"
+        : "2. 목록 확인",
     "3. 한 번에 저장",
   ];
 
@@ -362,6 +373,50 @@ export function BatchPhotoWizard({ preset }: BatchPhotoWizardProps) {
               ))}
             </ul>
           </div>
+
+          {isCompressTool && (
+            <div className="rounded-2xl border border-slate-100 bg-[#F4F6FA]/70 p-5 sm:p-6">
+              <label
+                htmlFor="compress-quick-kb"
+                className="block text-sm font-bold text-[#111827]"
+              >
+                목표 용량 원클릭 선택 (KB 이하)
+              </label>
+              <p className="mt-0.5 text-xs text-[#6B7280]">
+                제출처 기준 버튼을 누르거나 원하는 KB 숫자를 직접 입력하세요.
+              </p>
+              <div className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {["50", "100", "200", "500"].map((kb) => (
+                  <button
+                    key={kb}
+                    type="button"
+                    onClick={() => setCustomMaxKB(kb)}
+                    className={`h-11 rounded-full text-sm font-bold tabular-nums transition-colors ${
+                      customMaxKB === kb
+                        ? "bg-[#3B6EF6] text-white shadow-xs"
+                        : "border border-slate-200 bg-white text-[#111827] hover:border-[#3B6EF6] hover:text-[#3B6EF6]"
+                    }`}
+                  >
+                    {kb}KB 이하
+                  </button>
+                ))}
+              </div>
+              <div className="mt-3.5 flex items-center gap-2">
+                <input
+                  id="compress-quick-kb"
+                  type="number"
+                  min={10}
+                  max={5000}
+                  value={customMaxKB}
+                  onChange={(e) => setCustomMaxKB(e.target.value)}
+                  className="h-10 w-28 rounded-full border border-slate-200 bg-white px-4 text-sm font-bold tabular-nums text-[#111827] focus:border-[#3B6EF6] focus:outline-none"
+                />
+                <span className="text-xs font-medium text-[#6B7280]">
+                  KB 이하로 9단계 이진 탐색 압축
+                </span>
+              </div>
+            </div>
+          )}
 
           {isCustom && (
             <div className="space-y-5 rounded-2xl border border-slate-100 bg-[#F4F6FA]/70 p-5 sm:p-6">
@@ -665,6 +720,8 @@ export function BatchPhotoWizard({ preset }: BatchPhotoWizardProps) {
               <span>{messages.wizard.result.retryButton}</span>
             </button>
           </div>
+
+          <CompletionRecommendations currentSlug={preset.slug} locale="ko" />
 
           <div className="border-t border-slate-100 pt-6">
             <AdSlot

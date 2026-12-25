@@ -23,6 +23,7 @@ import {
 } from "@/lib/imageProcessor";
 import type { CropAreaPixels, ImageProcessResult, Preset } from "@/lib/types";
 import { AdSlot } from "@/components/AdSlot";
+import { CompletionRecommendations } from "@/components/wizard/CompletionRecommendations";
 import { FaceGuideOverlay } from "@/components/wizard/FaceGuideOverlay";
 import { ResultChecklist } from "@/components/wizard/ResultChecklist";
 import { WizardStepIndicator } from "@/components/wizard/WizardStepIndicator";
@@ -456,6 +457,8 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
               </button>
             </div>
           </div>
+
+          <CompletionRecommendations currentSlug={preset.slug} locale="ko" />
 
           <div className="border-t border-slate-100 pt-6">
             <AdSlot

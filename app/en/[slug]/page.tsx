@@ -66,6 +66,17 @@ const EN_CTR_SEO: Record<string, { title: string; description: string }> = {
     description:
       "Free US Visa DS-160 & CEAC online photo tool. Auto-crop to exact 600×600px square JPEG under 240KB with 300 DPI metadata—100% private local browser processing with zero server uploads.",
   },
+  "signature-resizer": {
+    title:
+      "Free Signature Resizer (140x60, 200x80, 10KB–20KB) – No Upload Local Tool",
+    description:
+      "Resize handwritten signatures for online exams and government forms to exact 140×60px or 200×80px and 10KB–20KB JPG with 300 DPI—100% private in your browser with zero server uploads.",
+  },
+  "compress-10kb": {
+    title: "Compress Image to 10KB Free – Ultra-Light Local Browser Tool (No Upload)",
+    description:
+      "Compress JPG, PNG, WebP, or HEIC images strictly under 10KB with maximum clarity for strict exam signatures, thumbprints, and legacy portals—100% private local browser processing.",
+  },
 };
 
 const CATEGORY_BADGE: Record<

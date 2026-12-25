@@ -477,5 +477,107 @@
         "a": "No. FitMyPix has no photo upload backend. Every crop and compression step runs 100% locally in your web browser, keeping your personal visa photo completely private."
       }
     ]
+  },
+  {
+    "slug": "signature-resizer",
+    "category": "tools",
+    "featured": false,
+    "title": "Online Exam & Form Signature Resizer",
+    "shortTitle": "Signature Resizer",
+    "easySummary": "Resized your signature to exact exam & government form pixels and 10KB–20KB.",
+    "description": "Free online signature resizer for exam portals and government forms. Pick 140×60px or 200×80px and compress accurately to 10KB–20KB JPG with 300 DPI—100% local in your browser with zero server uploads.",
+    "width": 140,
+    "height": 60,
+    "maxDimension": null,
+    "minKB": 10,
+    "maxKB": 20,
+    "dpi": 300,
+    "format": "jpg",
+    "mode": "batch",
+    "showFaceGuide": false,
+    "guideType": "none",
+    "specLabel": "140×60 / 200×80 px",
+    "sizeLabel": "10KB – 20KB",
+    "koSlug": "custom-resize",
+    "checkList": [
+      "Did you sign with dark black or blue ink on clean, unlined white paper?",
+      "Is the signature cropped tightly with minimal empty margin so strokes stay crisp at 140×60 or 200×80px?",
+      "Confirm the final output size fits your portal's exact 10KB–20KB requirement before uploading."
+    ],
+    "tips": [
+      "Why exam boards and government portals reject handwritten signature uploads: National recruitment exams (such as SSC, IBPS, UPSC, GATE, banking tests, civil service applications, and university admission portals) strictly validate both exact pixel boxes—most commonly 140×60px or 200×80px—and narrow file-size windows between 10KB and 20KB. A smartphone photo of your signature on paper is typically 3000×1200px and 1.5MB+, which fails portal validation immediately.",
+      "Choosing between 140×60px and 200×80px: Use 140×60px (7:3 aspect ratio) for SSC, IBPS, and standard Indian/global banking exam forms that specify 4cm×2cm or 140×60 pixels. Choose 200×80px (5:2 aspect ratio) for wider civil service, university, or e-KYC portals that need extra horizontal room for full-name signatures. In Step 2, switch between both exact presets with one click and pick either the 10–20KB range or a strict ≤10KB / ≤20KB ceiling.",
+      "How to keep ink strokes dark and legible after resizing: Sign with a thick black gel or felt-tip pen on plain unlined white paper under even daylight—avoid yellow indoor shadows or ruled notebook lines. Crop tightly around the signature box before uploading so the 140×60px or 200×80px canvas is filled with your actual handwriting rather than wasted white paper. Our 9-step binary search engine automatically hits the 10KB–20KB range (raising quality if a file drops below the 10KB minimum) while embedding 300 DPI JFIF metadata.",
+      "100% private local browser processing for handwritten signatures: Your handwritten signature is sensitive legal and financial identity data that should never be uploaded to third-party cloud converters. FitMyPix processes every resize, 10KB–20KB binary search compression, and clean English filename export exclusively inside your browser tab—zero bytes ever leave your device."
+    ],
+    "faq": [
+      {
+        "q": "Which signature size should I choose: 140×60px or 200×80px?",
+        "a": "140×60px is the most widely requested standard for SSC, IBPS, banking, and competitive exam portals, while 200×80px fits wider government, university, and e-KYC portals. Check your form instructions and toggle between both in Step 2."
+      },
+      {
+        "q": "What if my portal requires a signature between 10KB and 20KB (not below 10KB)?",
+        "a": "Select the default '10KB – 20KB' mode in Step 2. FitMyPix's binary search checks both the 10KB floor and 20KB ceiling so your signature stays safely inside the accepted range without falling below 10KB."
+      },
+      {
+        "q": "Can I upload a smartphone photo or iPhone HEIC scan of my signature?",
+        "a": "Yes. JPG, PNG, WebP, and iPhone .HEIC files are all supported locally in your browser and converted cleanly into a standard 300 DPI JPG signature file."
+      },
+      {
+        "q": "Is my handwritten signature uploaded or stored on any server?",
+        "a": "Never. FitMyPix runs 100% locally inside your web browser memory with zero server uploads, keeping your personal signature completely private."
+      }
+    ]
+  },
+  {
+    "slug": "compress-10kb",
+    "category": "tools",
+    "featured": false,
+    "title": "Compress Image to 10KB",
+    "shortTitle": "Compress to 10KB",
+    "easySummary": "Compressed your image(s) strictly under 10KB with maximum preserved clarity.",
+    "description": "Free ultra-light tool to compress JPG, PNG, WebP, or HEIC images strictly under 10KB locally in your browser—zero server uploads. Built for ultra-strict 10KB signatures, thumbprints, and legacy portal icons.",
+    "width": null,
+    "height": null,
+    "maxDimension": 800,
+    "minKB": null,
+    "maxKB": 10,
+    "dpi": 300,
+    "format": "jpg",
+    "mode": "batch",
+    "showFaceGuide": false,
+    "guideType": "none",
+    "specLabel": "Keep Aspect Ratio (≤ 800px)",
+    "sizeLabel": "Under 10KB",
+    "koSlug": "compress-photo",
+    "checkList": [
+      "Did you remove busy backgrounds and crop tightly around the subject before aiming for 10KB?",
+      "Inspect the preview at 100% zoom to confirm text, ink lines, or facial features remain clear.",
+      "Need an exact 140×60px or 200×80px signature box instead? Try our Signature Resizer below."
+    ],
+    "tips": [
+      "Understanding the physics of an ultra-tight 10KB image limit: Fitting a modern color photograph under 10,000 bytes (approx. 9.7 KiB) leaves very little byte room for JPEG data. Ultra-strict 10KB ceilings still appear on legacy government portals, thumbprint and signature boxes, email avatars, embedded hardware thumbnails, and high-volume public admission systems. Attempting to crush a 4000×3000px photo straight down to 10KB with a fixed quality slider produces severe blocky artifacts.",
+      "Two practical rules for crisp quality below 10KB: First, crop aggressively—every strip of unused desk, wall, or blank border steals precious bytes from the subject. Second, simplify the background—a flat, evenly lit white or solid-color backdrop compresses down to almost zero bytes in JPEG, reserving nearly the entire 10KB budget for sharp edges, black ink strokes, or clean facial detail.",
+      "Adaptive 9-step binary search with gradual dimension scaling: When FitMyPix compresses an image toward 10KB, it first searches for the highest JPEG quality strictly below 10,000 bytes. If even low quality exceeds 10KB because the original pixel grid is too large, our engine automatically scales down width and height step by step while preserving aspect ratio—yielding a clean, readable sub-10KB JPG instead of a smeared mosaic.",
+      "Zero server uploads for ultra-sensitive documents: Files that require 10KB compression are frequently handwritten signatures, left-thumb impressions, ID thumbnails, or official registration avatars. Every decoding, resizing, and compression step runs 100% inside your local browser tab—nothing is ever uploaded, logged, or stored on an external server, and batch ZIP downloads work instantly offline."
+    ],
+    "faq": [
+      {
+        "q": "Will my output file always be strictly under 10KB (10,000 bytes)?",
+        "a": "Yes. FitMyPix targets strictly under 10,000 bytes (around 9.7 KiB) using binary search plus adaptive dimension scaling, so it passes both decimal (10KB) and binary (10KiB) upload validators."
+      },
+      {
+        "q": "Why does my 10KB image get slightly smaller in pixel dimensions?",
+        "a": "At 10KB, keeping huge dimensions (like 2000px wide) forces extreme JPEG blockiness. Gently scaling dimensions down lets the image stay noticeably sharper and easier to read under 10KB."
+      },
+      {
+        "q": "How can I make a signature or portrait look clearest under 10KB?",
+        "a": "Crop tightly around the face or ink signature and use a bright, plain white background without shadows or grain. Fewer background details allow much higher foreground sharpness within 10KB."
+      },
+      {
+        "q": "Are my images uploaded to a server when compressing to 10KB?",
+        "a": "No. FitMyPix performs all compression 100% locally in your browser using HTML5 Canvas—zero bytes of your image are ever transmitted to an external server."
+      }
+    ]
   }
 ]

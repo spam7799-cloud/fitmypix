@@ -25,10 +25,28 @@ const GUIDE_TYPE_LABEL: Record<EnPreset["guideType"], string> = {
 
 const RELATED_SLUG_OVERRIDES: Record<string, string[]> = {
   "compress-20kb": [
+    "signature-resizer",
+    "compress-10kb",
+    "compress-50kb",
+    "ds-160-photo-tool",
+  ],
+  "compress-10kb": [
+    "signature-resizer",
+    "compress-20kb",
     "compress-50kb",
     "compress-100kb",
-    "ds-160-photo-tool",
-    "us-visa-photo",
+  ],
+  "signature-resizer": [
+    "compress-10kb",
+    "compress-20kb",
+    "compress-50kb",
+    "compress-100kb",
+  ],
+  "compress-50kb": [
+    "signature-resizer",
+    "compress-20kb",
+    "compress-100kb",
+    "compress-10kb",
   ],
   "ds-160-photo-tool": [
     "us-visa-photo",

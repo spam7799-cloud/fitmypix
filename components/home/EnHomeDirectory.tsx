@@ -46,8 +46,8 @@ const CATEGORY_TABS: {
 
 const TRUST_METRICS = [
   { value: "0 byte", label: "Sent to Servers" },
-  { value: "22+", label: "Official Presets" },
-  { value: "50KB~", label: "Exact KB Compression" },
+  { value: "29+", label: "Official Presets" },
+  { value: "10KB~", label: "Exact KB Compression" },
   { value: "$0", label: "No Sign-up Needed" },
   { value: "Local", label: "In-Browser Engine" },
 ];

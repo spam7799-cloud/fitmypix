@@ -25,7 +25,31 @@ const GUIDE_TYPE_LABEL: Record<Preset["guideType"], string> = {
 };
 
 const RELATED_SLUG_OVERRIDES: Record<string, string[]> = {
-  "heic-to-jpg": ["gov24-passport", "qnet-photo", "custom-resize", "resume-photo"],
+  "heic-to-jpg": ["gov24-passport", "qnet-photo", "compress-photo", "custom-resize"],
+  "compress-photo": [
+    "heic-to-jpg",
+    "custom-resize",
+    "insurance-receipt",
+    "driver-license-photo",
+  ],
+  "driver-license-photo": [
+    "gov24-passport",
+    "gov24-id",
+    "compress-photo",
+    "heic-to-jpg",
+  ],
+  "gov24-passport": [
+    "driver-license-photo",
+    "gov24-id",
+    "heic-to-jpg",
+    "compress-photo",
+  ],
+  "gov24-id": [
+    "driver-license-photo",
+    "gov24-passport",
+    "compress-photo",
+    "heic-to-jpg",
+  ],
 };
 
 export function PresetSeoGuide({ preset }: PresetSeoGuideProps) {

@@ -10,6 +10,11 @@ export const metadata: Metadata = {
     "FitMyPix는 모든 이미지를 사용자 브라우저 내부에서만 처리하며 어떠한 사진 파일도 외부 서버로 전송하거나 저장하지 않습니다.",
   alternates: {
     canonical: `${SITE_URL}/privacy`,
+    languages: {
+      ko: `${SITE_URL}/privacy`,
+      en: `${SITE_URL}/en/privacy`,
+      "x-default": `${SITE_URL}/en/privacy`,
+    },
   },
   openGraph: {
     title: "개인정보처리방침 | FitMyPix",

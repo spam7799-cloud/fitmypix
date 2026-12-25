@@ -5,6 +5,30 @@
 
 ---
 
+## `v1.6-week2-growth` — 2026-12-25 (2주차 성장 스프린트: 한·영 신규 프리셋 4종 · 완료 화면 연관 3종 추천 · 영문 정책 페이지)
+
+- **디자인·UI 변경점**
+  - 기존 `v1.4` 다크 글로우 히어로·4열 슬림 디렉터리·광고 청정구역 여백(`CLS 0`) 유지
+  - 한국어 `/compress-photo`에 **50KB / 100KB / 200KB / 500KB 원클릭 퀵 프리셋 버튼** 및 직접 입력 UI 추가
+  - 영문 `/en/signature-resizer`에 **140×60px / 200×80px 규격 선택** 및 **10KB–20KB / ≤20KB / ≤10KB** 선택 UI 추가
+  - 모든 한국어·영문 변환기(단일·일괄)의 Step 3 완료 화면 하단에 **맥락별 연관 프리셋 3종 슬림 추천 카드**(`CompletionRecommendations`) 추가 (작업 버튼과 충분한 여백 분리로 오클릭 방지)
+  - 영문(`/en`)·중문(`/zh`) 푸터의 정책 링크가 영문 전용 `/en/privacy`, `/en/terms`로 직결되도록 개선 및 헤더 언어 전환 지원
+- **기능·SEO 변경점**
+  - **한국어 신규 프리셋 2종:** `/compress-photo`(사진 용량 줄이기 전용), `/driver-license-photo`(안전운전 통합민원 운전면허증 온라인 갱신·재발급 `350×450px`, `250KB` 이하, `300DPI`) 추가 — 각 600~900자+ 고유 가이드, `FAQPage` JSON-LD 4문항, `/gov24-passport`·`/gov24-id` 상호 내부 링크 연결
+  - **영문 신규 프리셋 2종:** `/en/signature-resizer`(전자서명 리사이저 `140×60` / `200×80px`, `10~20KB`), `/en/compress-10kb`(10KB 초저용량 압축 전용) 추가 — 각 500~700 words 고유 가이드(문구 중복 없음), `FAQPage` JSON-LD 4문항, `/en/compress-20kb`·`/en/compress-50kb` 상호 연결
+  - **글로벌 애드센스 정책 페이지 보강:** `/en/privacy`, `/en/terms` 신설 및 한국어 `/privacy`, `/terms`와의 상호 `hreflang`(`ko`, `en`, `x-default`)·HTTPS 절대경로 `canonical` 연결
+  - **`sitemap.xml` 업데이트:** 신규 6개 URL 포함 총 `46`개 URL 정적 생성 (`output: 'export'` 총 `51`개 정적 페이지, 메인 First Load JS `~115 kB` 유지)
+- **변경된 주요 파일**
+  - `data/presets.json`, `data/presets.en.json`
+  - `app/[slug]/page.tsx`, `app/en/[slug]/page.tsx`
+  - `app/en/privacy/page.tsx` (신규), `app/en/terms/page.tsx` (신규), `app/privacy/page.tsx`, `app/terms/page.tsx`
+  - `components/wizard/CompletionRecommendations.tsx` (신규)
+  - `components/wizard/SinglePhotoWizard.tsx`, `components/wizard/BatchPhotoWizard.tsx`, `components/wizard/EnSinglePhotoWizard.tsx`, `components/wizard/EnBatchPhotoWizard.tsx`
+  - `components/seo/PresetSeoGuide.tsx`, `components/seo/EnPresetSeoGuide.tsx`, `lib/presets.en.ts`
+  - `components/home/HomeDirectory.tsx`, `components/home/EnHomeDirectory.tsx`, `components/layout/Header.tsx`, `components/layout/Footer.tsx`, `app/sitemap.ts`, `CHANGELOG.md`
+
+---
+
 ## `v1.5-week1-seo` — 2026-12-25 (1주차 ROI 핵심 신규 페이지 5종 추가 · 애드센스 신뢰 페이지 · GSC 표준 URL 보강)
 
 - **디자인·UI 변경점**

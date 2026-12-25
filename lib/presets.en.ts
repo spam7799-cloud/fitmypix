@@ -34,6 +34,7 @@ export const KO_TO_EN_SLUG: Record<string, string> = {
   "uk-visa-photo": "uk-eu-passport-photo",
   "k-eta-photo": "k-eta-photo",
   "custom-resize": "compress-100kb",
+  "compress-photo": "compress-100kb",
   "heic-to-jpg": "heic-to-jpg",
 };
 
@@ -44,4 +45,9 @@ export const EN_TO_KO_SLUG: Record<string, string> = {
   "uk-eu-passport-photo": "uk-visa-photo",
   "k-eta-photo": "k-eta-photo",
   "heic-to-jpg": "heic-to-jpg",
+  "compress-10kb": "compress-photo",
+  "compress-20kb": "compress-photo",
+  "compress-50kb": "compress-photo",
+  "compress-100kb": "compress-photo",
+  "signature-resizer": "custom-resize",
 };

@@ -24,6 +24,7 @@ import {
 } from "@/lib/imageProcessor";
 import type { EnPreset, ImageProcessResult } from "@/lib/types";
 import { AdSlot } from "@/components/AdSlot";
+import { CompletionRecommendations } from "@/components/wizard/CompletionRecommendations";
 import { WizardStepIndicator } from "@/components/wizard/WizardStepIndicator";
 
 interface EnBatchPhotoWizardProps {
@@ -46,12 +47,15 @@ function formatFileSize(bytes: number): string {
 
 export function EnBatchPhotoWizard({ preset }: EnBatchPhotoWizardProps) {
   const isHeicTool = preset.slug === "heic-to-jpg";
+  const isSignatureTool = preset.slug === "signature-resizer";
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [isDragging, setIsDragging] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [sigSize, setSigSize] = useState<"140x60" | "200x80">("140x60");
+  const [sigKbMode, setSigKbMode] = useState<"10-20" | "10" | "20">("10-20");
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
@@ -123,19 +127,40 @@ export function EnBatchPhotoWizard({ preset }: EnBatchPhotoWizardProps) {
 
     const output: BatchResultItem[] = [];
 
+    const effectiveWidth = isSignatureTool
+      ? sigSize === "200x80"
+        ? 200
+        : 140
+      : preset.width;
+    const effectiveHeight = isSignatureTool
+      ? sigSize === "200x80"
+        ? 80
+        : 60
+      : preset.height;
+    const effectiveMinKB = isSignatureTool
+      ? sigKbMode === "10-20"
+        ? 10
+        : null
+      : preset.minKB;
+    const effectiveMaxKB = isSignatureTool
+      ? sigKbMode === "10"
+        ? 10
+        : 20
+      : preset.maxKB;
+
     for (let i = 0; i < files.length; i += 1) {
       const file = files[i];
       try {
         const processed = await processImage(file, {
           slug: preset.slug,
-          targetWidth: preset.width,
-          targetHeight: preset.height,
+          targetWidth: effectiveWidth,
+          targetHeight: effectiveHeight,
           maxDimension: preset.maxDimension,
-          minKB: preset.minKB,
-          maxKB: preset.maxKB,
+          minKB: effectiveMinKB,
+          maxKB: effectiveMaxKB,
           dpi: preset.dpi,
           batchIndex: files.length > 1 ? i + 1 : undefined,
-          allowDimensionFallback: true,
+          allowDimensionFallback: !isSignatureTool,
         });
 
         output.push({
@@ -326,6 +351,65 @@ export function EnBatchPhotoWizard({ preset }: EnBatchPhotoWizardProps) {
             </ul>
           </div>
 
+          {isSignatureTool && (
+            <div className="space-y-4 rounded-2xl border border-slate-100 bg-[#F4F6FA]/70 p-5 sm:p-6">
+              <div>
+                <span className="block text-sm font-bold text-[#111827]">
+                  Signature Dimensions (px)
+                </span>
+                <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                  {(
+                    [
+                      { id: "140x60", label: "140 × 60 px (SSC / IBPS)" },
+                      { id: "200x80", label: "200 × 80 px (Wide Form)" },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setSigSize(opt.id)}
+                      className={`h-11 rounded-full px-4 text-xs font-bold tabular-nums transition-colors sm:text-sm ${
+                        sigSize === opt.id
+                          ? "bg-[#3B6EF6] text-white shadow-xs"
+                          : "border border-slate-200 bg-white text-[#111827] hover:border-[#3B6EF6] hover:text-[#3B6EF6]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="border-t border-slate-200/70 pt-4">
+                <span className="block text-sm font-bold text-[#111827]">
+                  Target File Size (KB)
+                </span>
+                <div className="mt-2.5 grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { id: "10-20", label: "10KB – 20KB" },
+                      { id: "20", label: "Under 20KB" },
+                      { id: "10", label: "Under 10KB" },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setSigKbMode(opt.id)}
+                      className={`h-10 rounded-full px-3 text-xs font-bold tabular-nums transition-colors ${
+                        sigKbMode === opt.id
+                          ? "bg-[#3B6EF6] text-white shadow-xs"
+                          : "border border-slate-200 bg-white text-[#111827] hover:border-[#3B6EF6] hover:text-[#3B6EF6]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           <button
             type="button"
             disabled={isProcessing || files.length === 0}
@@ -509,6 +593,8 @@ export function EnBatchPhotoWizard({ preset }: EnBatchPhotoWizardProps) {
               <span>Process More Photos</span>
             </button>
           </div>
+
+          <CompletionRecommendations currentSlug={preset.slug} locale="en" />
 
           <div className="border-t border-slate-100 pt-6">
             <AdSlot
