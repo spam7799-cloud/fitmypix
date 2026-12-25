@@ -5,7 +5,7 @@
 
 ---
 
-## `feat/v1.5-week1-seo` — 2026-12-25 (1주차 ROI 핵심 신규 페이지 5종 추가 & 애드센스 신뢰 기반 구축)
+## `v1.5-week1-seo` — 2026-12-25 (1주차 ROI 핵심 신규 페이지 5종 추가 · 애드센스 신뢰 페이지 · GSC 표준 URL 보강)
 
 - **디자인·UI 변경점**
   - 기존 `v1.4` 다크 글로우 히어로·4열 슬림 지원 양식 목록·광고 청정구역 여백(`CLS 0`) 시스템을 그대로 유지
@@ -17,11 +17,13 @@
   - **영문 `/en/compress-20kb` 신설:** 기존 9단계 이진 탐색 압축 엔진을 재사용한 `20KB` 이하 무료 로컬 압축 페이지, 시험 포털·전자서명 사례 및 화질 보존 실전 팁 고유 영문 가이드, `FAQPage` JSON-LD 4문항, 연관 내부 링크(`/en/compress-50kb`, `/en/compress-100kb`, `/en/ds-160-photo-tool`, `/en/us-visa-photo`) 반영
   - **영문 `/en/ds-160-photo-tool` 신설:** 미 국무부 CEAC DS-160 공식 규격(`600×600px`, `240KB` 이하, `300DPI` JPEG) 전용 페이지, 키워드 자기잠식 방지를 위한 자체 `canonical`(`https://fitmypix.com/en/ds-160-photo-tool`) 유지, CEAC 3대 반려 사유 및 `travel.state.gov` 기준 고유 가이드·`FAQPage` JSON-LD 4문항·연관 내부 링크 반영
   - **애드센스 신뢰 페이지 `/about` · `/en/about` 신설:** 1인 개발 제작 배경, HTML5 Canvas·9단계 이진 탐색·로컬 HEIC 디코딩 보안 아키텍처, 사용자가 브라우저 개발자 도구(Network 탭)로 서버 무전송(0바이트)을 직접 검증하는 방법, 언어별 지원 규격 범위 및 공식 문의 이메일(`contact@fitmypix.com`) 명시
+  - **GSC 표준 미지정 중복 페이지 2건 해결:** `/privacy`, `/terms` 페이지에 누락되어 있던 HTTPS 절대경로 `alternates.canonical` 및 `openGraph.url` 명시 (`favicon.ico` 2건은 검색 결과 파비콘용 바이너리 파일로 정상 확인)
   - **`sitemap.xml` 업데이트:** 신규 5개 URL을 포함해 총 `40`개 URL 정적 생성 확인 (`output: 'export'` 총 `45`개 정적 페이지, 메인 First Load JS `115 kB` 유지)
 - **변경된 주요 파일**
   - `data/presets.json`, `data/presets.en.json`
   - `app/[slug]/page.tsx`, `app/en/[slug]/page.tsx`
   - `app/about/page.tsx` (신규), `app/en/about/page.tsx` (신규)
+  - `app/privacy/page.tsx`, `app/terms/page.tsx`
   - `lib/presets.en.ts`, `lib/presets.zh.ts`
   - `components/seo/PresetSeoGuide.tsx`, `components/seo/EnPresetSeoGuide.tsx`
   - `components/wizard/BatchPhotoWizard.tsx`, `components/home/HomeDirectory.tsx`
