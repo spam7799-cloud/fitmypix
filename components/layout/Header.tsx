@@ -132,7 +132,8 @@ export function Header() {
         slug === "terms" ||
         slug === "face-blur" ||
         slug === "id-masking" ||
-        slug === "passport-photo"
+        slug === "passport-photo" ||
+        slug === "remove-background"
       ) {
         return target === "en" ? `/en/${slug}` : "/zh";
       }
@@ -152,7 +153,8 @@ export function Header() {
         enSlug === "terms" ||
         enSlug === "face-blur" ||
         enSlug === "id-masking" ||
-        enSlug === "passport-photo"
+        enSlug === "passport-photo" ||
+        enSlug === "remove-background"
       ) {
         return target === "ko" ? `/${enSlug}` : "/zh";
       }
@@ -181,6 +183,10 @@ export function Header() {
   const homeHref = locale === "zh" ? "/zh" : locale === "en" ? "/en" : "/";
   const passportHref =
     locale === "en" || locale === "zh" ? "/en/passport-photo" : "/passport-photo";
+  const removeBgHref =
+    locale === "en" || locale === "zh"
+      ? "/en/remove-background"
+      : "/remove-background";
   const faceBlurHref =
     locale === "en" || locale === "zh" ? "/en/face-blur" : "/face-blur";
   const idMaskingHref =
@@ -198,6 +204,7 @@ export function Header() {
           homeAria: "返回 FitMyPix 首页",
           navAria: "主导航",
           passport: "证件照",
+          removeBg: "抠图换背景",
           privacyMenu: "隐私打码",
           resize: "尺寸调整",
           langAria: "切换语言",
@@ -229,6 +236,7 @@ export function Header() {
             homeAria: "FitMyPix Home",
             navAria: "Main navigation",
             passport: "Passport",
+            removeBg: "Remove BG",
             privacyMenu: "Blur & Mask",
             resize: "Resize",
             langAria: "Switch language",
@@ -260,6 +268,7 @@ export function Header() {
             homeAria: "FitMyPix 홈으로 이동",
             navAria: "주요 메뉴",
             passport: "여권사진",
+            removeBg: "배경 제거·변경",
             privacyMenu: "모자이크·가리기",
             resize: "리사이징",
             langAria: "언어 선택",
@@ -327,6 +336,17 @@ export function Header() {
             }`}
           >
             {labels.passport}
+          </Link>
+
+          <Link
+            href={removeBgHref}
+            className={`rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
+              pathname === removeBgHref
+                ? "bg-white/14 text-white"
+                : "text-indigo-100/85 hover:bg-white/8 hover:text-white"
+            }`}
+          >
+            {labels.removeBg}
           </Link>
 
           {/* 모자이크·가리기 호버/클릭 드롭다운 */}
@@ -518,9 +538,19 @@ export function Header() {
               </span>
             </Link>
             <Link
-              href={resizeHref}
+              href={removeBgHref}
               onClick={() => setMobileNavOpen(false)}
               className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-white/12"
+            >
+              <span>{labels.removeBg}</span>
+              <span className="rounded-full bg-[#F5B400]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#F5B400]">
+                NEW
+              </span>
+            </Link>
+            <Link
+              href={resizeHref}
+              onClick={() => setMobileNavOpen(false)}
+              className="col-span-2 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-white/12"
             >
               <span>{labels.resize}</span>
             </Link>

@@ -1,3 +1,4 @@
+import { inferPortraitMatte } from "@/lib/backgroundEngine";
 import type { MaskRegion } from "@/lib/privacyBlurEngine";
 
 export type PassportSpecId = "kr-passport" | "us-passport" | "kr-id";
@@ -69,18 +70,6 @@ export interface CropTransform {
   zoom: number;
   /** 기본 자동 크롭 높이(원본 픽셀 기준) */
   baseCropH: number;
-}
-
-const MODNET_INPUT_SIZE = 512;
-
-let modnetWorker: Worker | null = null;
-let requestCounter = 0;
-
-function getModnetWorker(): Worker {
-  if (!modnetWorker) {
-    modnetWorker = new Worker("/workers/modnet-worker.js");
-  }
-  return modnetWorker;
 }
 
 /**
@@ -171,81 +160,14 @@ export function renderCroppedSourceCanvas(
 }
 
 /**
- * MODNet FP16 ONNX (Apache 2.0) Web Worker를 호출해
+ * MODNet FP16 ONNX (Apache 2.0) 공유 Web Worker를 호출해
  * 512×512 Alpha Matte(Float32Array, 0..1)를 비동기 추론한다.
  */
 export async function inferModnetAlphaMatte(
   croppedCanvas: HTMLCanvasElement,
   onProgress?: (percent: number, stage: string) => void
 ): Promise<{ matte: Float32Array; width: number; height: number }> {
-  const inputCanvas = document.createElement("canvas");
-  inputCanvas.width = MODNET_INPUT_SIZE;
-  inputCanvas.height = MODNET_INPUT_SIZE;
-  const ctx = inputCanvas.getContext("2d", { willReadFrequently: true });
-  if (!ctx) {
-    throw new Error("Canvas context unavailable.");
-  }
-
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(croppedCanvas, 0, 0, MODNET_INPUT_SIZE, MODNET_INPUT_SIZE);
-  const imageData = ctx.getImageData(
-    0,
-    0,
-    MODNET_INPUT_SIZE,
-    MODNET_INPUT_SIZE
-  );
-  const rgbaCopy = new Uint8ClampedArray(imageData.data);
-
-  const worker = getModnetWorker();
-  const reqId = ++requestCounter;
-
-  return new Promise((resolve, reject) => {
-    const handleMessage = (event: MessageEvent) => {
-      const data = event.data;
-      if (!data) return;
-
-      if (data.type === "progress") {
-        onProgress?.(data.percent, data.stage || "loading");
-        return;
-      }
-
-      if (data.id !== reqId) return;
-
-      worker.removeEventListener("message", handleMessage);
-      worker.removeEventListener("error", handleError);
-
-      if (data.type === "result") {
-        resolve({
-          matte: new Float32Array(data.matteBuffer),
-          width: data.width,
-          height: data.height,
-        });
-      } else {
-        reject(new Error(data.message || "MODNet inference failed."));
-      }
-    };
-
-    const handleError = (err: ErrorEvent) => {
-      worker.removeEventListener("message", handleMessage);
-      worker.removeEventListener("error", handleError);
-      reject(new Error(err.message || "MODNet worker error."));
-    };
-
-    worker.addEventListener("message", handleMessage);
-    worker.addEventListener("error", handleError);
-
-    worker.postMessage(
-      {
-        type: "infer",
-        id: reqId,
-        rgbaBuffer: rgbaCopy.buffer,
-        width: MODNET_INPUT_SIZE,
-        height: MODNET_INPUT_SIZE,
-      },
-      [rgbaCopy.buffer]
-    );
-  });
+  return inferPortraitMatte(croppedCanvas, onProgress);
 }
 
 function parseHexColor(hex: string): [number, number, number] {

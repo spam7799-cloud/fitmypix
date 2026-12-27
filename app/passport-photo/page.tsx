@@ -146,8 +146,13 @@ export default function PassportPhotoPage() {
         <h2 className="text-base font-extrabold tracking-tight text-[#111827] sm:text-lg">
           함께 쓰기 좋은 로컬 사진 도구
         </h2>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
+            {
+              href: "/remove-background",
+              title: "일반 사진 배경 제거·변경",
+              desc: "원본 비율 유지 · 투명 PNG · 아웃포커싱 · 배경 합성",
+            },
             {
               href: "/gov24-passport",
               title: "정부24 여권 용량 맞추기",

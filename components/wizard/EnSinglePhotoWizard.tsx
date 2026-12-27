@@ -19,8 +19,10 @@ import {
 } from "lucide-react";
 import {
   isHeicFile,
+  loadImageFromBlob,
   prepareImagePreview,
   processImage,
+  resolveOutputDimensions,
   triggerBrowserDownload,
   type PreparedPreview,
 } from "@/lib/imageProcessor";
@@ -28,6 +30,7 @@ import type { CropAreaPixels, EnPreset, ImageProcessResult } from "@/lib/types";
 import { AdSlot } from "@/components/AdSlot";
 import { CompletionRecommendations } from "@/components/wizard/CompletionRecommendations";
 import { FaceGuideOverlay } from "@/components/wizard/FaceGuideOverlay";
+import { WizardBackgroundOption } from "@/components/wizard/WizardBackgroundOption";
 import { WizardStepIndicator } from "@/components/wizard/WizardStepIndicator";
 
 interface EnSinglePhotoWizardProps {
@@ -51,6 +54,8 @@ export function EnSinglePhotoWizard({ preset }: EnSinglePhotoWizardProps) {
   const [showGuide, setShowGuide] = useState(preset.showFaceGuide);
   const [stageDims, setStageDims] = useState({ width: 320, height: 380 });
   const [result, setResult] = useState<ImageProcessResult | null>(null);
+  const [bgColorHex, setBgColorHex] = useState<string | null>(null);
+  const [bgProgressPct, setBgProgressPct] = useState<number | null>(null);
 
   const [showDetails, setShowDetails] = useState(false);
   const [checkedItems, setCheckedItems] = useState<Record<number, boolean>>({});
@@ -129,6 +134,8 @@ export function EnSinglePhotoWizard({ preset }: EnSinglePhotoWizardProps) {
       setCroppedAreaPixels(null);
       setShowDetails(false);
       setCheckedItems({});
+      setBgColorHex(null);
+      setBgProgressPct(null);
       setStep(2);
     } catch {
       setErrorMessage(
@@ -160,15 +167,89 @@ export function EnSinglePhotoWizard({ preset }: EnSinglePhotoWizardProps) {
     if (!prepared) return;
 
     setErrorMessage(null);
-    setBusyMessage("Fitting dimensions & target KB locally...");
+    setBusyMessage(
+      bgColorHex
+        ? "Replacing background & fitting specs locally..."
+        : "Fitting dimensions & target KB locally..."
+    );
 
     try {
-      const processed = await processImage(prepared.sourceBlob, {
+      let inputBlob: Blob = prepared.sourceBlob;
+      let cropAreaForProcess: CropAreaPixels | null = croppedAreaPixels;
+
+      if (bgColorHex) {
+        setBgProgressPct(5);
+        const img = await loadImageFromBlob(prepared.sourceBlob);
+        const srcW = croppedAreaPixels?.width ?? img.naturalWidth;
+        const srcH = croppedAreaPixels?.height ?? img.naturalHeight;
+        const dims = resolveOutputDimensions(srcW, srcH, {
+          targetWidth: preset.width,
+          targetHeight: preset.height,
+          maxDimension: preset.maxDimension,
+        });
+
+        const croppedCanvas = document.createElement("canvas");
+        croppedCanvas.width = dims.width;
+        croppedCanvas.height = dims.height;
+        const ctx = croppedCanvas.getContext("2d");
+        if (!ctx) {
+          throw new Error("Canvas context unavailable.");
+        }
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, dims.width, dims.height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        if (croppedAreaPixels) {
+          const sx = Math.max(0, Math.round(croppedAreaPixels.x));
+          const sy = Math.max(0, Math.round(croppedAreaPixels.y));
+          const sw = Math.max(
+            1,
+            Math.min(img.naturalWidth - sx, Math.round(croppedAreaPixels.width))
+          );
+          const sh = Math.max(
+            1,
+            Math.min(
+              img.naturalHeight - sy,
+              Math.round(croppedAreaPixels.height)
+            )
+          );
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dims.width, dims.height);
+        } else {
+          ctx.drawImage(img, 0, 0, dims.width, dims.height);
+        }
+
+        const { compositeBackground, inferPortraitMatte } = await import(
+          "@/lib/backgroundEngine"
+        );
+        const matte = await inferPortraitMatte(croppedCanvas, (pct) => {
+          setBgProgressPct(pct);
+        });
+        const composited = compositeBackground(
+          croppedCanvas,
+          matte,
+          { kind: "solid", hex: bgColorHex },
+          45,
+          35
+        );
+        const bgBlob = await new Promise<Blob>((resolve, reject) => {
+          composited.toBlob(
+            (b) =>
+              b
+                ? resolve(b)
+                : reject(new Error("Failed to composite background.")),
+            "image/png"
+          );
+        });
+        inputBlob = bgBlob;
+        cropAreaForProcess = null;
+      }
+
+      const processed = await processImage(inputBlob, {
         slug: preset.slug,
         targetWidth: preset.width,
         targetHeight: preset.height,
         maxDimension: preset.maxDimension,
-        cropArea: croppedAreaPixels,
+        cropArea: cropAreaForProcess,
         minKB: preset.minKB,
         maxKB: preset.maxKB,
         dpi: preset.dpi,
@@ -186,6 +267,7 @@ export function EnSinglePhotoWizard({ preset }: EnSinglePhotoWizardProps) {
       );
     } finally {
       setBusyMessage(null);
+      setBgProgressPct(null);
     }
   };
 
@@ -198,6 +280,8 @@ export function EnSinglePhotoWizard({ preset }: EnSinglePhotoWizardProps) {
     setCroppedAreaPixels(null);
     setShowDetails(false);
     setCheckedItems({});
+    setBgColorHex(null);
+    setBgProgressPct(null);
     setStep(1);
   };
 
@@ -385,6 +469,14 @@ export function EnSinglePhotoWizard({ preset }: EnSinglePhotoWizardProps) {
               {Math.round(zoom * 100)}%
             </span>
           </div>
+
+          <WizardBackgroundOption
+            locale="en"
+            value={bgColorHex}
+            onChange={setBgColorHex}
+            disabled={Boolean(busyMessage)}
+            progressPct={bgProgressPct}
+          />
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <button
