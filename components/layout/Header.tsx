@@ -108,7 +108,8 @@ export function Header() {
         slug === "privacy" ||
         slug === "terms" ||
         slug === "face-blur" ||
-        slug === "id-masking"
+        slug === "id-masking" ||
+        slug === "passport-photo"
       ) {
         return target === "en" ? `/en/${slug}` : "/zh";
       }
@@ -127,7 +128,8 @@ export function Header() {
         enSlug === "privacy" ||
         enSlug === "terms" ||
         enSlug === "face-blur" ||
-        enSlug === "id-masking"
+        enSlug === "id-masking" ||
+        enSlug === "passport-photo"
       ) {
         return target === "ko" ? `/${enSlug}` : "/zh";
       }
@@ -168,6 +170,8 @@ export function Header() {
         : "/heic-to-jpg";
   const privacyBlurHref =
     locale === "en" || locale === "zh" ? "/en/face-blur" : "/face-blur";
+  const passportMakerHref =
+    locale === "en" || locale === "zh" ? "/en/passport-photo" : "/passport-photo";
   const guideHref =
     locale === "zh"
       ? "/zh#directory"
@@ -189,6 +193,7 @@ export function Header() {
           presets: "全部规格",
           heic: "HEIC 转 JPG",
           privacyBlur: "人脸打码",
+          passportMaker: "AI 证件照",
           guide: "规格说明",
           startNow: "立即转换",
           langAria: "切换语言",
@@ -200,6 +205,7 @@ export function Header() {
             presets: "Presets",
             heic: "HEIC to JPG",
             privacyBlur: "Face Blur",
+            passportMaker: "AI Passport",
             guide: "Guide",
             startNow: "Start Converting",
             langAria: "Switch language",
@@ -210,6 +216,7 @@ export function Header() {
             presets: "규격별 변환",
             heic: "HEIC 변환",
             privacyBlur: "얼굴 모자이크",
+            passportMaker: "AI 여권사진",
             guide: "가이드",
             startNow: "사진 바로 변환",
             langAria: "언어 선택",
@@ -260,6 +267,12 @@ export function Header() {
             className="rounded-full px-4 py-2 text-sm font-medium text-indigo-100/80 transition-colors hover:bg-white/8 hover:text-white"
           >
             {labels.privacyBlur}
+          </Link>
+          <Link
+            href={passportMakerHref}
+            className="rounded-full px-4 py-2 text-sm font-medium text-indigo-100/80 transition-colors hover:bg-white/8 hover:text-white"
+          >
+            {labels.passportMaker}
           </Link>
           <Link
             href={guideHref}

@@ -477,8 +477,26 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
             </div>
           )}
 
-          {/* 신규 로컬 프라이버시 모자이크 · 신분증 가리기 바로가기 */}
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* 신규 로컬 AI 여권사진 · 프라이버시 모자이크 · 신분증 가리기 바로가기 */}
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <Link
+              href="/passport-photo"
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-amber-200/90 bg-white px-5 py-4 shadow-2xs transition-colors hover:border-amber-500 hover:bg-amber-50/35"
+            >
+              <div className="min-w-0">
+                <span className="inline-block rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-700">
+                  NEW · AI 화이트 배경
+                </span>
+                <p className="mt-1.5 text-sm font-extrabold text-[#111827] group-hover:text-amber-700 sm:text-base">
+                  AI 여권사진 메이커 (4×6 8장)
+                </p>
+                <p className="mt-0.5 text-xs text-[#6B7280]">
+                  인물 클릭 · 자동 크롭 · 순백 배경 · 300DPI 인화
+                </p>
+              </div>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-amber-600" />
+            </Link>
+
             <Link
               href="/face-blur"
               className="group flex items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-white px-5 py-4 shadow-2xs transition-colors hover:border-[#3B6EF6] hover:bg-indigo-50/35"

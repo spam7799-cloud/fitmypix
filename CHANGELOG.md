@@ -5,6 +5,23 @@
 
 ---
 
+## `v1.9-passport-maker` — 2026-12-27 (브라우저 로컬 AI 여권사진 메이커 · 화이트 배경 · 4×6 인화지 8장 배치 신설)
+
+- **디자인·UI 변경점**
+  - `/passport-photo`, `/en/passport-photo` 전용 4단계 스튜디오 UI(`PassportPhotoMaker`) 신설: 다중 인물 클릭 선택 캔버스 → 반투명 정수리·눈높이·턱선 가이드선 크롭·줌 미세 조정 → 순백색(`#FFFFFF`)·연하늘(`#E8F4FA`)·연회색(`#F2F2F2`) 배경색 선택 및 머리카락 경계선(Halo) 다듬기 슬라이더 → 온라인 1장 + 4×6 인화지 8장(미국 6장) 즉시 다운로드
+  - 헤더 내비게이션(`AI 여권사진` / `AI Passport`) 및 메인 바로가기 3종 카드 추가
+- **기능·성능·SEO 변경점**
+  - **100% Web Worker 로컬 누끼 엔진 (`public/workers/modnet-worker.js`, `lib/passportPhotoEngine.ts`):** 상업적 이용 안전한 **MODNet FP16 ONNX (`12.38 MB`, Apache 2.0)** + **`onnxruntime-web` (MIT, WebGPU 우선 + 단일 스레드 WASM 폴백)** + 브라우저 Cache API 캐싱 + 로딩 진행률(%) 표시 (Cloudflare Pages 25MB 단일 파일 제한 및 애드센스 `COOP/COEP` 무충돌 보장)
+  - **공식 3종 규격 & 300 DPI EXIF 삭제 저장:** 한국 여권(`413×531px`, 4×6 8장), 미국 여권/비자(`600×600px`, 4×6 6장), 운전면허/반명함(`354×472px`, 4×6 8장) 모두 300 DPI JFIF 패치 + 얇은 회색 점선 절취선 + EXIF/GPS 자동 삭제 지원
+  - **SEO & 사이트맵:** `/passport-photo`, `/en/passport-photo` 상호 `hreflang`, `canonical`, `FAQPage` JSON-LD 4문항, `sitemap.xml` 총 **52개 URL** 반영
+- **변경된 주요 파일**
+  - `package.json`, `package-lock.json`
+  - `public/workers/modnet-worker.js` (신규), `lib/passportPhotoEngine.ts` (신규), `components/passport/PassportPhotoMaker.tsx` (신규)
+  - `app/passport-photo/page.tsx` (신규), `app/en/passport-photo/page.tsx` (신규)
+  - `app/sitemap.ts`, `components/layout/Header.tsx`, `components/home/HomeDirectory.tsx`, `components/home/EnHomeDirectory.tsx`, `CHANGELOG.md`
+
+---
+
 ## `v1.8-ocr-masking` — 2026-12-27 (2단계: 브라우저 로컬 OCR 기반 주민번호 뒷자리·전화번호 자동 마스킹)
 
 - **디자인·UI 변경점**
