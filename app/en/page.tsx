@@ -3,9 +3,10 @@ import { EnHomeDirectory } from "@/components/home/EnHomeDirectory";
 import { getAllEnPresets } from "@/lib/presets.en";
 
 export const metadata: Metadata = {
-  title: "Passport, Visa Photo Resizer & KB Compressor (100% Local)",
+  title:
+    "100% Local AI Photo & Privacy Toolkit — Face Blur, Passport Photo & Resizer",
   description:
-    "Resize and compress US Visa, UK/Schengen Passport, India e-Visa, Canada Passport, Korea K-ETA photos, or convert iPhone HEIC to JPG—100% locally in your browser with zero server uploads.",
+    "Auto AI face blur, ID & document redaction, white-background passport photos (4×6 print sheet), KB compression, and HEIC to JPG—100% private inside your browser with zero server uploads.",
   alternates: {
     canonical: "https://fitmypix.com/en",
     languages: {
@@ -16,9 +17,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "FitMyPix — Free Local Passport & Visa Photo Resizer",
+    title: "FitMyPix — 100% Local AI Photo & Privacy Toolkit (Zero Uploads)",
     description:
-      "Pass official passport, visa, and KB file-size limits in 3 seconds. 100% private browser processing with zero server uploads.",
+      "Auto face blur, ID redaction, white-background passport photos, and instant KB resizing. Everything runs privately inside your browser.",
     url: "https://fitmypix.com/en",
     siteName: "FitMyPix",
     type: "website",
@@ -26,9 +27,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "FitMyPix — Free Local Passport & Visa Photo Resizer",
+    title: "FitMyPix — 100% Local AI Photo & Privacy Toolkit",
     description:
-      "Resize US, UK/EU, India, Canada, K-ETA photos or compress to 50KB/100KB locally in your browser.",
+      "AI face blur, ID masking, white-background passport photo maker, and KB compression with zero server uploads.",
   },
 };
 

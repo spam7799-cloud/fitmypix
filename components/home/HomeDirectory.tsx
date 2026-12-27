@@ -9,18 +9,19 @@ import {
 } from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   ArrowUpRight,
-  Award,
-  BookOpen,
   CircleHelp,
-  Download,
-  FileImage,
+  Layers,
   Lock,
+  MapPinOff,
   ScanFace,
   Search,
-  SlidersHorizontal,
-  Upload,
+  ShieldCheck,
+  Sparkles,
+  UserCheck,
   X,
+  Zap,
 } from "lucide-react";
 import { useScrollReveal } from "@/components/motion/useScrollReveal";
 import { FaqAccordion } from "@/components/seo/FaqAccordion";
@@ -31,60 +32,79 @@ interface HomeDirectoryProps {
   presets: Preset[];
 }
 
-type FilterCategory = "all" | "passport-visa" | PresetCategory;
+type FilterCategory = "all" | PresetCategory;
 
-const CATEGORY_TABS: {
-  id: Exclude<FilterCategory, "passport-visa">;
-  label: string;
-}[] = [
+const CATEGORY_TABS: { id: FilterCategory; label: string }[] = [
   { id: "all", label: "전체" },
   { id: "gov", label: "정부·민원" },
   { id: "exam", label: "시험·자격증" },
   { id: "visa", label: "비자·입국" },
-  { id: "daily", label: "일상·보험" },
+  { id: "daily", label: "용량·HEIC·일상" },
 ];
 
-const TRUST_METRICS = [
-  { value: "0 byte", label: "서버 전송 사진" },
-  { value: "29종", label: "한·영 공식 규격" },
-  { value: "10KB~", label: "정밀 용량 압축" },
-  { value: "0원", label: "가입·결제 없음" },
-  { value: "로컬", label: "브라우저 즉시 처리" },
-];
-
-const GUIDE_STEPS = [
+const AI_SHOWCASE_CARDS = [
   {
-    step: "01",
-    icon: Upload,
-    title: "사진 고르기 (HEIC 자동 지원)",
-    desc: "아이폰 HEIC부터 고화질 JPG·PNG까지 별도 프로그램 없이 그대로 선택하세요.",
+    href: "/passport-photo",
+    icon: UserCheck,
+    iconColor: "text-amber-300",
+    glowClass: "icon-glow-amber",
+    badge: "NEW · AI 화이트 배경",
+    title: "AI 여권사진 메이커",
+    desc: "사진관 2만 원 아끼기 — 사람 클릭 지정, 화이트 배경 교체, 4×6 인화지 8장 자동 배치",
+    cta: "여권사진 만들기",
   },
   {
-    step: "02",
+    href: "/face-blur",
     icon: ScanFace,
-    title: "공식 가이드선 맞추기",
-    desc: "여권·비자·자격증 제출처별 반투명 얼굴·어깨 가이드선에 맞춰 비율을 정확히 자릅니다.",
+    iconColor: "text-sky-300",
+    glowClass: "icon-glow-sky",
+    badge: "NEW · AI 얼굴 탐지",
+    title: "AI 얼굴 자동 모자이크",
+    desc: "유치원·부동산·여행 사진 필수 — AI 자동 얼굴 탐지, 주인공만 클릭해서 제외, 수동 드래그",
+    cta: "얼굴 모자이크 시작",
   },
   {
-    step: "03",
-    icon: Download,
-    title: "목표 KB · 300DPI 즉시 저장",
-    desc: "허용 KB 용량과 300DPI 규격으로 자동 압축해 내 기기에 바로 저장합니다.",
+    href: "/id-masking",
+    icon: ShieldCheck,
+    iconColor: "text-emerald-300",
+    glowClass: "icon-glow-cyan",
+    badge: "NEW · 로컬 OCR 자동",
+    title: "신분증·서류 개인정보 마스킹",
+    desc: "외부 서버 업로드 걱정 끝 — 주민번호 뒷자리·전화번호 가리기 & 검은 박스 수동 마스킹",
+    cta: "신분증 안전 가리기",
+  },
+] as const;
+
+const WHY_FITMYPIX = [
+  {
+    icon: Lock,
+    title: "개인정보 유출 0%",
+    desc: "클라우드 AI와 달리 모든 얼굴 탐지·배경 분리·OCR·압축 연산이 사용자 브라우저(WebGPU/WASM)에서 100% 로컬 실행됩니다.",
+  },
+  {
+    icon: Layers,
+    title: "원스톱 업무 해결",
+    desc: "얼굴 모자이크, 신분증 주민번호 가리기, AI 여권사진 화이트 배경, KB 용량 압축, HEIC 변환을 사이트 이동 없이 한곳에서 해결합니다.",
+  },
+  {
+    icon: Sparkles,
+    title: "평생 무료 핵심 기능",
+    desc: "회원가입·로그인·워터마크·결제 유도 없이 브라우저만 열면 누구나 즉시 원본 해상도로 안전하게 저장할 수 있습니다.",
   },
 ];
 
 const HOME_FAQ: PresetFaqItem[] = [
   {
-    q: "정말 사진이 외부 서버에 전송되거나 저장되지 않나요?",
-    a: "네, 100% 브라우저 로컬에서만 처리됩니다. 별도의 이미지 업로드 서버가 없으며, 페이지를 연 뒤 오프라인 상태에서도 동일하게 크롭과 용량 압축이 동작합니다.",
+    q: "AI 여권사진·얼굴 모자이크·신분증 가리기 시 사진이 외부 서버로 전송되나요?",
+    a: "절대 전송되지 않습니다. MODNet(배경 분리), MediaPipe(얼굴 탐지), Tesseract.js(로컬 OCR) 등 모든 Apache 2.0 오픈소스 모델이 사용자의 브라우저 메모리 안에서 직접 실행되어 서버 전송 0바이트를 보장합니다.",
   },
   {
-    q: "아이폰 HEIC 사진도 별도 앱 없이 바로 JPG 규격으로 바꿀 수 있나요?",
-    a: "가능합니다. 아이폰에서 촬영한 .heic 파일을 그대로 올리면 브라우저 안에서 자동으로 JPG로 변환한 뒤 선택한 제출처의 픽셀·KB 규격에 맞춰 저장해 줍니다.",
+    q: "저장된 사진의 촬영 위치(GPS)와 기기 EXIF 정보도 삭제되나요?",
+    a: "네. 모든 결과물은 HTML5 Canvas에서 새롭게 재인코딩되어 저장되므로 GPS 좌표, 스마트폰 기종, 촬영 시각 등 숨겨진 EXIF 메타데이터가 자동으로 완전 제거됩니다.",
   },
   {
-    q: "여권·주민등록증·큐넷 사진이 업로드 반려되지 않게 어떤 규격이 자동 적용되나요?",
-    a: "각 제출처 전용 페이지에서 공식 픽셀 비율 고정 크롭, 300DPI 메타데이터 삽입, 목표 KB 이하(중국 비자는 40~120KB 구간) 자동 이진 탐색 압축과 영문 파일명 정규화까지 한 번에 처리합니다.",
+    q: "기존 정부24 여권·주민등록증·큐넷·실손보험 리사이징과 HEIC 변환도 그대로 쓸 수 있나요?",
+    a: "네. 페이지 중간의 '리사이징 · KB 압축 · HEIC 변환' 디렉터리에서 기존 17종 공식 규격 페이지와 50KB~500KB 정밀 압축을 모두 동일하게 이용하실 수 있습니다.",
   },
 ];
 
@@ -113,14 +133,7 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
     const normalized = query.trim().toLowerCase().replace(/\s+/g, "");
 
     return presets.filter((preset) => {
-      if (selectedCategory === "passport-visa") {
-        if (preset.category !== "gov" && preset.category !== "visa") {
-          return false;
-        }
-      } else if (
-        selectedCategory !== "all" &&
-        preset.category !== selectedCategory
-      ) {
+      if (selectedCategory !== "all" && preset.category !== selectedCategory) {
         return false;
       }
 
@@ -144,22 +157,10 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
     });
   }, [presets, selectedCategory, query]);
 
-  const scrollToDirectory = (nextCategory?: FilterCategory) => {
-    if (nextCategory) {
-      setSelectedCategory(nextCategory);
-      setQuery("");
-    }
-    const el = document.getElementById("directory");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
   return (
     <main ref={mainRef} className="w-full">
-      {/* 1. 첫 화면(Above the Fold): 경량 다크 글로우 히어로 + 대표 4단 글래스 카드 + 5개 스펙 바 */}
-      <section className="hero-dark-glow relative flex min-h-[calc(100svh-4rem)] flex-col justify-between overflow-hidden text-white">
-        {/* 순수 CSS 브리딩 스포트라이트 글로우 (transform + opacity GPU 합성 전용) */}
+      {/* ① Hero 섹션 + ② 신규 AI 킬러 기능 3종 쇼케이스 */}
+      <section className="hero-dark-glow relative overflow-hidden text-white">
         <div
           aria-hidden="true"
           className="hero-glow-orb-a pointer-events-none absolute -top-24 left-1/2 h-[34rem] w-[52rem] -translate-x-1/2 rounded-full"
@@ -168,8 +169,6 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
           aria-hidden="true"
           className="hero-glow-orb-b pointer-events-none absolute top-1/3 left-1/2 h-[26rem] w-[44rem] -translate-x-1/2 rounded-full"
         />
-
-        {/* 아주 은은한 상단 원형 광원 마스크 그리드 */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -184,154 +183,80 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
           }}
         />
 
-        <div className="relative z-10 mx-auto my-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-          {/* 중앙 히어로 콘텐츠 (65ms 스태거 등장) */}
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-12 pb-14 sm:px-6 sm:pt-16 sm:pb-18">
+          {/* 중앙 Hero 헤드라인 + 3종 신뢰 배지 */}
           <div className="mx-auto max-w-3xl text-center">
-            <div className="hero-rise hero-rise-1 inline-flex items-center gap-2 rounded-full border border-indigo-300/20 bg-white/[0.06] px-3.5 py-1.5 text-xs font-medium text-indigo-100/95 backdrop-blur-md">
-              <span
-                aria-hidden="true"
-                className="live-dot-pulse h-2 w-2 rounded-full bg-emerald-400"
-              />
-              <Lock className="h-3.5 w-3.5 text-emerald-400" strokeWidth={2.3} />
-              <span>100% 브라우저 로컬 처리 · 외부 서버 전송 없음</span>
+            <div className="hero-rise hero-rise-1 flex flex-wrap items-center justify-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-200 backdrop-blur-md">
+                <Lock className="h-3.5 w-3.5 text-emerald-400" strokeWidth={2.3} />
+                <span>서버 전송 0% (Zero-Upload)</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/25 bg-sky-300/10 px-3 py-1 text-xs font-semibold text-sky-100 backdrop-blur-md">
+                <MapPinOff className="h-3.5 w-3.5 text-sky-300" strokeWidth={2.2} />
+                <span>GPS/EXIF 자동 삭제</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-xs font-semibold text-amber-100 backdrop-blur-md">
+                <Zap className="h-3.5 w-3.5 text-amber-300" strokeWidth={2.2} />
+                <span>설치 없이 무료 즉시 실행</span>
+              </span>
             </div>
 
-            <h1 className="hero-rise hero-rise-2 mt-6 text-3xl leading-[1.18] font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.14] lg:text-[56px]">
-              서버 저장 없는 5초
-              <br />
+            <h1 className="hero-rise hero-rise-2 mt-6 text-2xl leading-[1.24] font-extrabold tracking-tight text-white sm:text-4xl sm:leading-[1.18] lg:text-[46px]">
+              서버 전송 0%, 내 기기에서 3초 만에 끝내는{" "}
               <span className="bg-gradient-to-r from-white via-indigo-100 to-sky-200 bg-clip-text text-transparent">
-                증명·비자 사진 변환
+                AI 사진·프라이버시 툴
               </span>
             </h1>
 
-            <p className="hero-rise hero-rise-3 mx-auto mt-5 max-w-xl text-sm leading-relaxed text-indigo-100/78 sm:text-base sm:leading-relaxed lg:text-lg">
-              여권·주민등록증·큐넷·해외 비자의 공식 픽셀과 KB 용량을 자동으로 맞춥니다.
-              <br className="hidden sm:inline" /> 사진은 외부 서버로 전송되지 않고 내 기기 브라우저에서만 안전하게 처리됩니다.
+            <p className="hero-rise hero-rise-3 mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-indigo-100/82 sm:text-base lg:text-lg">
+              얼굴·신분증 모자이크부터 집에서 만드는 여권사진 화이트 배경, KB
+              용량 압축까지. 사진이 외부 서버로 단 1바이트도 나가지 않습니다.
             </p>
-
-            {/* 나란히 배치한 2개 Pill CTA 버튼 */}
-            <div className="hero-rise hero-rise-4 mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-              <button
-                type="button"
-                onClick={() => scrollToDirectory("all")}
-                className="inline-flex h-12 min-w-[156px] items-center justify-center gap-2 rounded-full border border-white/25 bg-white/[0.04] px-6 text-sm font-semibold text-white backdrop-blur-md transition-[transform,background-color,border-color] duration-200 hover:-translate-y-0.5 hover:border-white/45 hover:bg-white/10 active:scale-[0.98] sm:h-13 sm:px-7 sm:text-base"
-              >
-                <span>전체 규격 보기</span>
-              </button>
-
-              <Link
-                href="/gov24-passport"
-                className="cta-gold-sheen inline-flex h-12 min-w-[156px] items-center justify-center gap-2 rounded-full bg-[#F5B400] px-7 text-sm font-bold text-[#07061A] shadow-[0_0_30px_rgba(245,180,0,0.34)] hover:bg-[#FFC629] hover:shadow-[0_0_40px_rgba(245,180,0,0.5)] sm:h-13 sm:px-8 sm:text-base"
-              >
-                <Upload className="h-4 w-4" strokeWidth={2.4} />
-                <span>사진 올리기</span>
-              </Link>
-            </div>
           </div>
 
-          {/* 히어로 하단 4단 포인터-스포트라이트 글래스 대표 카드 (가로 4열, 모바일 2x2) */}
-          <div className="hero-rise hero-rise-5 mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-3 sm:mt-14 sm:gap-4 lg:grid-cols-4">
-            <button
-              type="button"
-              onClick={() => scrollToDirectory("passport-visa")}
-              onMouseMove={handleCardPointerMove}
-              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center sm:py-7"
-            >
-              <span className="chrome-kicker absolute top-3 left-3.5 text-indigo-200/45 transition-colors duration-200 group-hover:text-sky-300/90">
-                01
-              </span>
-              <BookOpen
-                className="icon-glow-sky h-7 w-7 text-sky-300 transition-transform duration-300 group-hover:scale-110 sm:h-8 sm:w-8"
-                strokeWidth={1.85}
-              />
-              <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
-                여권·비자 사진
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollToDirectory("exam")}
-              onMouseMove={handleCardPointerMove}
-              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center sm:py-7"
-            >
-              <span className="chrome-kicker absolute top-3 left-3.5 text-indigo-200/45 transition-colors duration-200 group-hover:text-violet-300/90">
-                02
-              </span>
-              <Award
-                className="icon-glow-violet h-7 w-7 text-violet-300 transition-transform duration-300 group-hover:scale-110 sm:h-8 sm:w-8"
-                strokeWidth={1.85}
-              />
-              <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
-                자격증·원서(큐넷 등)
-              </span>
-            </button>
-
-            <Link
-              href="/heic-to-jpg"
-              onMouseMove={handleCardPointerMove}
-              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center sm:py-7"
-            >
-              <span className="chrome-kicker absolute top-3 left-3.5 text-indigo-200/45 transition-colors duration-200 group-hover:text-cyan-300/90">
-                03
-              </span>
-              <FileImage
-                className="icon-glow-cyan h-7 w-7 text-cyan-300 transition-transform duration-300 group-hover:scale-110 sm:h-8 sm:w-8"
-                strokeWidth={1.85}
-              />
-              <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
-                HEIC → JPG 변환
-              </span>
-            </Link>
-
-            <Link
-              href="/custom-resize"
-              onMouseMove={handleCardPointerMove}
-              className="glass-hero-card group flex flex-col items-center justify-center gap-3.5 rounded-2xl px-4 py-6 text-center sm:py-7"
-            >
-              <span className="chrome-kicker absolute top-3 left-3.5 text-indigo-200/45 transition-colors duration-200 group-hover:text-amber-300/90">
-                04
-              </span>
-              <SlidersHorizontal
-                className="icon-glow-amber h-7 w-7 text-amber-300 transition-transform duration-300 group-hover:scale-110 sm:h-8 sm:w-8"
-                strokeWidth={1.85}
-              />
-              <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
-                자유 크기·용량 조절
-              </span>
-            </Link>
-          </div>
-        </div>
-
-        {/* 하단 신뢰 지표 바 (반투명 다크 스트립, 가로 5열 / 모바일 2~3열) */}
-        <div className="relative z-10 border-t border-white/10 bg-[#050414]/55 backdrop-blur-md">
-          <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-5 text-center sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-white/10">
-              {TRUST_METRICS.map((metric, idx) => (
-                <div
-                  key={metric.value}
-                  className={`flex flex-col items-center justify-center px-2 ${
-                    idx === TRUST_METRICS.length - 1
-                      ? "col-span-2 sm:col-span-1"
-                      : ""
-                  }`}
+          {/* ② 신규 AI 킬러 기능 3종 쇼케이스 카드 (최상단 배치, NEW 배지) */}
+          <div className="hero-rise hero-rise-4 mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-3">
+            {AI_SHOWCASE_CARDS.map((card) => {
+              const Icon = card.icon;
+              return (
+                <Link
+                  key={card.href}
+                  href={card.href}
+                  onMouseMove={handleCardPointerMove}
+                  className="glass-hero-card group flex flex-col justify-between rounded-2xl p-6 text-left"
                 >
-                  <dt className="order-2 mt-1 text-xs font-medium text-indigo-200/70 sm:text-[13px]">
-                    {metric.label}
-                  </dt>
-                  <dd className="order-1 text-xl font-extrabold tracking-tight tabular-nums text-white sm:text-2xl">
-                    {metric.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#F5B400]/35 bg-[#F5B400]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#FCD34D]">
+                        {card.badge}
+                      </span>
+                      <Icon
+                        className={`${card.glowClass} h-6 w-6 shrink-0 ${card.iconColor} transition-transform duration-300 group-hover:scale-110`}
+                        strokeWidth={1.9}
+                      />
+                    </div>
+
+                    <h2 className="mt-4 text-lg font-extrabold tracking-tight text-white sm:text-xl">
+                      {card.title}
+                    </h2>
+                    <p className="mt-2 text-xs leading-relaxed text-indigo-100/80 sm:text-sm">
+                      {card.desc}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#F5B400] transition-colors group-hover:text-[#FFD65A]">
+                    <span>{card.cta}</span>
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 히어로 ↔ 하단 규격 디렉터리 사이: 추후 광고 삽입 대비 넉넉한 고정 안정 여백 */}
-      <div className="mx-auto max-w-6xl px-4 pt-16 pb-16 sm:px-6 sm:pt-24 sm:pb-20 lg:pt-28">
-        {/* 2. 하단 14종 전체 지원 양식: 4열 슬림 1줄 pill 링크 목록 (초기 HTML에 모든 <a> 포함) */}
+      <div className="mx-auto max-w-6xl px-4 pt-14 pb-16 sm:px-6 sm:pt-20 sm:pb-20">
+        {/* ③ 기존 핵심 기능 섹션 (리사이징 · KB 압축 · HEIC 변환 17종) */}
         <section
           id="directory"
           aria-labelledby="directory-heading"
@@ -343,20 +268,19 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
           >
             <div>
               <span className="chrome-kicker text-[#6B7280]">
-                01 / OFFICIAL DIRECTORY · {presets.length} FORMATS
+                RESIZE · KB COMPRESS · HEIC TO JPG
               </span>
               <h2
                 id="directory-heading"
                 className="mt-1.5 text-xl font-extrabold tracking-tight text-[#111827] sm:text-2xl"
               >
-                지원 양식 전체 목록 ({presets.length}종)
+                제출처별 사진 리사이징 · 용량 압축 · HEIC 변환 ({presets.length}종)
               </h2>
               <p className="mt-1 text-sm text-[#6B7280]">
-                제출처를 선택하면 전용 규격 변환 페이지로 바로 이동합니다.
+                정부24·큐넷·운전면허·해외 비자 규격을 클릭 한 번으로 맞추세요.
               </p>
             </div>
 
-            {/* 얇은 인라인 검색 입력 */}
             <div className="w-full md:max-w-xs">
               <div className="flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3.5 py-1 shadow-2xs transition-all focus-within:border-[#3B6EF6] focus-within:ring-2 focus-within:ring-[#3B6EF6]/15">
                 <Search
@@ -368,7 +292,7 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="양식 검색 (여권, 큐넷, 비자...)"
+                  placeholder="양식 검색 (여권, 큐넷, 100KB, HEIC...)"
                   aria-label="지원 양식 검색"
                   className="h-8 min-w-0 flex-1 bg-transparent text-sm text-[#111827] placeholder:text-[#6B7280]/70 focus:outline-none"
                 />
@@ -386,7 +310,6 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
             </div>
           </div>
 
-          {/* 초간결 카테고리 필터 칩 */}
           <div
             role="tablist"
             aria-label="카테고리 필터"
@@ -411,20 +334,8 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
                 </button>
               );
             })}
-
-            {selectedCategory === "passport-visa" && (
-              <button
-                type="button"
-                onClick={() => setSelectedCategory("all")}
-                className="inline-flex items-center gap-1 rounded-full bg-[#3B6EF6] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#2554D6]"
-              >
-                <span>여권·비자 모아보기</span>
-                <X className="h-3 w-3" />
-              </button>
-            )}
           </div>
 
-          {/* 4열 슬림 1줄 텍스트 pill 링크 그리드 (55ms 스태거 스크롤 리빌, 고유 URL 직행) */}
           {filteredPresets.length > 0 ? (
             <nav
               aria-label="지원 양식 바로가기 목록"
@@ -437,7 +348,7 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
                   data-reveal
                   style={
                     {
-                      "--reveal-delay": `${Math.min(idx, 11) * 45}ms`,
+                      "--reveal-delay": `${Math.min(idx, 11) * 40}ms`,
                     } as CSSProperties
                   }
                   className="slim-preset-pill group flex min-w-0 items-center justify-between gap-2 rounded-full border border-slate-200/85 bg-white px-4 py-2.5 text-sm font-semibold text-[#111827] shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-[#3B6EF6]/50 hover:bg-indigo-50/40 hover:text-[#3B6EF6] hover:shadow-[0_6px_18px_rgba(59,110,246,0.1)]"
@@ -462,13 +373,13 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
                     setQuery("");
                     setSelectedCategory("all");
                   }}
-                  className="inline-flex h-10 items-center rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-[#111827] transition-colors hover:border-[#3B6EF6] hover:text-[#3B6EF6] sm:text-sm"
+                  className="inline-flex h-10 items-center rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-[#111827] hover:border-[#3B6EF6] hover:text-[#3B6EF6] sm:text-sm"
                 >
                   필터 초기화
                 </button>
                 <Link
                   href="/custom-resize"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#120d36] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#1d1654] sm:text-sm"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#120d36] px-5 text-xs font-semibold text-white hover:bg-[#1d1654] sm:text-sm"
                 >
                   <span>자유 크기·용량(KB) 맞추기</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
@@ -476,69 +387,12 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
               </div>
             </div>
           )}
-
-          {/* 신규 로컬 AI 여권사진 · 프라이버시 모자이크 · 신분증 가리기 바로가기 */}
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Link
-              href="/passport-photo"
-              className="group flex items-center justify-between gap-3 rounded-2xl border border-amber-200/90 bg-white px-5 py-4 shadow-2xs transition-colors hover:border-amber-500 hover:bg-amber-50/35"
-            >
-              <div className="min-w-0">
-                <span className="inline-block rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-700">
-                  NEW · AI 화이트 배경
-                </span>
-                <p className="mt-1.5 text-sm font-extrabold text-[#111827] group-hover:text-amber-700 sm:text-base">
-                  AI 여권사진 메이커 (4×6 8장)
-                </p>
-                <p className="mt-0.5 text-xs text-[#6B7280]">
-                  인물 클릭 · 자동 크롭 · 순백 배경 · 300DPI 인화
-                </p>
-              </div>
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-amber-600" />
-            </Link>
-
-            <Link
-              href="/face-blur"
-              className="group flex items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-white px-5 py-4 shadow-2xs transition-colors hover:border-[#3B6EF6] hover:bg-indigo-50/35"
-            >
-              <div className="min-w-0">
-                <span className="inline-block rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-[#3B6EF6]">
-                  NEW · AI 로컬 모자이크
-                </span>
-                <p className="mt-1.5 text-sm font-extrabold text-[#111827] group-hover:text-[#3B6EF6] sm:text-base">
-                  사진 얼굴 자동 모자이크 · 블러
-                </p>
-                <p className="mt-0.5 text-xs text-[#6B7280]">
-                  AI 얼굴 자동 탐지 · 클릭 개별 해제 · EXIF/GPS 자동 삭제
-                </p>
-              </div>
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-[#3B6EF6]" />
-            </Link>
-
-            <Link
-              href="/id-masking"
-              className="group flex items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-white px-5 py-4 shadow-2xs transition-colors hover:border-emerald-500 hover:bg-emerald-50/35"
-            >
-              <div className="min-w-0">
-                <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                  NEW · 신분증·서류 보안
-                </span>
-                <p className="mt-1.5 text-sm font-extrabold text-[#111827] group-hover:text-emerald-700 sm:text-base">
-                  신분증 주민번호 · 계약서 · 번호판 가리기
-                </p>
-                <p className="mt-0.5 text-xs text-[#6B7280]">
-                  드래그 검은색 박스 마스킹 · 서버 전송 0% · EXIF 삭제
-                </p>
-              </div>
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-emerald-600" />
-            </Link>
-          </div>
         </section>
 
-        {/* 3. 간결한 3단계 이용 가이드 (70ms 스태거 리빌) */}
+        {/* ④ '왜 FitMyPix인가?' 3단 홍보 섹션 */}
         <section
-          id="guide"
-          aria-labelledby="home-guide-heading"
+          id="why-fitmypix"
+          aria-labelledby="why-heading"
           className="mt-16 scroll-mt-24 sm:mt-20"
         >
           <div
@@ -547,44 +401,37 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
           >
             <div>
               <span className="chrome-kicker text-[#6B7280]">
-                02 / LOCAL ENGINE WORKFLOW
+                WHY FITMYPIX · 100% ON-DEVICE AI
               </span>
               <h2
-                id="home-guide-heading"
+                id="why-heading"
                 className="mt-1.5 text-xl font-extrabold tracking-tight text-[#111827] sm:text-2xl"
               >
-                설치 없이 3단계로 끝나는 로컬 사진 변환
+                왜 FitMyPix인가요?
               </h2>
             </div>
             <p className="text-sm text-[#6B7280]">
-              모든 작업은 브라우저 메모리에서만 처리됩니다.
+              민감한 얼굴·신분증 사진을 외부 서버에 맡기지 마세요.
             </p>
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-            {GUIDE_STEPS.map((item, idx) => {
+            {WHY_FITMYPIX.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <div
-                  key={item.step}
+                  key={item.title}
                   data-reveal
-                  style={
-                    { "--reveal-delay": `${idx * 75}ms` } as CSSProperties
-                  }
-                  className="rounded-2xl border border-slate-200/75 bg-white p-5 shadow-2xs transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-sm"
+                  style={{ "--reveal-delay": `${idx * 70}ms` } as CSSProperties}
+                  className="rounded-2xl border border-slate-200/75 bg-white p-6 shadow-2xs transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-sm"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-[#3B6EF6]">
-                      <Icon className="h-5 w-5" strokeWidth={2} />
-                    </span>
-                    <span className="chrome-kicker text-indigo-400">
-                      STEP {item.step}
-                    </span>
-                  </div>
-                  <h3 className="mt-3.5 text-base font-bold text-[#111827]">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-[#3B6EF6]">
+                    <Icon className="h-5 w-5" strokeWidth={2.1} />
+                  </span>
+                  <h3 className="mt-4 text-base font-extrabold text-[#111827] sm:text-lg">
                     {item.title}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#6B7280]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#6B7280]">
                     {item.desc}
                   </p>
                 </div>
@@ -593,11 +440,11 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
           </div>
         </section>
 
-        {/* FAQ 위쪽: 추후 애드센스 광고 삽입 대비 넉넉한 고정 안정 여백 (애니메이션 배제) */}
+        {/* FAQ 섹션 (애드센스 여백 유지) */}
         <section
           id="faq"
           aria-labelledby="home-faq-heading"
-          className="mt-16 scroll-mt-24 sm:mt-24 lg:mt-28"
+          className="mt-16 scroll-mt-24 sm:mt-24"
         >
           <div className="rounded-3xl border border-slate-200/75 bg-white p-6 shadow-xs sm:p-8">
             <div className="mb-2 flex items-center gap-3">
@@ -606,7 +453,7 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
               </span>
               <div>
                 <span className="chrome-kicker block text-[#6B7280]">
-                  03 / FREQUENTLY ASKED
+                  FREQUENTLY ASKED
                 </span>
                 <h2
                   id="home-faq-heading"
