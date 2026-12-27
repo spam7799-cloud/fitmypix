@@ -16,8 +16,10 @@ import {
 import messages from "@/data/messages.ko.json";
 import {
   isHeicFile,
+  loadImageFromBlob,
   prepareImagePreview,
   processImage,
+  resolveOutputDimensions,
   triggerBrowserDownload,
   type PreparedPreview,
 } from "@/lib/imageProcessor";
@@ -26,6 +28,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { CompletionRecommendations } from "@/components/wizard/CompletionRecommendations";
 import { FaceGuideOverlay } from "@/components/wizard/FaceGuideOverlay";
 import { ResultChecklist } from "@/components/wizard/ResultChecklist";
+import { WizardBackgroundOption } from "@/components/wizard/WizardBackgroundOption";
 import { WizardStepIndicator } from "@/components/wizard/WizardStepIndicator";
 
 interface SinglePhotoWizardProps {
@@ -49,6 +52,8 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
   const [showGuide, setShowGuide] = useState(preset.showFaceGuide);
   const [stageDims, setStageDims] = useState({ width: 320, height: 380 });
   const [result, setResult] = useState<ImageProcessResult | null>(null);
+  const [bgColorHex, setBgColorHex] = useState<string | null>(null);
+  const [bgProgressPct, setBgProgressPct] = useState<number | null>(null);
 
   const aspect = useMemo(() => {
     if (preset.width && preset.height) {
@@ -122,6 +127,8 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
       setCrop({ x: 0, y: 0 });
       setZoom(1);
       setCroppedAreaPixels(null);
+      setBgColorHex(null);
+      setBgProgressPct(null);
       setStep(2);
     } catch (error) {
       setErrorMessage(
@@ -153,15 +160,89 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
     if (!prepared) return;
 
     setErrorMessage(null);
-    setBusyMessage(messages.wizard.upload.processing);
+    setBusyMessage(
+      bgColorHex
+        ? "AI 배경 교체 및 규격 변환 중..."
+        : messages.wizard.upload.processing
+    );
 
     try {
-      const processed = await processImage(prepared.sourceBlob, {
+      let inputBlob: Blob = prepared.sourceBlob;
+      let cropAreaForProcess: CropAreaPixels | null = croppedAreaPixels;
+
+      if (bgColorHex) {
+        setBgProgressPct(5);
+        const img = await loadImageFromBlob(prepared.sourceBlob);
+        const srcW = croppedAreaPixels?.width ?? img.naturalWidth;
+        const srcH = croppedAreaPixels?.height ?? img.naturalHeight;
+        const dims = resolveOutputDimensions(srcW, srcH, {
+          targetWidth: preset.width,
+          targetHeight: preset.height,
+          maxDimension: preset.maxDimension,
+        });
+
+        const croppedCanvas = document.createElement("canvas");
+        croppedCanvas.width = dims.width;
+        croppedCanvas.height = dims.height;
+        const ctx = croppedCanvas.getContext("2d");
+        if (!ctx) {
+          throw new Error("브라우저 Canvas 컨텍스트를 초기화할 수 없어요.");
+        }
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, dims.width, dims.height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        if (croppedAreaPixels) {
+          const sx = Math.max(0, Math.round(croppedAreaPixels.x));
+          const sy = Math.max(0, Math.round(croppedAreaPixels.y));
+          const sw = Math.max(
+            1,
+            Math.min(img.naturalWidth - sx, Math.round(croppedAreaPixels.width))
+          );
+          const sh = Math.max(
+            1,
+            Math.min(
+              img.naturalHeight - sy,
+              Math.round(croppedAreaPixels.height)
+            )
+          );
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dims.width, dims.height);
+        } else {
+          ctx.drawImage(img, 0, 0, dims.width, dims.height);
+        }
+
+        const { compositeBackground, inferPortraitMatte } = await import(
+          "@/lib/backgroundEngine"
+        );
+        const matte = await inferPortraitMatte(croppedCanvas, (pct) => {
+          setBgProgressPct(pct);
+        });
+        const composited = compositeBackground(
+          croppedCanvas,
+          matte,
+          { kind: "solid", hex: bgColorHex },
+          45,
+          35
+        );
+        const bgBlob = await new Promise<Blob>((resolve, reject) => {
+          composited.toBlob(
+            (b) =>
+              b
+                ? resolve(b)
+                : reject(new Error("배경 합성 이미지 생성에 실패했어요.")),
+            "image/png"
+          );
+        });
+        inputBlob = bgBlob;
+        cropAreaForProcess = null;
+      }
+
+      const processed = await processImage(inputBlob, {
         slug: preset.slug,
         targetWidth: preset.width,
         targetHeight: preset.height,
         maxDimension: preset.maxDimension,
-        cropArea: croppedAreaPixels,
+        cropArea: cropAreaForProcess,
         minKB: preset.minKB,
         maxKB: preset.maxKB,
         dpi: preset.dpi,
@@ -181,6 +262,7 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
       );
     } finally {
       setBusyMessage(null);
+      setBgProgressPct(null);
     }
   };
 
@@ -191,6 +273,8 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
     setCrop({ x: 0, y: 0 });
     setZoom(1);
     setCroppedAreaPixels(null);
+    setBgColorHex(null);
+    setBgProgressPct(null);
     setStep(1);
   };
 
@@ -376,6 +460,14 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
               {Math.round(zoom * 100)}%
             </span>
           </div>
+
+          <WizardBackgroundOption
+            locale="ko"
+            value={bgColorHex}
+            onChange={setBgColorHex}
+            disabled={Boolean(busyMessage)}
+            progressPct={bgProgressPct}
+          />
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <button

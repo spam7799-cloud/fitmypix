@@ -18,6 +18,7 @@ import {
   Layers,
   Lock,
   MapPinOff,
+  Palette,
   ScanFace,
   Search,
   ShieldCheck,
@@ -56,6 +57,16 @@ const AI_SHOWCASE_CARDS = [
     title: "AI Passport Photo Maker",
     desc: "Skip the photo booth — click to pick a person, pure white background, and 4×6 print sheet (6 or 8 photos).",
     cta: "Create Passport Photo",
+  },
+  {
+    href: "/en/remove-background",
+    icon: Palette,
+    iconColor: "text-violet-300",
+    glowClass: "icon-glow-violet",
+    badge: "NEW · PNG & Custom BG",
+    title: "AI Background Remover",
+    desc: "Keep original ratio — transparent PNG cutout, solid colors, gradients, portrait blur, or custom photo BG.",
+    cta: "Remove / Change BG",
   },
   {
     href: "/en/face-blur",
@@ -267,7 +278,7 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
             </p>
           </div>
 
-          <div className="hero-rise hero-rise-4 mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="hero-rise hero-rise-4 mx-auto mt-10 grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {AI_SHOWCASE_CARDS.map((card) => {
               const Icon = card.icon;
               return (

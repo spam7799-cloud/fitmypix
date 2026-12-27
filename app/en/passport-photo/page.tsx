@@ -150,8 +150,13 @@ export default function EnPassportPhotoPage() {
         <h2 className="text-base font-extrabold tracking-tight text-[#111827] sm:text-lg">
           Related Local Photo Tools
         </h2>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
+            {
+              href: "/en/remove-background",
+              title: "AI Background Remover",
+              desc: "Keep original ratio · Transparent PNG · Blur · Custom BG",
+            },
             {
               href: "/en/ds-160-photo-tool",
               title: "US Visa DS-160 Tool",

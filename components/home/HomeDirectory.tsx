@@ -18,6 +18,7 @@ import {
   Layers,
   Lock,
   MapPinOff,
+  Palette,
   ScanFace,
   Search,
   ShieldCheck,
@@ -56,6 +57,16 @@ const AI_SHOWCASE_CARDS = [
     title: "AI 여권사진 메이커",
     desc: "사진관 2만 원 아끼기 — 사람 클릭 지정, 화이트 배경 교체, 4×6 인화지 8장 자동 배치",
     cta: "여권사진 만들기",
+  },
+  {
+    href: "/remove-background",
+    icon: Palette,
+    iconColor: "text-violet-300",
+    glowClass: "icon-glow-violet",
+    badge: "NEW · 투명 PNG·합성",
+    title: "AI 사진 배경 제거·변경",
+    desc: "원본 비율 그대로 투명 누끼 PNG, 단색·그라데이션, 배경 흐림(아웃포커싱), 내 배경 사진 합성",
+    cta: "배경 제거·변경 시작",
   },
   {
     href: "/face-blur",
@@ -267,8 +278,8 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
             </p>
           </div>
 
-          {/* ② 신규 AI 킬러 기능 3종 쇼케이스 카드 (최상단 배치, NEW 배지) */}
-          <div className="hero-rise hero-rise-4 mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-3">
+          {/* ② 신규 AI 킬러 기능 4종 쇼케이스 카드 (최상단 배치, NEW 배지) */}
+          <div className="hero-rise hero-rise-4 mx-auto mt-10 grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {AI_SHOWCASE_CARDS.map((card) => {
               const Icon = card.icon;
               return (

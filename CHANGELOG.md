@@ -5,6 +5,22 @@
 
 ---
 
+## `v2.1-bg-remover` — 2026-12-27 (AI 배경 제거·변경 기능을 일반 사진 및 모든 단일 사진 프리셋으로 확장)
+
+- **디자인·UI 변경점**
+  - 일반 사진 전용 AI 배경 제거·변경 페이지(`/remove-background`, `/en/remove-background`) 신설 — 원본 비율 유지, 투명(PNG), 단색(6종 스와치+자유 컬러피커), 그라데이션(4종), 배경 흐림(아웃포커싱), 내 배경 사진 합성, 경계선 다듬기 슬라이더, 원본/결과 비교 토글 제공
+  - 기존 모든 단일 사진 프리셋(`SinglePhotoWizard`, `EnSinglePhotoWizard`) 2단계 크롭 화면에 선택형 **`AI 배경 변경 (원본 유지 / 순백 / 연하늘 / 연회색 / 직접 색상)`** 옵션 추가
+  - 상단 GNB(데스크톱·모바일)에 **`배경 제거·변경`**(`Remove BG`) 메뉴 추가 및 메인 히어로 AI 쇼케이스를 4열(`여권사진 · 배경 제거·변경 · 얼굴 모자이크 · 신분증 마스킹`)로 확장
+  - `/passport-photo`, `/en/passport-photo` 하단 연관 도구에 일반 사진 배경 제거·변경 바로가기 추가
+- **기능·SEO 변경점**
+  - `lib/backgroundEngine.ts` 공용 엔진으로 MODNet FP16(Apache 2.0) Web Worker 싱글톤 공유 및 비정방형(가로/세로 긴 사진) 가장자리 패딩 추론 지원
+  - 단일 사진 프리셋에서는 배경색 선택 시에만 `@/lib/backgroundEngine`을 동적 임포트하여 기본 번들 크기 유지 및 기존 px·KB·300DPI 압축 로직 무손상 보존
+  - `app/sitemap.ts`에 `/remove-background`, `/en/remove-background` 추가 및 `hreflang`·`canonical`·`FAQPage` JSON-LD 적용 (COOP/COEP 헤더 미사용 유지)
+- **변경된 주요 파일**
+  - `lib/backgroundEngine.ts`, `lib/passportPhotoEngine.ts`, `components/background/BackgroundEditor.tsx`, `components/wizard/WizardBackgroundOption.tsx`, `components/wizard/SinglePhotoWizard.tsx`, `components/wizard/EnSinglePhotoWizard.tsx`, `app/remove-background/page.tsx`, `app/en/remove-background/page.tsx`, `components/layout/Header.tsx`, `components/home/HomeDirectory.tsx`, `components/home/EnHomeDirectory.tsx`, `app/passport-photo/page.tsx`, `app/en/passport-photo/page.tsx`, `app/sitemap.ts`, `CHANGELOG.md`
+
+---
+
 ## `v2.0.1-gnb-privacy-dropdown` — 2026-12-27 (GNB '모자이크·가리기' 호버 드롭다운 · NEW 뱃지 & 메인 01~05 5열 기능 카드 확장)
 
 - **디자인·UI 변경점**
