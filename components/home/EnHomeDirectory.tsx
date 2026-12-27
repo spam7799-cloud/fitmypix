@@ -12,12 +12,16 @@ import {
   ArrowRight,
   ArrowUpRight,
   CircleHelp,
+  FileImage,
+  Flag,
+  Globe,
   Layers,
   Lock,
   MapPinOff,
   ScanFace,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   UserCheck,
   X,
@@ -72,6 +76,55 @@ const AI_SHOWCASE_CARDS = [
     title: "ID & Document Redaction",
     desc: "Zero cloud risk — local OCR ID & phone redaction plus irreversible solid black boxes and EXIF stripping.",
     cta: "Redact ID Safely",
+  },
+] as const;
+
+const QUICK_FEATURE_CARDS = [
+  {
+    num: "01",
+    href: "/en/passport-photo",
+    icon: Globe,
+    iconColor: "text-sky-300",
+    glowClass: "icon-glow-sky",
+    title: "Passport & Visa",
+    subtitle: "AI white BG & 4×6 sheet",
+  },
+  {
+    num: "02",
+    href: "/en/ds-160-photo-tool",
+    icon: Flag,
+    iconColor: "text-violet-300",
+    glowClass: "icon-glow-violet",
+    title: "US 2×2 / DS-160",
+    subtitle: "600×600px under 240KB",
+  },
+  {
+    num: "03",
+    href: "/en/heic-to-jpg",
+    icon: FileImage,
+    iconColor: "text-cyan-300",
+    glowClass: "icon-glow-cyan",
+    title: "HEIC to JPG",
+    subtitle: "Batch iPhone conversion",
+  },
+  {
+    num: "04",
+    href: "/en/compress-20kb",
+    icon: SlidersHorizontal,
+    iconColor: "text-amber-300",
+    glowClass: "icon-glow-amber",
+    title: "Exact KB Resize",
+    subtitle: "10KB–100KB precision cap",
+  },
+  {
+    num: "05",
+    href: "/en/face-blur",
+    icon: ShieldCheck,
+    iconColor: "text-emerald-300",
+    glowClass: "icon-glow-cyan",
+    title: "Privacy & Face Blur",
+    subtitle: "Blur faces, IDs & docs locally",
+    isNew: true,
   },
 ] as const;
 
@@ -247,6 +300,42 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
                     <span>{card.cta}</span>
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </div>
+                </Link>
+              );
+            })}
+          </div>
+          {/* 5-Column Responsive Quick Feature Cards (01–05) */}
+          <div className="hero-rise hero-rise-5 mx-auto mt-6 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {QUICK_FEATURE_CARDS.map((item) => {
+              const Icon = item.icon;
+              const isNew = "isNew" in item && item.isNew;
+              return (
+                <Link
+                  key={item.num}
+                  href={item.href}
+                  onMouseMove={handleCardPointerMove}
+                  className={`glass-hero-card group flex flex-col items-center justify-center rounded-2xl px-3.5 py-5 text-center ${
+                    item.num === "05" ? "col-span-2 sm:col-span-1" : ""
+                  }`}
+                >
+                  <span className="chrome-kicker absolute top-2.5 left-3 text-indigo-200/50 transition-colors group-hover:text-white">
+                    {item.num}
+                  </span>
+                  {isNew && (
+                    <span className="absolute top-2.5 right-2.5 rounded-full bg-[#F5B400] px-1.5 py-[1px] text-[9px] font-extrabold text-[#07061A]">
+                      NEW
+                    </span>
+                  )}
+                  <Icon
+                    className={`${item.glowClass} mt-2 h-6 w-6 ${item.iconColor} transition-transform duration-300 group-hover:scale-110`}
+                    strokeWidth={1.9}
+                  />
+                  <span className="mt-2.5 text-xs font-bold tracking-tight text-white sm:text-sm">
+                    {item.title}
+                  </span>
+                  <span className="mt-1 text-[11px] leading-snug text-indigo-200/75">
+                    {item.subtitle}
+                  </span>
                 </Link>
               );
             })}
