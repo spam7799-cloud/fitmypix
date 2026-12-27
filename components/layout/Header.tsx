@@ -3,7 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Check, ChevronDown, Frame, Globe, Menu, X } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Frame,
+  Globe,
+  Lock,
+  Menu,
+  ScanFace,
+  ShieldCheck,
+  Square,
+  X,
+} from "lucide-react";
 import messages from "@/data/messages.ko.json";
 import { EN_TO_KO_SLUG, KO_TO_EN_SLUG } from "@/lib/presets.en";
 import {
@@ -48,9 +59,11 @@ const LANGUAGE_OPTIONS: {
 export function Header() {
   const pathname = usePathname() || "/";
   const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [privacyMenuOpen, setPrivacyMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const langDropdownRef = useRef<HTMLDivElement>(null);
+  const privacyDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -70,24 +83,33 @@ export function Header() {
 
   useEffect(() => {
     setLangMenuOpen(false);
+    setPrivacyMenuOpen(false);
     setMobileNavOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    if (!langMenuOpen) return;
+    if (!langMenuOpen && !privacyMenuOpen) return;
 
     const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
       if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
+        langDropdownRef.current &&
+        !langDropdownRef.current.contains(target)
       ) {
         setLangMenuOpen(false);
+      }
+      if (
+        privacyDropdownRef.current &&
+        !privacyDropdownRef.current.contains(target)
+      ) {
+        setPrivacyMenuOpen(false);
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setLangMenuOpen(false);
+        setPrivacyMenuOpen(false);
       }
     };
 
@@ -97,7 +119,7 @@ export function Header() {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [langMenuOpen]);
+  }, [langMenuOpen, privacyMenuOpen]);
 
   const getSwitchHref = (target: SiteLocale): string => {
     if (target === locale) return pathname;
@@ -176,40 +198,97 @@ export function Header() {
           homeAria: "返回 FitMyPix 首页",
           navAria: "主导航",
           passport: "证件照",
-          faceBlur: "人脸打码",
-          idMasking: "证件打码",
+          privacyMenu: "隐私打码",
           resize: "尺寸调整",
           langAria: "切换语言",
           menuAria: "打开菜单",
+          trustFooter: "🔒 无需上传服务器，全部在本地设备安全打码",
+          subItems: [
+            {
+              href: faceBlurHref,
+              icon: ScanFace,
+              title: "人脸自动打码",
+              desc: "智能保护人物照片隐私",
+            },
+            {
+              href: idMaskingHref,
+              icon: ShieldCheck,
+              title: "证件号·文档遮挡",
+              desc: "身份证·合同敏感信息遮盖",
+            },
+            {
+              href: `${idMaskingHref}#manual`,
+              icon: Square,
+              title: "自由区域模糊/马赛克",
+              desc: "车牌号·背景等手动涂抹",
+            },
+          ],
         }
       : locale === "en"
         ? {
             homeAria: "FitMyPix Home",
             navAria: "Main navigation",
             passport: "Passport",
-            faceBlur: "Face Blur",
-            idMasking: "ID Masking",
+            privacyMenu: "Blur & Mask",
             resize: "Resize",
             langAria: "Switch language",
             menuAria: "Toggle navigation menu",
+            trustFooter:
+              "🔒 Redacted safely on your device — zero server uploads",
+            subItems: [
+              {
+                href: faceBlurHref,
+                icon: ScanFace,
+                title: "Auto Face Blur",
+                desc: "Protect faces in group & travel photos",
+              },
+              {
+                href: idMaskingHref,
+                icon: ShieldCheck,
+                title: "ID & Document Redaction",
+                desc: "Hide ID numbers, phones & sensitive text",
+              },
+              {
+                href: `${idMaskingHref}#manual`,
+                icon: Square,
+                title: "Freeform Blur & Mosaic",
+                desc: "License plates, backgrounds & custom boxes",
+              },
+            ],
           }
         : {
             homeAria: "FitMyPix 홈으로 이동",
             navAria: "주요 메뉴",
             passport: "여권사진",
-            faceBlur: "얼굴 모자이크",
-            idMasking: "신분증 마스킹",
+            privacyMenu: "모자이크·가리기",
             resize: "리사이징",
             langAria: "언어 선택",
             menuAria: "메뉴 열기",
+            trustFooter: "🔒 서버 전송 없이 내 기기에서 안전하게 가려집니다",
+            subItems: [
+              {
+                href: faceBlurHref,
+                icon: ScanFace,
+                title: "얼굴 자동 모자이크",
+                desc: "인물 사진 보호",
+              },
+              {
+                href: idMaskingHref,
+                icon: ShieldCheck,
+                title: "주민번호·서류 가리기",
+                desc: "신분증·문서 민감정보",
+              },
+              {
+                href: `${idMaskingHref}#manual`,
+                icon: Square,
+                title: "자유 영역 블러/모자이크",
+                desc: "번호판·배경 등",
+              },
+            ],
           };
 
-  const navItems = [
-    { href: passportHref, label: labels.passport, isNew: true },
-    { href: faceBlurHref, label: labels.faceBlur, isNew: true },
-    { href: idMaskingHref, label: labels.idMasking, isNew: true },
-    { href: resizeHref, label: labels.resize, isNew: false },
-  ];
+  const isPrivacyActive =
+    pathname === faceBlurHref || pathname === idMaskingHref;
 
   return (
     <header
@@ -234,32 +313,110 @@ export function Header() {
           </span>
         </Link>
 
-        {/* 중앙: 4대 핵심 메뉴 (데스크톱) */}
+        {/* 중앙: 핵심 GNB 메뉴 (모자이크·가리기 호버 드롭다운 + NEW 배지 포함) */}
         <nav
           aria-label={labels.navAria}
           className="hidden items-center gap-1 md:flex"
         >
-          {navItems.map((item) => {
-            const isCurrent = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
-                  isCurrent
-                    ? "bg-white/14 text-white"
-                    : "text-indigo-100/85 hover:bg-white/8 hover:text-white"
+          <Link
+            href={passportHref}
+            className={`rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
+              pathname === passportHref
+                ? "bg-white/14 text-white"
+                : "text-indigo-100/85 hover:bg-white/8 hover:text-white"
+            }`}
+          >
+            {labels.passport}
+          </Link>
+
+          {/* 모자이크·가리기 호버/클릭 드롭다운 */}
+          <div
+            ref={privacyDropdownRef}
+            className="relative"
+            onMouseEnter={() => setPrivacyMenuOpen(true)}
+            onMouseLeave={() => setPrivacyMenuOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setPrivacyMenuOpen((prev) => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={privacyMenuOpen}
+              className={`relative inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
+                isPrivacyActive || privacyMenuOpen
+                  ? "bg-white/14 text-white"
+                  : "text-indigo-100/85 hover:bg-white/8 hover:text-white"
+              }`}
+            >
+              <span>{labels.privacyMenu}</span>
+              <span className="-mt-3 ml-0.5 rounded-full bg-[#F5B400] px-1.5 py-[1px] text-[9px] leading-tight font-extrabold tracking-wide text-[#07061A] shadow-xs">
+                NEW
+              </span>
+              <ChevronDown
+                className={`ml-0.5 h-3.5 w-3.5 text-indigo-200/75 transition-transform duration-150 ${
+                  privacyMenuOpen ? "rotate-180 text-white" : ""
                 }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+              />
+            </button>
+
+            {privacyMenuOpen && (
+              <div className="absolute left-1/2 z-50 w-72 -translate-x-1/2 pt-2">
+                <div
+                  role="menu"
+                  aria-label={labels.privacyMenu}
+                  className="overflow-hidden rounded-2xl border border-white/15 bg-[#0f0c2b]/96 p-2 shadow-2xl backdrop-blur-xl ring-1 ring-black/40"
+                >
+                  <div className="space-y-1">
+                    {labels.subItems.map((sub) => {
+                      const Icon = sub.icon;
+                      return (
+                        <Link
+                          key={sub.title}
+                          role="menuitem"
+                          href={sub.href}
+                          onClick={() => setPrivacyMenuOpen(false)}
+                          className="group flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-white/10"
+                        >
+                          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/20 text-emerald-300 transition-colors group-hover:bg-indigo-500/35">
+                            <Icon className="h-4 w-4" strokeWidth={2.1} />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-bold text-white">
+                              {sub.title}
+                            </span>
+                            <span className="mt-0.5 block text-xs text-indigo-200/70">
+                              {sub.desc}
+                            </span>
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+
+                  {/* 드롭다운 하단 로컬 보안 신뢰 안내 */}
+                  <div className="mt-2 border-t border-white/10 px-3 pt-2.5 pb-1">
+                    <p className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-300/90">
+                      <Lock className="h-3 w-3 shrink-0" strokeWidth={2.3} />
+                      <span>
+                        {labels.trustFooter.replace(/^🔒\s*/, "")}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <Link
+            href={resizeHref}
+            className="rounded-full px-3.5 py-2 text-sm font-semibold text-indigo-100/85 transition-colors hover:bg-white/8 hover:text-white"
+          >
+            {labels.resize}
+          </Link>
         </nav>
 
-        {/* 우측: 지구본 언어 드롭다운 + 모바일 햄버거 메뉴 */}
+        {/* 우측: 지구본 언어 드롭다운 + CTA + 모바일 햄버거 메뉴 */}
         <div className="flex items-center gap-2">
-          <div ref={dropdownRef} className="relative">
+          <div ref={langDropdownRef} className="relative">
             <button
               type="button"
               onClick={() => setLangMenuOpen((prev) => !prev)}
@@ -343,28 +500,57 @@ export function Header() {
         </div>
       </div>
 
-      {/* 모바일(390px) 드롭다운 4대 메뉴 */}
+      {/* 모바일(390px) 드롭다운 메뉴 */}
       {mobileNavOpen && (
         <nav
           aria-label={labels.navAria}
-          className="border-t border-white/10 bg-[#0b0924]/98 px-4 py-3 backdrop-blur-xl md:hidden"
+          className="border-t border-white/10 bg-[#0b0924]/98 px-4 py-3.5 backdrop-blur-xl md:hidden"
         >
           <div className="grid grid-cols-2 gap-2">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileNavOpen(false)}
-                className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/12"
-              >
-                <span className="truncate">{item.label}</span>
-                {item.isNew && (
-                  <span className="ml-1.5 shrink-0 rounded-full bg-[#F5B400]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#F5B400]">
-                    NEW
+            <Link
+              href={passportHref}
+              onClick={() => setMobileNavOpen(false)}
+              className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-white/12"
+            >
+              <span>{labels.passport}</span>
+              <span className="rounded-full bg-[#F5B400]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#F5B400]">
+                NEW
+              </span>
+            </Link>
+            <Link
+              href={resizeHref}
+              onClick={() => setMobileNavOpen(false)}
+              className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-white/12"
+            >
+              <span>{labels.resize}</span>
+            </Link>
+          </div>
+
+          <div className="mt-2.5 rounded-xl border border-white/10 bg-white/[0.04] p-2.5">
+            <p className="flex items-center gap-1.5 px-1 text-xs font-bold text-[#FCD34D]">
+              <span>{labels.privacyMenu}</span>
+              <span className="rounded-full bg-[#F5B400] px-1.5 py-[1px] text-[9px] font-extrabold text-[#07061A]">
+                NEW
+              </span>
+            </p>
+            <div className="mt-2 space-y-1">
+              {labels.subItems.map((sub) => (
+                <Link
+                  key={sub.title}
+                  href={sub.href}
+                  onClick={() => setMobileNavOpen(false)}
+                  className="block rounded-lg px-2.5 py-2 text-xs font-semibold text-white hover:bg-white/10"
+                >
+                  <span>{sub.title}</span>
+                  <span className="ml-1.5 font-normal text-indigo-200/70">
+                    ({sub.desc})
                   </span>
-                )}
-              </Link>
-            ))}
+                </Link>
+              ))}
+            </div>
+            <p className="mt-2 border-t border-white/10 px-1 pt-2 text-[11px] font-medium text-emerald-300/90">
+              {labels.trustFooter}
+            </p>
           </div>
         </nav>
       )}

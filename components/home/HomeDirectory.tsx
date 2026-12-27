@@ -11,13 +11,17 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
+  Award,
+  BookOpen,
   CircleHelp,
+  FileImage,
   Layers,
   Lock,
   MapPinOff,
   ScanFace,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   UserCheck,
   X,
@@ -72,6 +76,55 @@ const AI_SHOWCASE_CARDS = [
     title: "신분증·서류 개인정보 마스킹",
     desc: "외부 서버 업로드 걱정 끝 — 주민번호 뒷자리·전화번호 가리기 & 검은 박스 수동 마스킹",
     cta: "신분증 안전 가리기",
+  },
+] as const;
+
+const QUICK_FEATURE_CARDS = [
+  {
+    num: "01",
+    href: "/passport-photo",
+    icon: BookOpen,
+    iconColor: "text-sky-300",
+    glowClass: "icon-glow-sky",
+    title: "여권·비자 사진",
+    subtitle: "AI 화이트 배경·4×6 인화",
+  },
+  {
+    num: "02",
+    href: "/qnet-photo",
+    icon: Award,
+    iconColor: "text-violet-300",
+    glowClass: "icon-glow-violet",
+    title: "자격증·원서(큐넷 등)",
+    subtitle: "공식 픽셀·KB 자동 맞춤",
+  },
+  {
+    num: "03",
+    href: "/heic-to-jpg",
+    icon: FileImage,
+    iconColor: "text-cyan-300",
+    glowClass: "icon-glow-cyan",
+    title: "HEIC → JPG 변환",
+    subtitle: "아이폰 고화질 일괄 변환",
+  },
+  {
+    num: "04",
+    href: "/compress-photo",
+    icon: SlidersHorizontal,
+    iconColor: "text-amber-300",
+    glowClass: "icon-glow-amber",
+    title: "자유 크기·용량 조절",
+    subtitle: "50~500KB 정밀 압축",
+  },
+  {
+    num: "05",
+    href: "/face-blur",
+    icon: ShieldCheck,
+    iconColor: "text-emerald-300",
+    glowClass: "icon-glow-cyan",
+    title: "개인정보·얼굴 모자이크",
+    subtitle: "얼굴·주민번호·서류 안전 가리기",
+    isNew: true,
   },
 ] as const;
 
@@ -248,6 +301,42 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
                     <span>{card.cta}</span>
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </div>
+                </Link>
+              );
+            })}
+          </div>
+          {/* 히어로 하단 5열 반응형 핵심 기능 카드 (01~05, 05번 개인정보·얼굴 모자이크 추가) */}
+          <div className="hero-rise hero-rise-5 mx-auto mt-6 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {QUICK_FEATURE_CARDS.map((item) => {
+              const Icon = item.icon;
+              const isNew = "isNew" in item && item.isNew;
+              return (
+                <Link
+                  key={item.num}
+                  href={item.href}
+                  onMouseMove={handleCardPointerMove}
+                  className={`glass-hero-card group flex flex-col items-center justify-center rounded-2xl px-3.5 py-5 text-center ${
+                    item.num === "05" ? "col-span-2 sm:col-span-1" : ""
+                  }`}
+                >
+                  <span className="chrome-kicker absolute top-2.5 left-3 text-indigo-200/50 transition-colors group-hover:text-white">
+                    {item.num}
+                  </span>
+                  {isNew && (
+                    <span className="absolute top-2.5 right-2.5 rounded-full bg-[#F5B400] px-1.5 py-[1px] text-[9px] font-extrabold text-[#07061A]">
+                      NEW
+                    </span>
+                  )}
+                  <Icon
+                    className={`${item.glowClass} mt-2 h-6 w-6 ${item.iconColor} transition-transform duration-300 group-hover:scale-110`}
+                    strokeWidth={1.9}
+                  />
+                  <span className="mt-2.5 text-xs font-bold tracking-tight text-white sm:text-sm">
+                    {item.title}
+                  </span>
+                  <span className="mt-1 text-[11px] leading-snug text-indigo-200/75">
+                    {item.subtitle}
+                  </span>
                 </Link>
               );
             })}
