@@ -473,6 +473,45 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
               </div>
             </div>
           )}
+
+          {/* New Local Privacy Redaction Tools */}
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Link
+              href="/en/face-blur"
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-white px-5 py-4 shadow-2xs transition-colors hover:border-[#3B6EF6] hover:bg-indigo-50/35"
+            >
+              <div className="min-w-0">
+                <span className="inline-block rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-[#3B6EF6]">
+                  NEW · Local AI Privacy
+                </span>
+                <p className="mt-1.5 text-sm font-extrabold text-[#111827] group-hover:text-[#3B6EF6] sm:text-base">
+                  Private Online Face Blur &amp; Pixelate
+                </p>
+                <p className="mt-0.5 text-xs text-[#6B7280]">
+                  Auto AI face detection · Click to unblur · EXIF/GPS auto-strip
+                </p>
+              </div>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-[#3B6EF6]" />
+            </Link>
+
+            <Link
+              href="/en/id-masking"
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-white px-5 py-4 shadow-2xs transition-colors hover:border-emerald-500 hover:bg-emerald-50/35"
+            >
+              <div className="min-w-0">
+                <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                  NEW · Document Security
+                </span>
+                <p className="mt-1.5 text-sm font-extrabold text-[#111827] group-hover:text-emerald-700 sm:text-base">
+                  ID Card, Document &amp; Plate Redaction
+                </p>
+                <p className="mt-0.5 text-xs text-[#6B7280]">
+                  Solid black box drag masking · 0 bytes uploaded · Strip EXIF
+                </p>
+              </div>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-emerald-600" />
+            </Link>
+          </div>
         </section>
 
         {/* 3. Concise 3-Step Local Guide */}

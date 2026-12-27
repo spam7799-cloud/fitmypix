@@ -103,7 +103,13 @@ export function Header() {
 
     if (locale === "ko") {
       const slug = pathname.replace(/^\/+|\/+$/g, "");
-      if (slug === "about" || slug === "privacy" || slug === "terms") {
+      if (
+        slug === "about" ||
+        slug === "privacy" ||
+        slug === "terms" ||
+        slug === "face-blur" ||
+        slug === "id-masking"
+      ) {
         return target === "en" ? `/en/${slug}` : "/zh";
       }
       if (target === "en") {
@@ -116,7 +122,13 @@ export function Header() {
 
     if (locale === "en") {
       const enSlug = pathname.replace(/^\/en\/?|\/+$/g, "");
-      if (enSlug === "about" || enSlug === "privacy" || enSlug === "terms") {
+      if (
+        enSlug === "about" ||
+        enSlug === "privacy" ||
+        enSlug === "terms" ||
+        enSlug === "face-blur" ||
+        enSlug === "id-masking"
+      ) {
         return target === "ko" ? `/${enSlug}` : "/zh";
       }
       if (target === "ko") {
@@ -154,6 +166,8 @@ export function Header() {
       : locale === "en"
         ? "/en/heic-to-jpg"
         : "/heic-to-jpg";
+  const privacyBlurHref =
+    locale === "en" || locale === "zh" ? "/en/face-blur" : "/face-blur";
   const guideHref =
     locale === "zh"
       ? "/zh#directory"
@@ -174,6 +188,7 @@ export function Header() {
           navAria: "主导航",
           presets: "全部规格",
           heic: "HEIC 转 JPG",
+          privacyBlur: "人脸打码",
           guide: "规格说明",
           startNow: "立即转换",
           langAria: "切换语言",
@@ -184,6 +199,7 @@ export function Header() {
             navAria: "Main navigation",
             presets: "Presets",
             heic: "HEIC to JPG",
+            privacyBlur: "Face Blur",
             guide: "Guide",
             startNow: "Start Converting",
             langAria: "Switch language",
@@ -193,6 +209,7 @@ export function Header() {
             navAria: "주요 메뉴",
             presets: "규격별 변환",
             heic: "HEIC 변환",
+            privacyBlur: "얼굴 모자이크",
             guide: "가이드",
             startNow: "사진 바로 변환",
             langAria: "언어 선택",
@@ -237,6 +254,12 @@ export function Header() {
             className="rounded-full px-4 py-2 text-sm font-medium text-indigo-100/80 transition-colors hover:bg-white/8 hover:text-white"
           >
             {labels.heic}
+          </Link>
+          <Link
+            href={privacyBlurHref}
+            className="rounded-full px-4 py-2 text-sm font-medium text-indigo-100/80 transition-colors hover:bg-white/8 hover:text-white"
+          >
+            {labels.privacyBlur}
           </Link>
           <Link
             href={guideHref}

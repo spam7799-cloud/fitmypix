@@ -476,6 +476,45 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
               </div>
             </div>
           )}
+
+          {/* 신규 로컬 프라이버시 모자이크 · 신분증 가리기 바로가기 */}
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Link
+              href="/face-blur"
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-white px-5 py-4 shadow-2xs transition-colors hover:border-[#3B6EF6] hover:bg-indigo-50/35"
+            >
+              <div className="min-w-0">
+                <span className="inline-block rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-[#3B6EF6]">
+                  NEW · AI 로컬 모자이크
+                </span>
+                <p className="mt-1.5 text-sm font-extrabold text-[#111827] group-hover:text-[#3B6EF6] sm:text-base">
+                  사진 얼굴 자동 모자이크 · 블러
+                </p>
+                <p className="mt-0.5 text-xs text-[#6B7280]">
+                  AI 얼굴 자동 탐지 · 클릭 개별 해제 · EXIF/GPS 자동 삭제
+                </p>
+              </div>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-[#3B6EF6]" />
+            </Link>
+
+            <Link
+              href="/id-masking"
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-white px-5 py-4 shadow-2xs transition-colors hover:border-emerald-500 hover:bg-emerald-50/35"
+            >
+              <div className="min-w-0">
+                <span className="inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                  NEW · 신분증·서류 보안
+                </span>
+                <p className="mt-1.5 text-sm font-extrabold text-[#111827] group-hover:text-emerald-700 sm:text-base">
+                  신분증 주민번호 · 계약서 · 번호판 가리기
+                </p>
+                <p className="mt-0.5 text-xs text-[#6B7280]">
+                  드래그 검은색 박스 마스킹 · 서버 전송 0% · EXIF 삭제
+                </p>
+              </div>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-emerald-600" />
+            </Link>
+          </div>
         </section>
 
         {/* 3. 간결한 3단계 이용 가이드 (70ms 스태거 리빌) */}

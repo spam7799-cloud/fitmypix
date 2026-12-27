@@ -8,7 +8,7 @@ export const dynamic = "force-static";
 const SITE_URL = "https://fitmypix.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date("2026-12-25T00:00:00.000Z");
+  const lastModified = new Date("2026-12-27T00:00:00.000Z");
   const koPresets = getAllPresets();
   const enPresets = getAllEnPresets();
   const zhPresets = getAllZhPresets();
@@ -31,6 +31,30 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "weekly",
       priority: 1.0,
+    },
+    {
+      url: `${SITE_URL}/face-blur`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/id-masking`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/en/face-blur`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/en/id-masking`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
     },
     {
       url: `${SITE_URL}/about`,

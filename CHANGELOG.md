@@ -5,6 +5,24 @@
 
 ---
 
+## `v1.7-privacy-blur` — 2026-12-27 (올인원 브라우저 로컬 프라이버시 모자이크 1단계 신설)
+
+- **디자인·UI 변경점**
+  - 기존 `v1.6` 다크 글로우 히어로 및 46개 페이지 UI를 그대로 유지하면서, 프라이버시 모자이크 전용 통합 편집기(`PrivacyBlurEditor`)와 상단 `얼굴 모자이크` / `Face Blur` 내비게이션·메인 바로가기 카드 추가
+  - 3종 마스킹 스타일(모자이크·블러·검은 박스), 강도 슬라이더, AI 모델 로딩 진행률(%) 바, 모바일 터치 드래그(`touch-none` + Pointer Events), 실행 취소(Undo), 2단계 확장 슬롯(`주민번호·전화번호 자동 인식`, `차량 번호판 자동 인식` 준비 중) UI 구현
+- **기능·SEO 변경점**
+  - **로컬 AI 얼굴 자동 탐지 엔진 (`lib/privacyBlurEngine.ts`):** 상업적 이용 안전한 **Google MediaPipe FaceDetector (Apache 2.0)** 를 동적 임포트(`@mediapipe/tasks-vision`) + 브라우저 Cache API 캐싱 + GPU/CPU 자동 폴백으로 구현 (전역 `COOP/COEP` 헤더 미사용으로 애드센스 충돌 0%)
+  - **킬러 인터랙션:** AI 자동 얼굴 모자이크 + 캔버스 위 얼굴 클릭으로 개별 ON/OFF 토글 + 마우스/터치 드래그 수동 마스킹 추가·클릭 삭제 + Canvas 재인코딩 기반 원본 해상도 JPG/PNG 저장(EXIF·GPS 자동 삭제)
+  - **하이브리드 SEO 4개 전용 페이지 신설:** `/face-blur`, `/id-masking`, `/en/face-blur`, `/en/id-masking` (각 페이지별 `canonical`, 상호 `hreflang`, 4문항 `FAQPage` JSON-LD, 고유 가이드, 청정구역 `AdSlot` 포함)
+  - **`sitemap.xml` 확장:** 신규 4개 URL 반영으로 총 **50개 URL** 정적 생성 (`output: 'export'` 총 **55개 정적 페이지**, 기존 46개 URL 및 메인 First Load JS 무손상 유지)
+- **변경된 주요 파일**
+  - `package.json`, `lib/privacyBlurEngine.ts` (신규)
+  - `components/privacy/PrivacyBlurEditor.tsx` (신규), `components/privacy/PrivacyPageShell.tsx` (신규)
+  - `app/face-blur/page.tsx` (신규), `app/id-masking/page.tsx` (신규), `app/en/face-blur/page.tsx` (신규), `app/en/id-masking/page.tsx` (신규)
+  - `app/sitemap.ts`, `components/layout/Header.tsx`, `components/home/HomeDirectory.tsx`, `components/home/EnHomeDirectory.tsx`, `CHANGELOG.md`
+
+---
+
 ## `v1.6-week2-growth` — 2026-12-25 (2주차 성장 스프린트: 한·영 신규 프리셋 4종 · 완료 화면 연관 3종 추천 · 영문 정책 페이지)
 
 - **디자인·UI 변경점**
