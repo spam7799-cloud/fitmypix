@@ -1,6 +1,13 @@
 export type MaskStyle = "pixelate" | "blur" | "solid";
 
-export type MaskSource = "face" | "manual";
+export type MaskSource = "face" | "ocr-rrn" | "ocr-phone" | "manual";
+
+export interface RawBBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 export interface MaskRegion {
   id: string;
@@ -10,10 +17,12 @@ export interface MaskRegion {
   y: number;
   width: number;
   height: number;
-  /** face 타입은 클릭으로 ON/OFF 토글 가능 (true = 가림, false = 해제) */
+  /** 클릭으로 ON/OFF 토글 가능 (true = 가림, false = 해제) */
   enabled: boolean;
-  /** 탐지 신뢰도 (face 전용) */
+  /** 탐지 신뢰도 (face/OCR 전용) */
   score?: number;
+  /** OCR 원본 전체 바운딩 박스 (주민번호 뒷자리/전체 즉시 전환용) */
+  rawBBox?: RawBBox;
 }
 
 const MEDIAPIPE_WASM_ROOT =
@@ -400,16 +409,34 @@ export function renderMaskedCanvas(
       const rh = Math.max(2, Math.round(region.height * scaleY));
 
       ctx.save();
-      if (region.source === "face") {
-        ctx.strokeStyle = region.enabled ? "#3B6EF6" : "#10B981";
+      if (
+        region.source === "face" ||
+        region.source === "ocr-rrn" ||
+        region.source === "ocr-phone"
+      ) {
+        const activeColor =
+          region.source === "face"
+            ? "#3B6EF6"
+            : region.source === "ocr-rrn"
+              ? "#E11D48"
+              : "#7C3AED";
+        ctx.strokeStyle = region.enabled ? activeColor : "#10B981";
         ctx.lineWidth = Math.max(2, Math.round(targetW / 320));
         ctx.setLineDash(region.enabled ? [] : [6, 4]);
         ctx.strokeRect(rx, ry, rw, rh);
 
         const badgeText = region.enabled
-          ? isEn
-            ? "Blur ON"
-            : "가림 ON"
+          ? region.source === "face"
+            ? isEn
+              ? "Face ON"
+              : "얼굴 ON"
+            : region.source === "ocr-rrn"
+              ? isEn
+                ? "ID # ON"
+                : "주민번호 ON"
+              : isEn
+                ? "Phone ON"
+                : "전화번호 ON"
           : isEn
             ? "Shown"
             : "해제됨";
@@ -419,7 +446,7 @@ export function renderMaskedCanvas(
         const padH = 6;
         const badgeH = fontSize + 8;
         const badgeY = ry > badgeH + 4 ? ry - badgeH - 3 : ry + 3;
-        ctx.fillStyle = region.enabled ? "#3B6EF6" : "#059669";
+        ctx.fillStyle = region.enabled ? activeColor : "#059669";
         ctx.fillRect(rx, badgeY, textW + padH * 2, badgeH);
         ctx.fillStyle = "#FFFFFF";
         ctx.fillText(badgeText, rx + padH, badgeY + fontSize + 1);

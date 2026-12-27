@@ -5,6 +5,22 @@
 
 ---
 
+## `v1.8-ocr-masking` — 2026-12-27 (2단계: 브라우저 로컬 OCR 기반 주민번호 뒷자리·전화번호 자동 마스킹)
+
+- **디자인·UI 변경점**
+  - `PrivacyBlurEditor` 보호 옵션 패널에서 1단계 `(준비 중)` 상태였던 **`주민번호 뒷자리 자동 가리기`** (`뒷자리만 / 전체` 즉시 전환 토글 포함) 및 **`전화번호 자동 가리기`** 체크박스 활성화
+  - `/id-masking`, `/en/id-masking` 접속 시 **주민번호 뒷자리 자동 가리기 ON + 전화번호 자동 가리기 ON + 검은색 단색 박스**가 기본 선택되도록 연동
+  - OCR 진행률(%) 바, 0건 탐지 시 친절한 수동 드래그 안내 토스트, 하단 `Tesseract.js (Apache 2.0)` 오픈소스 라이선스 고지 추가
+- **기능·성능·보안 변경점**
+  - **로컬 Web Worker OCR 엔진 (`lib/ocrMasking.ts`):** 상업적 안전 라이선스인 `tesseract.js` v5 (Apache 2.0) 동적 임포트, 무거운 `kor` 언어팩 없이 경량 `eng` 모델 + 숫자·구분자 화이트리스트(`0123456789-–—~. `) 적용 (전역 `COOP/COEP` 헤더 미사용)
+  - **이미지 전처리 및 정밀 좌표 계산:** 원본 무변경 임시 Canvas에서 흑백 변환(Grayscale) + 대비 1.3배 강화 후 혼동 문자(`O/o→0`, `I/l/|→1`, `S/s→5`, `B→8`) 보정 및 정규식 매칭. 주민번호 뒷자리(`maskX = x + w * 0.46`, `maskW = w * 0.56`)·전체·전화번호 모두 `+6px` 안전 여백 적용
+  - 1단계 수동 보정과 완전 통합: OCR 자동 박스도 캔버스 클릭으로 ON/OFF 해제, 마우스/터치 드래그 추가, 실행 취소(Undo), 원본 해상도 EXIF/GPS 삭제 저장 지원
+- **변경된 주요 파일**
+  - `package.json`, `package-lock.json`, `lib/ocrMasking.ts` (신규)
+  - `lib/privacyBlurEngine.ts`, `components/privacy/PrivacyBlurEditor.tsx`, `CHANGELOG.md`
+
+---
+
 ## `v1.7-privacy-blur` — 2026-12-27 (올인원 브라우저 로컬 프라이버시 모자이크 1단계 신설)
 
 - **디자인·UI 변경점**

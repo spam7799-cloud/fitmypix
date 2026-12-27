@@ -13,6 +13,7 @@ import {
   Eye,
   EyeOff,
   ImagePlus,
+  Info,
   Loader2,
   Lock,
   RotateCcw,
@@ -28,6 +29,10 @@ import {
   prepareImagePreview,
   triggerBrowserDownload,
 } from "@/lib/imageProcessor";
+import {
+  buildRrnMaskBox,
+  detectSensitiveNumbersLocally,
+} from "@/lib/ocrMasking";
 import {
   detectFacesLocally,
   exportCleanMaskedImage,
@@ -72,11 +77,17 @@ export function PrivacyBlurEditor({
   const [loadingLabel, setLoadingLabel] = useState<string | null>(null);
   const [aiProgress, setAiProgress] = useState<number | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [infoToast, setInfoToast] = useState<string | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
 
-  // 변형(variant)별 기본 옵션
+  // 경로(variant)별 기본 옵션: /id-masking은 주민번호 뒷자리 + 전화번호 + 검은 박스 ON
   const [autoFaceEnabled, setAutoFaceEnabled] = useState<boolean>(!isIdMode);
+  const [autoRrnEnabled, setAutoRrnEnabled] = useState<boolean>(isIdMode);
+  const [autoPhoneEnabled, setAutoPhoneEnabled] = useState<boolean>(isIdMode);
+  const [rrnBackOnly, setRrnBackOnly] = useState<boolean>(true);
+  const [ocrHasRun, setOcrHasRun] = useState<boolean>(false);
+
   const [maskStyle, setMaskStyle] = useState<MaskStyle>(
     isIdMode ? "solid" : "pixelate"
   );
@@ -94,6 +105,14 @@ export function PrivacyBlurEditor({
   const faceCount = regions.filter((r) => r.source === "face").length;
   const activeFaceCount = regions.filter(
     (r) => r.source === "face" && r.enabled
+  ).length;
+  const rrnCount = regions.filter((r) => r.source === "ocr-rrn").length;
+  const activeRrnCount = regions.filter(
+    (r) => r.source === "ocr-rrn" && r.enabled
+  ).length;
+  const phoneCount = regions.filter((r) => r.source === "ocr-phone").length;
+  const activePhoneCount = regions.filter(
+    (r) => r.source === "ocr-phone" && r.enabled
   ).length;
   const manualCount = regions.filter((r) => r.source === "manual").length;
 
@@ -135,7 +154,7 @@ export function PrivacyBlurEditor({
   }, [hasImage, redrawCanvas]);
 
   const runFaceDetection = useCallback(
-    async (img: HTMLImageElement, preserveManual = true) => {
+    async (img: HTMLImageElement, preserveOthers = true) => {
       setErrorMsg(null);
       setAiProgress(8);
       setLoadingLabel(
@@ -150,10 +169,10 @@ export function PrivacyBlurEditor({
         });
 
         setRegions((prev) => {
-          const manualOnly = preserveManual
-            ? prev.filter((r) => r.source === "manual")
+          const others = preserveOthers
+            ? prev.filter((r) => r.source !== "face")
             : [];
-          return [...detected, ...manualOnly];
+          return [...detected, ...others];
         });
       } catch (err) {
         setErrorMsg(
@@ -171,11 +190,70 @@ export function PrivacyBlurEditor({
     [isEn]
   );
 
+  const runOcrDetection = useCallback(
+    async (
+      img: HTMLImageElement,
+      detectRrn: boolean,
+      detectPhone: boolean,
+      backOnly: boolean
+    ) => {
+      if (!detectRrn && !detectPhone) return;
+
+      setErrorMsg(null);
+      setInfoToast(null);
+      setAiProgress(6);
+      setLoadingLabel(
+        isEn
+          ? "Scanning ID & phone numbers locally (OCR Web Worker)..."
+          : "로컬 OCR로 주민번호·전화번호 인식 중 (Web Worker)..."
+      );
+
+      try {
+        const detected = await detectSensitiveNumbersLocally(
+          img,
+          { detectRrn, detectPhone, rrnBackOnly: backOnly },
+          (pct) => {
+            setAiProgress(pct);
+          }
+        );
+
+        setOcrHasRun(true);
+        setRegions((prev) => {
+          const nonOcr = prev.filter(
+            (r) => r.source !== "ocr-rrn" && r.source !== "ocr-phone"
+          );
+          return [...nonOcr, ...detected];
+        });
+
+        if (detected.length === 0) {
+          setInfoToast(
+            isEn
+              ? "No ID or phone numbers were auto-detected. Drag directly on the image to redact manually."
+              : "자동 인식된 번호가 없습니다. 화면을 드래그해 직접 가려주세요."
+          );
+        }
+      } catch (err) {
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : isEn
+              ? "Local OCR failed to initialize. You can still drag to redact manually."
+              : "로컬 OCR 초기화에 실패했어요. 화면을 드래그해 직접 가릴 수 있습니다."
+        );
+      } finally {
+        setAiProgress(null);
+        setLoadingLabel(null);
+      }
+    },
+    [isEn]
+  );
+
   const handleFileLoad = useCallback(
     async (file: File | undefined | null) => {
       if (!file) return;
 
       setErrorMsg(null);
+      setInfoToast(null);
       setExportNotice(null);
       setLoadingLabel(
         isHeicFile(file)
@@ -213,11 +291,20 @@ export function PrivacyBlurEditor({
         setRegions([]);
         setHistory([]);
         setDraftRect(null);
+        setOcrHasRun(false);
         setHasImage(true);
         setLoadingLabel(null);
 
         if (autoFaceEnabled) {
           await runFaceDetection(img, false);
+        }
+        if (autoRrnEnabled || autoPhoneEnabled) {
+          await runOcrDetection(
+            img,
+            autoRrnEnabled,
+            autoPhoneEnabled,
+            rrnBackOnly
+          );
         }
       } catch (err) {
         setLoadingLabel(null);
@@ -234,7 +321,15 @@ export function PrivacyBlurEditor({
         }
       }
     },
-    [autoFaceEnabled, isEn, runFaceDetection]
+    [
+      autoFaceEnabled,
+      autoRrnEnabled,
+      autoPhoneEnabled,
+      rrnBackOnly,
+      isEn,
+      runFaceDetection,
+      runOcrDetection,
+    ]
   );
 
   const getImageCoords = (
@@ -311,9 +406,10 @@ export function PrivacyBlurEditor({
         };
         setHistory((prev) => [...prev.slice(-19), regions]);
         setRegions((prev) => [...prev, nextBox]);
+        setInfoToast(null);
       }
     } else {
-      // 클릭/탭 처리: 1) 수동 박스 클릭 시 삭제, 2) 얼굴 박스 클릭 시 ON/OFF 토글
+      // 클릭/탭 처리: 1) 수동 박스 클릭 시 삭제, 2) AI 얼굴·OCR 박스 클릭 시 ON/OFF 토글
       const hitManualIndex = [...regions]
         .reverse()
         .findIndex(
@@ -330,19 +426,23 @@ export function PrivacyBlurEditor({
         setHistory((prev) => [...prev.slice(-19), regions]);
         setRegions((prev) => prev.filter((_, idx) => idx !== realIdx));
       } else {
-        const hitFace = regions.find(
-          (r) =>
-            r.source === "face" &&
-            pt.x >= r.x &&
-            pt.x <= r.x + r.width &&
-            pt.y >= r.y &&
-            pt.y <= r.y + r.height
-        );
-        if (hitFace) {
+        const hitAuto = [...regions]
+          .reverse()
+          .find(
+            (r) =>
+              (r.source === "face" ||
+                r.source === "ocr-rrn" ||
+                r.source === "ocr-phone") &&
+              pt.x >= r.x &&
+              pt.x <= r.x + r.width &&
+              pt.y >= r.y &&
+              pt.y <= r.y + r.height
+          );
+        if (hitAuto) {
           setHistory((prev) => [...prev.slice(-19), regions]);
           setRegions((prev) =>
             prev.map((r) =>
-              r.id === hitFace.id ? { ...r, enabled: !r.enabled } : r
+              r.id === hitAuto.id ? { ...r, enabled: !r.enabled } : r
             )
           );
         }
@@ -383,6 +483,87 @@ export function PrivacyBlurEditor({
     }
   };
 
+  const handleToggleAutoRrn = async (checked: boolean) => {
+    setAutoRrnEnabled(checked);
+    const img = imgRef.current;
+    if (!img) return;
+
+    if (checked) {
+      const hasRrn = regions.some((r) => r.source === "ocr-rrn");
+      if (hasRrn) {
+        setHistory((prev) => [...prev.slice(-19), regions]);
+        setRegions((prev) =>
+          prev.map((r) =>
+            r.source === "ocr-rrn" ? { ...r, enabled: true } : r
+          )
+        );
+      } else if (!ocrHasRun) {
+        await runOcrDetection(img, true, autoPhoneEnabled, rrnBackOnly);
+      } else {
+        await runOcrDetection(img, true, autoPhoneEnabled, rrnBackOnly);
+      }
+    } else {
+      setHistory((prev) => [...prev.slice(-19), regions]);
+      setRegions((prev) =>
+        prev.map((r) =>
+          r.source === "ocr-rrn" ? { ...r, enabled: false } : r
+        )
+      );
+    }
+  };
+
+  const handleToggleAutoPhone = async (checked: boolean) => {
+    setAutoPhoneEnabled(checked);
+    const img = imgRef.current;
+    if (!img) return;
+
+    if (checked) {
+      const hasPhone = regions.some((r) => r.source === "ocr-phone");
+      if (hasPhone) {
+        setHistory((prev) => [...prev.slice(-19), regions]);
+        setRegions((prev) =>
+          prev.map((r) =>
+            r.source === "ocr-phone" ? { ...r, enabled: true } : r
+          )
+        );
+      } else {
+        await runOcrDetection(img, autoRrnEnabled, true, rrnBackOnly);
+      }
+    } else {
+      setHistory((prev) => [...prev.slice(-19), regions]);
+      setRegions((prev) =>
+        prev.map((r) =>
+          r.source === "ocr-phone" ? { ...r, enabled: false } : r
+        )
+      );
+    }
+  };
+
+  const handleToggleRrnScope = (nextBackOnly: boolean) => {
+    setRrnBackOnly(nextBackOnly);
+    const img = imgRef.current;
+    if (!img) return;
+
+    setRegions((prev) =>
+      prev.map((r) => {
+        if (r.source !== "ocr-rrn" || !r.rawBBox) return r;
+        const recalculated = buildRrnMaskBox(
+          r.rawBBox,
+          nextBackOnly,
+          img.naturalWidth,
+          img.naturalHeight
+        );
+        return {
+          ...r,
+          x: recalculated.x,
+          y: recalculated.y,
+          width: recalculated.width,
+          height: recalculated.height,
+        };
+      })
+    );
+  };
+
   const handleUndo = () => {
     setHistory((prev) => {
       if (prev.length === 0) return prev;
@@ -409,7 +590,9 @@ export function PrivacyBlurEditor({
     setRegions([]);
     setHistory([]);
     setDraftRect(null);
+    setOcrHasRun(false);
     setErrorMsg(null);
+    setInfoToast(null);
     setExportNotice(null);
   };
 
@@ -527,10 +710,10 @@ export function PrivacyBlurEditor({
               <p className="mt-1 text-xs text-[#6B7280]">
                 {isIdMode
                   ? isEn
-                    ? "Default mode: Solid Black Box for ID cards, contracts & license plates"
-                    : "기본 설정: 신분증·서류·번호판용 검은색 박스 + 수동 드래그 마스킹"
+                    ? "Default: Auto ID & Phone OCR + Solid Black Box (0 bytes uploaded)"
+                    : "기본 설정: 주민번호 뒷자리·전화번호 로컬 OCR 자동 가리기 + 검은색 박스"
                   : isEn
-                    ? "Default mode: Auto AI face blur — click any face to toggle ON/OFF"
+                    ? "Default: Auto AI face blur — click any face to toggle ON/OFF"
                     : "기본 설정: AI 얼굴 자동 모자이크 ON — 얼굴 클릭으로 개별 해제 가능"}
               </p>
             </>
@@ -538,7 +721,7 @@ export function PrivacyBlurEditor({
         </div>
       ) : (
         <div className="space-y-6">
-          {/* AI 로딩 진행률 바 */}
+          {/* AI / OCR 로딩 진행률 바 */}
           {aiProgress !== null && (
             <div
               role="status"
@@ -563,6 +746,17 @@ export function PrivacyBlurEditor({
             </div>
           )}
 
+          {/* 0건 탐지 안내 토스트 */}
+          {infoToast && (
+            <div
+              role="status"
+              className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900 sm:text-sm"
+            >
+              <Info className="h-4 w-4 shrink-0 text-amber-600" />
+              <span>{infoToast}</span>
+            </div>
+          )}
+
           {/* 상단 상태 & 조작 힌트 바 */}
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F4F6FA] px-4 py-3 text-xs sm:text-sm">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold text-[#111827]">
@@ -573,12 +767,22 @@ export function PrivacyBlurEditor({
               )}
               <span className="tabular-nums text-[#3B6EF6]">
                 {isEn
-                  ? `Faces: ${activeFaceCount}/${faceCount} masked`
-                  : `AI 얼굴: ${faceCount}명 탐지 (${activeFaceCount}명 가림)`}
+                  ? `Faces: ${activeFaceCount}/${faceCount}`
+                  : `AI 얼굴: ${faceCount}명 (${activeFaceCount}명 가림)`}
+              </span>
+              <span className="tabular-nums text-rose-600">
+                {isEn
+                  ? `ID #: ${activeRrnCount}/${rrnCount}`
+                  : `주민번호: ${rrnCount}건 (${activeRrnCount}건 가림)`}
+              </span>
+              <span className="tabular-nums text-violet-700">
+                {isEn
+                  ? `Phone: ${activePhoneCount}/${phoneCount}`
+                  : `전화번호: ${phoneCount}건 (${activePhoneCount}건 가림)`}
               </span>
               <span className="tabular-nums text-amber-700">
                 {isEn
-                  ? `Manual boxes: ${manualCount}`
+                  ? `Manual: ${manualCount}`
                   : `수동 박스: ${manualCount}개`}
               </span>
             </div>
@@ -636,20 +840,20 @@ export function PrivacyBlurEditor({
                 onPointerCancel={handlePointerCancel}
                 aria-label={
                   isEn
-                    ? "Interactive privacy redaction canvas. Click faces to toggle blur, or drag to add a manual mask."
-                    : "프라이버시 모자이크 편집 캔버스. 얼굴을 클릭해 해제하거나 드래그해 수동 박스를 추가하세요."
+                    ? "Interactive privacy redaction canvas. Click detected boxes to toggle ON/OFF, or drag to add a manual mask."
+                    : "프라이버시 모자이크 편집 캔버스. 자동 탐지된 박스를 클릭해 해제하거나 드래그해 수동 박스를 추가하세요."
                 }
                 className="max-h-[62vh] w-auto max-w-full cursor-crosshair touch-none select-none rounded-xl bg-slate-950"
               />
             </div>
             <p className="mt-2.5 text-center text-xs text-slate-300">
               {isEn
-                ? "Tip: Tap/click a detected face to toggle ON/OFF · Drag anywhere to add a manual box · Tap a manual box to delete"
-                : "조작 팁: 탐지된 얼굴을 클릭하면 개별 해제/적용 · 원하는 곳을 드래그하면 수동 박스 추가 · 수동 박스 클릭 시 삭제"}
+                ? "Tip: Tap any auto-detected face/number box to toggle ON/OFF · Drag anywhere to add a manual box · Tap a manual box to delete"
+                : "조작 팁: 자동 탐지된 얼굴·번호 박스를 클릭하면 개별 해제/적용 · 드래그하면 수동 박스 추가 · 수동 박스 클릭 시 삭제"}
             </p>
           </div>
 
-          {/* 컨트롤 패널: 스타일 · 강도 · 옵션 체크박스 (2단계 확장 슬롯 포함) */}
+          {/* 컨트롤 패널: 스타일 · 강도 · 보호 옵션(OCR 2단계 활성화 + 3단계 확장 슬롯) */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* 좌측: 마스킹 스타일 & 강도 */}
             <div className="space-y-4 rounded-2xl border border-slate-100 bg-[#F4F6FA]/75 p-4 sm:p-5">
@@ -725,13 +929,14 @@ export function PrivacyBlurEditor({
               </div>
             </div>
 
-            {/* 우측: 보호 옵션 & 2단계 확장 슬롯 */}
+            {/* 우측: 보호 옵션 (1단계 AI 얼굴 + 2단계 로컬 OCR 주민번호·전화번호 + 3단계 확장 슬롯) */}
             <div className="space-y-2.5 rounded-2xl border border-slate-100 bg-[#F4F6FA]/75 p-4 sm:p-5">
               <span className="flex items-center gap-1.5 text-sm font-bold text-[#111827]">
                 <ScanFace className="h-4 w-4 text-[#3B6EF6]" />
                 {isEn ? "Privacy Protection Options" : "프라이버시 보호 옵션"}
               </span>
 
+              {/* 1단계: AI 얼굴 자동 모자이크 */}
               <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] sm:text-sm">
                 <span className="flex items-center gap-2.5">
                   <input
@@ -748,10 +953,81 @@ export function PrivacyBlurEditor({
                   </span>
                 </span>
                 <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-[#3B6EF6]">
-                  ON/OFF
+                  AI
                 </span>
               </label>
 
+              {/* 2단계 활성화: 주민번호 뒷자리 / 전체 자동 가리기 */}
+              <div className="rounded-xl bg-white px-3.5 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-[#111827] sm:text-sm">
+                    <input
+                      type="checkbox"
+                      checked={autoRrnEnabled}
+                      disabled={aiProgress !== null}
+                      onChange={(e) =>
+                        void handleToggleAutoRrn(e.target.checked)
+                      }
+                      className="h-4 w-4 rounded accent-rose-600"
+                    />
+                    <span>
+                      {isEn
+                        ? "Auto ID Number Redaction"
+                        : "주민번호 뒷자리 자동 가리기"}
+                    </span>
+                  </label>
+
+                  <div className="inline-flex rounded-full border border-slate-200 bg-[#F4F6FA] p-0.5 text-[11px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleRrnScope(true)}
+                      className={`rounded-full px-2 py-0.5 transition-colors ${
+                        rrnBackOnly
+                          ? "bg-rose-600 text-white"
+                          : "text-[#6B7280] hover:text-[#111827]"
+                      }`}
+                    >
+                      {isEn ? "Back 7" : "뒷자리만"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleRrnScope(false)}
+                      className={`rounded-full px-2 py-0.5 transition-colors ${
+                        !rrnBackOnly
+                          ? "bg-rose-600 text-white"
+                          : "text-[#6B7280] hover:text-[#111827]"
+                      }`}
+                    >
+                      {isEn ? "Full ID" : "전체"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* 2단계 활성화: 전화번호 자동 가리기 */}
+              <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] sm:text-sm">
+                <span className="flex items-center gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={autoPhoneEnabled}
+                    disabled={aiProgress !== null}
+                    onChange={(e) =>
+                      void handleToggleAutoPhone(e.target.checked)
+                    }
+                    className="h-4 w-4 rounded accent-violet-600"
+                  />
+                  <span>
+                    {isEn
+                      ? "Auto Phone Number Redaction"
+                      : "전화번호 자동 가리기"}
+                  </span>
+                </span>
+                <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-bold text-violet-700">
+                  OCR
+                </span>
+              </label>
+
+              {/* EXIF / GPS 자동 삭제 */}
               <label className="flex items-center justify-between gap-2 rounded-xl bg-white px-3.5 py-2.5 text-xs font-semibold text-[#111827] sm:text-sm">
                 <span className="flex items-center gap-2.5">
                   <input
@@ -771,26 +1047,7 @@ export function PrivacyBlurEditor({
                 </span>
               </label>
 
-              {/* 2단계 확장 슬롯 1 */}
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-dashed border-slate-200 bg-white/60 px-3.5 py-2 text-xs text-[#6B7280]">
-                <span className="flex items-center gap-2.5">
-                  <input
-                    type="checkbox"
-                    disabled
-                    className="h-4 w-4 rounded border-slate-300"
-                  />
-                  <span>
-                    {isEn
-                      ? "Auto ID & Phone Number OCR"
-                      : "주민번호·전화번호 자동 인식"}
-                  </span>
-                </span>
-                <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
-                  {isEn ? "Coming Soon" : "준비 중"}
-                </span>
-              </div>
-
-              {/* 2단계 확장 슬롯 2 */}
+              {/* 3단계 확장 슬롯 */}
               <div className="flex items-center justify-between gap-2 rounded-xl border border-dashed border-slate-200 bg-white/60 px-3.5 py-2 text-xs text-[#6B7280]">
                 <span className="flex items-center gap-2.5">
                   <input
@@ -872,8 +1129,8 @@ export function PrivacyBlurEditor({
       {/* 오픈소스 모델 라이선스 고지 1줄 */}
       <p className="mt-6 border-t border-slate-100 pt-4 text-center text-[11px] leading-relaxed text-[#6B7280]">
         {isEn
-          ? "Open-source notice: Local AI face detection uses Google MediaPipe FaceDetector (Apache 2.0 License). Zero images are sent to any external server."
-          : "오픈소스 라이선스 고지: 로컬 AI 얼굴 탐지는 Google MediaPipe FaceDetector (Apache 2.0 License)를 사용하며 모든 처리는 브라우저 안에서 실행됩니다."}
+          ? "Open-source notice: Local AI face detection uses Google MediaPipe FaceDetector (Apache 2.0) and local number OCR uses Tesseract.js (Apache 2.0). Zero images are sent to any external server."
+          : "오픈소스 라이선스 고지: 로컬 AI 얼굴 탐지는 Google MediaPipe FaceDetector (Apache 2.0), 로컬 숫자 OCR은 Tesseract.js (Apache 2.0)를 사용하며 모든 처리는 외부 서버 전송 없이 브라우저 안에서 실행됩니다."}
       </p>
     </section>
   );
