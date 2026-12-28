@@ -247,7 +247,12 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
           }}
         />
 
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-12 pb-14 sm:px-6 sm:pt-16 sm:pb-18">
+        <div
+          aria-hidden="true"
+          className="hero-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[160px] sm:h-[220px] lg:h-[260px]"
+        />
+
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16 sm:pb-28">
           {/* 중앙 Hero 헤드라인 + 3종 신뢰 배지 */}
           <div className="mx-auto max-w-3xl text-center">
             <div className="hero-rise hero-rise-1 flex flex-wrap items-center justify-center gap-2">
@@ -326,7 +331,7 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
                   key={item.num}
                   href={item.href}
                   onMouseMove={handleCardPointerMove}
-                  className={`glass-hero-card group flex flex-col items-center justify-center rounded-2xl px-3.5 py-5 text-center ${
+                  className={`glass-hero-card glass-hero-card-float group flex flex-col items-center justify-center rounded-2xl px-3.5 py-5 text-center ${
                     item.num === "05" ? "col-span-2 sm:col-span-1" : ""
                   }`}
                 >
@@ -355,7 +360,7 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 pt-14 pb-16 sm:px-6 sm:pt-20 sm:pb-20">
+      <div className="mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6 sm:pt-10 sm:pb-20">
         {/* ③ 기존 핵심 기능 섹션 (리사이징 · KB 압축 · HEIC 변환 17종) */}
         <section
           id="directory"
