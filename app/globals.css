@@ -81,6 +81,21 @@ body {
     linear-gradient(180deg, #07061a 0%, #0d0a2b 54%, #120d36 100%);
 }
 
+/* 상단 다크 네이비(#120d36) → 하단 아이스 화이트(#f4f6fa) 8단계 이징 전환 레이어 */
+.hero-bottom-fade {
+  background: linear-gradient(
+    180deg,
+    rgba(18, 13, 54, 0) 0%,
+    rgba(22, 19, 68, 0.18) 16%,
+    rgba(35, 36, 94, 0.42) 32%,
+    rgba(68, 76, 136, 0.64) 48%,
+    rgba(124, 136, 184, 0.8) 64%,
+    rgba(184, 194, 224, 0.91) 78%,
+    rgba(226, 232, 244, 0.97) 90%,
+    #f4f6fa 100%
+  );
+}
+
 /* GPU 합성 전용 경량 브리딩 스포트라이트 글로우 (transform + opacity 전용) */
 @keyframes heroOrbDriftA {
   0% {
@@ -243,6 +258,33 @@ body {
 
 .glass-hero-card:active {
   transform: translate3d(0, -1px, 0) scale(0.99);
+}
+
+/* 그라데이션 경계 위에 걸치는 01~05 소형 카드 가독성·입체감 보정 */
+.glass-hero-card-float {
+  background: linear-gradient(
+    180deg,
+    rgba(24, 22, 68, 0.84) 0%,
+    rgba(14, 12, 46, 0.92) 100%
+  );
+  border-color: rgba(199, 210, 254, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 16px 34px -8px rgba(15, 23, 42, 0.36),
+    0 4px 12px rgba(15, 23, 42, 0.16);
+}
+
+.glass-hero-card-float:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(36, 33, 96, 0.9) 0%,
+    rgba(19, 17, 60, 0.96) 100%
+  );
+  border-color: rgba(199, 210, 254, 0.44);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 20px 40px -8px rgba(15, 23, 42, 0.42),
+    0 6px 16px rgba(30, 27, 94, 0.22);
 }
 
 /* 골드 CTA 버튼 호버 시머 스윕 (transform 전용) */

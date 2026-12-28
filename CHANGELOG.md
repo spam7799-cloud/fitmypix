@@ -5,6 +5,18 @@
 
 ---
 
+## `v2.1.2-hero-gradient-fade` — 2026-12-28 (한·영·중 메인 히어로 다크 네이비 ↔ 라이트 섹션 8단계 이징 그라데이션 연결)
+
+- **디자인·UI 변경점**
+  - 한국어(`/`), 영문(`/en`), 중국어(`/zh`) 메인 페이지의 상단 다크 네이비 히어로(`#07061A → #120D36`)와 하단 라이트 섹션(`#F4F6FA`) 사이의 직선 경계를 제거하고, 순수 CSS **8단계 이징 수직 그라데이션(`.hero-bottom-fade`)**으로 안개처럼 자연스럽게 연결
+  - 전환 구간 위에 놓이는 `01~05` 소형 글래스 카드에 전용 다크 반투명 보정과 부드러운 하단 그림자(`.glass-hero-card-float`)를 적용해 흰색 텍스트 가독성과 부유 입체감 확보
+- **기능·SEO 변경점**
+  - URL 라우팅, SEO 메타태그, `sitemap.xml`, 로컬 이미지 변환 로직, `COOP/COEP` 미사용, First Load JS 용량 및 CLS 0 그대로 유지
+- **변경된 주요 파일**
+  - `app/globals.css`, `components/home/HomeDirectory.tsx`, `components/home/EnHomeDirectory.tsx`, `components/home/ZhHomeDirectory.tsx`, `CHANGELOG.md`
+
+---
+
 ## `v2.1.1-site-monitor` — 2026-12-28 (무인 라이브 감시 스크립트 & GitHub Actions 장애 알림 추가)
 
 - **디자인·UI 변경점**

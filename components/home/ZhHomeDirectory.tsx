@@ -128,28 +128,32 @@ export function ZhHomeDirectory({ presets }: ZhHomeDirectoryProps) {
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pt-6 pb-8 sm:px-6 sm:pt-8">
-      {/* 顶部深蓝渐变 Hero 横幅 */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E298B] to-[#1D4ED8] px-5 py-12 text-center text-white shadow-md sm:px-10 sm:py-16">
+    <main className="w-full">
+      {/* 顶部深蓝渐变 Hero 横幅 (与下方面板无硬边界过渡) */}
+      <section className="hero-dark-glow relative overflow-hidden text-white">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-35"
+          className="hero-glow-orb-a pointer-events-none absolute -top-24 left-1/2 h-[30rem] w-[48rem] -translate-x-1/2 rounded-full"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
           style={{
             backgroundImage:
-              "linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)",
-            backgroundSize: "36px 36px",
+              "linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px)",
+            backgroundSize: "56px 56px",
+            maskImage:
+              "radial-gradient(ellipse 75% 65% at 50% 20%, black 15%, transparent 78%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 75% 65% at 50% 20%, black 15%, transparent 78%)",
           }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -left-20 h-72 w-72 rounded-full bg-blue-400/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -bottom-28 h-80 w-80 rounded-full bg-indigo-400/25 blur-3xl"
+          className="hero-bottom-fade pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[140px] sm:h-[200px]"
         />
 
-        <div className="relative z-10 mx-auto max-w-2xl">
+        <div className="relative z-10 mx-auto max-w-2xl px-4 pt-12 pb-24 text-center sm:px-6 sm:pt-16 sm:pb-32">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-medium text-blue-100 backdrop-blur-sm">
             <BadgeCheck className="h-3.5 w-3.5 text-sky-300" />
             100% 浏览器本地处理 · 照片绝不上传服务器
@@ -200,10 +204,11 @@ export function ZhHomeDirectory({ presets }: ZhHomeDirectoryProps) {
       </section>
 
       {/* 分类筛选栏与热门切换 */}
+      <div className="mx-auto max-w-6xl px-4 pt-2 pb-12 sm:px-6 sm:pt-4">
       <section
         id="directory"
         aria-label="证件照与压缩工具目录"
-        className="mt-7 scroll-mt-20"
+        className="scroll-mt-20"
       >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div
@@ -412,6 +417,7 @@ export function ZhHomeDirectory({ presets }: ZhHomeDirectoryProps) {
           )}
         </div>
       </section>
+      </div>
     </main>
   );
 }
