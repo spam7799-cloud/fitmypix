@@ -5,6 +5,18 @@
 
 ---
 
+## `v2.1.1-site-monitor` — 2026-12-28 (무인 라이브 감시 스크립트 & GitHub Actions 장애 알림 추가)
+
+- **디자인·UI 변경점**
+  - 화면·디자인 변경 없음 (기존 v2.1 UI 그대로 유지)
+- **기능·SEO 변경점**
+  - `npm run monitor`(`scripts/site-monitor.mjs`) 추가 — `robots.txt` · `sitemap.xml` 전체 54개 URL `200 OK` · `www → 루트` 301 리다이렉트 · `http → https` 리다이렉트 점검 · `COOP/COEP` 미사용 · 로컬 AI 워커 및 외부 CDN(MODNet FP16 / ONNX Runtime Web) 가용성 일괄 검증
+  - `.github/workflows/site-monitor.yml` 추가 — 매일 오전 9시(KST) 자동 점검, 이상 감지 시 중복 방지 GitHub 장애 이슈 자동 생성(복구 시 자동 종료)
+- **변경된 주요 파일**
+  - `scripts/site-monitor.mjs`, `.github/workflows/site-monitor.yml`, `package.json`, `CHANGELOG.md`
+
+---
+
 ## `v2.1-bg-remover` — 2026-12-27 (AI 배경 제거·변경 기능을 일반 사진 및 모든 단일 사진 프리셋으로 확장)
 
 - **디자인·UI 변경점**
