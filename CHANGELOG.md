@@ -5,6 +5,17 @@
 
 ---
 
+## `chore/remote-env-setup` — 2026-12-30 (원격 클라우드 에이전트용 `.agents/environment.json` 환경 구성)
+
+- **디자인·UI 변경점**
+  - 화면·디자인 변경 없음 (기존 `v2.1.2` UI 그대로 유지)
+- **기능·SEO 변경점**
+  - 원격 에이전트의 새 클라우드 샌드박스에서 의존성 설치(`npm ci`), 타입 검사(`npm run typecheck`), 정적 빌드(`npm run build`)를 자동으로 완료·검증하도록 `.agents/environment.json` 추가 (비밀 키·토큰 미포함)
+- **변경된 주요 파일**
+  - `.agents/environment.json`, `CHANGELOG.md`
+
+---
+
 ## `v2.1.2-hero-gradient-fade` — 2026-12-28 (한·영·중 메인 히어로 다크 네이비 ↔ 라이트 섹션 8단계 이징 그라데이션 연결)
 
 - **디자인·UI 변경점**
