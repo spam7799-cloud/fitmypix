@@ -5,6 +5,20 @@
 
 ---
 
+## `feat/lemon-squeezy-readiness` — 2026-12-30 (LemonSqueezy 심사 대비 정책 페이지 3종 구축 및 죽은 SNS 링크 전수 점검)
+
+- **디자인·UI 변경점**
+  - 국문(`/refund`)·영문(`/en/refund`) 환불정책 페이지 신설 및 푸터에 3종 정책 링크(`개인정보처리방침 · 이용약관 · 환불정책` / `Privacy Policy · Terms of Service · Refund Policy`) 깔끔하게 연결
+  - 기존 `/terms`·`/privacy`·`/en/terms`·`/en/privacy` 페이지를 중복 생성 없이 보완(서버 전송 0% 로컬 AI 처리 원칙, EXIF 자동 삭제, `contact@fitmypix.com`, LemonSqueezy 결제 대행 안내, 오픈소스 모델 라이선스 고지 추가)
+- **기능·SEO 변경점**
+  - 코드베이스 전체에서 죽은 인스타그램 링크·아이콘·`sameAs` 0건 전수 확인
+  - `Header.tsx` 언어 전환 스위치에 `/refund` ↔ `/en/refund` 매핑 추가 및 `app/sitemap.ts`에 신규 2개 정책 URL 반영(총 56개 URL)
+  - 유료 결제·환불 초안 문구 위치마다 `{/* [검토 필요] ... */}` 코드 주석 표기
+- **변경된 주요 파일**
+  - `app/refund/page.tsx`, `app/en/refund/page.tsx`, `app/terms/page.tsx`, `app/privacy/page.tsx`, `app/en/terms/page.tsx`, `app/en/privacy/page.tsx`, `components/layout/Footer.tsx`, `components/layout/Header.tsx`, `app/sitemap.ts`, `CHANGELOG.md`
+
+---
+
 ## `v2.1.2-hero-gradient-fade` — 2026-12-28 (한·영·중 메인 히어로 다크 네이비 ↔ 라이트 섹션 8단계 이징 그라데이션 연결)
 
 - **디자인·UI 변경점**

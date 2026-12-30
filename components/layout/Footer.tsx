@@ -41,6 +41,13 @@ export function Footer() {
       : locale === "en"
         ? "Terms of Service"
         : messages.footer.termsLink;
+  const refundHref = locale === "ko" ? "/refund" : "/en/refund";
+  const refundLabel =
+    locale === "zh"
+      ? "退款政策"
+      : locale === "en"
+        ? "Refund Policy"
+        : "환불정책";
 
   return (
     <footer className="mt-16 border-t border-slate-200/70 bg-white">
@@ -96,6 +103,12 @@ export function Footer() {
               className="font-medium transition-colors hover:text-[#111827]"
             >
               {termsLabel}
+            </Link>
+            <Link
+              href={refundHref}
+              className="font-medium transition-colors hover:text-[#111827]"
+            >
+              {refundLabel}
             </Link>
             <a
               href="mailto:contact@fitmypix.com"
