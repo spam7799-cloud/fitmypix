@@ -5,7 +5,7 @@
 
 ---
 
-## `feat/lemon-squeezy-readiness` — 2026-12-30 (LemonSqueezy 심사 대비 정책 페이지 3종 구축 및 죽은 SNS 링크 전수 점검)
+## `v2.2-lemon-squeezy-policies` — 2026-12-31 (LemonSqueezy 심사 대비 정책 페이지 3종 구축 및 죽은 SNS 링크 전수 점검)
 
 - **디자인·UI 변경점**
   - 국문(`/refund`)·영문(`/en/refund`) 환불정책 페이지 신설 및 푸터에 3종 정책 링크(`개인정보처리방침 · 이용약관 · 환불정책` / `Privacy Policy · Terms of Service · Refund Policy`) 깔끔하게 연결
@@ -16,6 +16,17 @@
   - 유료 결제·환불 초안 문구 위치마다 `{/* [검토 필요] ... */}` 코드 주석 표기
 - **변경된 주요 파일**
   - `app/refund/page.tsx`, `app/en/refund/page.tsx`, `app/terms/page.tsx`, `app/privacy/page.tsx`, `app/en/terms/page.tsx`, `app/en/privacy/page.tsx`, `components/layout/Footer.tsx`, `components/layout/Header.tsx`, `app/sitemap.ts`, `CHANGELOG.md`
+
+---
+
+## `chore/remote-env-setup` — 2026-12-30 (원격 클라우드 에이전트용 `.agents/environment.json` 환경 구성)
+
+- **디자인·UI 변경점**
+  - 화면·디자인 변경 없음 (기존 `v2.1.2` UI 그대로 유지)
+- **기능·SEO 변경점**
+  - 원격 에이전트의 새 클라우드 샌드박스에서 의존성 설치(`npm ci`), 타입 검사(`npm run typecheck`), 정적 빌드(`npm run build`)를 자동으로 완료·검증하도록 `.agents/environment.json` 추가 (비밀 키·토큰 미포함)
+- **변경된 주요 파일**
+  - `.agents/environment.json`, `CHANGELOG.md`
 
 ---
 
