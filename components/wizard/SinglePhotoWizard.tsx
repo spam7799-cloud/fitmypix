@@ -27,6 +27,7 @@ import type { CropAreaPixels, ImageProcessResult, Preset } from "@/lib/types";
 import { AdSlot } from "@/components/AdSlot";
 import { CompletionRecommendations } from "@/components/wizard/CompletionRecommendations";
 import { FaceGuideOverlay } from "@/components/wizard/FaceGuideOverlay";
+import { MobileSaveFallback } from "@/components/wizard/MobileSaveFallback";
 import { ResultChecklist } from "@/components/wizard/ResultChecklist";
 import { WizardBackgroundOption } from "@/components/wizard/WizardBackgroundOption";
 import { WizardStepIndicator } from "@/components/wizard/WizardStepIndicator";
@@ -463,6 +464,7 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
 
           <WizardBackgroundOption
             locale="ko"
+            presetSlug={preset.slug}
             value={bgColorHex}
             onChange={setBgColorHex}
             disabled={Boolean(busyMessage)}
@@ -549,6 +551,12 @@ export function SinglePhotoWizard({ preset }: SinglePhotoWizardProps) {
               </button>
             </div>
           </div>
+
+          <MobileSaveFallback
+            locale="ko"
+            imageUrl={result.objectUrl}
+            alt={`${preset.title} 변환 결과 저장용 이미지`}
+          />
 
           <CompletionRecommendations currentSlug={preset.slug} locale="ko" />
 

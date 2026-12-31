@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowRight, Loader2, Lock, Sparkles } from "lucide-react";
 
 interface WizardBackgroundOptionProps {
   locale: "ko" | "en";
+  presetSlug?: string;
   value: string | null;
   onChange: (hex: string | null) => void;
   disabled?: boolean;
@@ -17,14 +18,83 @@ const PRESET_COLORS = [
   { hex: "#F2F2F2", ko: "연회색", en: "Light Gray" },
 ] as const;
 
+/** 국내 여권·주민등록증·운전면허증: AI 배경 교체 완전 차단 */
+const KR_OFFICIAL_ID_SLUGS = new Set([
+  "gov24-passport",
+  "gov24-id",
+  "driver-license-photo",
+]);
+
+/** 해외 비자·여권·K-ETA: 국가별 규정 확인 전까지 기본 OFF/잠금 */
+const FOREIGN_VISA_SLUGS = new Set([
+  "us-visa-ds160",
+  "china-visa-cova",
+  "uk-visa-photo",
+  "k-eta-photo",
+  "korea-visa-photo",
+  "us-visa-photo",
+  "ds-160-photo-tool",
+  "uk-eu-passport-photo",
+  "india-visa-photo",
+  "canada-passport-photo",
+]);
+
 export function WizardBackgroundOption({
   locale,
+  presetSlug = "",
   value,
   onChange,
   disabled = false,
   progressPct = null,
 }: WizardBackgroundOptionProps) {
   const isEn = locale === "en";
+  const isKrOfficial = KR_OFFICIAL_ID_SLUGS.has(presetSlug);
+  const isForeignVisa = FOREIGN_VISA_SLUGS.has(presetSlug);
+
+  if (isKrOfficial) {
+    return (
+      <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
+        <div className="flex items-start gap-2.5">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+          <div className="space-y-1 text-xs leading-relaxed text-amber-950">
+            <p className="font-bold">
+              {isEn
+                ? "Official ID & Passport Compliance Notice (Original Background Only)"
+                : "공식 여권·신분증 규정 안내 (AI 배경 교체 비활성화)"}
+            </p>
+            <p className="text-amber-900/90">
+              {isEn
+                ? "Official passport, ID, and driver's license photos may be rejected if edited or background-replaced with AI. Keep your original plain-wall background and adjust dimensions & KB size only."
+                : "외교부 등 공식 신분증·여권 사진은 AI 편집·가공·배경 제거/합성 시 반려될 수 있습니다. 흰색/단색 벽 앞에서 찍은 원본 배경 그대로 규격(픽셀·용량)만 맞추세요."}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (isForeignVisa) {
+    return (
+      <div className="rounded-2xl border border-slate-200 bg-[#F4F6FA]/90 p-4">
+        <div className="flex items-start gap-2.5">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-600" />
+          <div className="space-y-1 text-xs leading-relaxed text-[#374151]">
+            <p className="font-bold text-[#111827]">
+              {isEn
+                ? "Visa & Travel Photo Policy (AI Background Edit Locked)"
+                : "해외 비자 · K-ETA 규정 안내 (AI 배경 교체 잠금)"}
+            </p>
+            <p>
+              {isEn
+                ? "Please check each country's official guidelines on photo retouching or background replacement first. This preset preserves your original background to help avoid portal rejection."
+                : "국가별 보정·배경 교체 허용 여부를 공식 안내에서 먼저 확인하세요. 반려 위험을 줄이기 위해 이 규격에서는 원본 배경을 그대로 유지합니다."}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const isCustom =
     value !== null &&
     !PRESET_COLORS.some((c) => c.hex.toLowerCase() === value.toLowerCase());
@@ -35,7 +105,9 @@ export function WizardBackgroundOption({
         <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#111827] sm:text-sm">
           <Sparkles className="h-3.5 w-3.5 text-[#3B6EF6]" />
           <span>
-            {isEn ? "AI Background Color (Optional)" : "AI 배경 변경 (선택)"}
+            {isEn
+              ? "AI Background Color (Optional — Resume / Profile)"
+              : "AI 배경 변경 (선택 — 이력서·프로필용)"}
           </span>
         </span>
         <Link
@@ -45,7 +117,7 @@ export function WizardBackgroundOption({
           <span>
             {isEn
               ? "Transparent PNG & photo BG"
-              : "투명 PNG·배경사진 합성은 전용 도구"}
+              : "투명 PNG·배경사진 합성은 배경 편집 도구"}
           </span>
           <ArrowRight className="h-3 w-3" />
         </Link>
@@ -103,7 +175,9 @@ export function WizardBackgroundOption({
             disabled={disabled}
             value={value ?? "#FFFFFF"}
             onChange={(e) => onChange(e.target.value)}
-            aria-label={isEn ? "Pick custom background color" : "직접 배경색 선택"}
+            aria-label={
+              isEn ? "Pick custom background color" : "직접 배경색 선택"
+            }
             className="h-4 w-4 cursor-pointer rounded border-0 bg-transparent p-0"
           />
           <span>{isEn ? "Custom Color" : "직접 색상"}</span>
@@ -139,8 +213,8 @@ export function WizardBackgroundOption({
       {value !== null && progressPct === null && (
         <p className="mt-2 text-[11px] text-[#6B7280]">
           {isEn
-            ? "Runs 100% locally in your browser when you click Fit Official Specs (first use downloads ~12.4MB model once)."
-            : "변환 버튼을 누르면 브라우저 로컬 AI가 배경을 바꾼 뒤 정확한 규격·용량으로 맞춰요 (최초 1회 약 12.4MB 캐시)."}
+            ? "Check your portal's retouching rules first. Processing time varies by device (first run caches ~12.4MB model locally)."
+            : "제출처의 배경 편집 허용 규정을 먼저 확인하세요. 기기 환경에 따라 처리 시간이 달라질 수 있습니다."}
         </p>
       )}
     </div>

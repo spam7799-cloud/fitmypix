@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import {
+  AlertTriangle,
   Aperture,
   CheckCircle2,
   Download,
@@ -34,6 +35,7 @@ import {
   type AlphaMatteResult,
   type BackgroundFillMode,
 } from "@/lib/backgroundEngine";
+import { MobileSaveFallback } from "@/components/wizard/MobileSaveFallback";
 import {
   isHeicFile,
   prepareImagePreview,
@@ -75,6 +77,7 @@ export function BackgroundEditor({ locale }: BackgroundEditorProps) {
   const [progressPct, setProgressPct] = useState<number | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
+  const [fallbackImageUrl, setFallbackImageUrl] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [showOriginal, setShowOriginal] = useState(false);
 
@@ -291,6 +294,12 @@ export function BackgroundEditor({ locale }: BackgroundEditorProps) {
         `fitmypix_${suffix}`
       );
       triggerBrowserDownload(out.blob, out.filename);
+      setFallbackImageUrl(
+        freshCanvas.toDataURL(
+          format === "png" ? "image/png" : "image/jpeg",
+          format === "png" ? undefined : 0.94
+        )
+      );
       setDownloadNotice(
         isEn
           ? `Saved ${out.filename} (${out.width}×${out.height}px · ${out.sizeKB}KB · EXIF/GPS stripped)`
@@ -319,6 +328,7 @@ export function BackgroundEditor({ locale }: BackgroundEditorProps) {
     setShowOriginal(false);
     setErrorMsg(null);
     setDownloadNotice(null);
+    setFallbackImageUrl(null);
   };
 
   const tabs: { id: BgTab; label: string; icon: typeof Grid }[] = [
@@ -339,13 +349,23 @@ export function BackgroundEditor({ locale }: BackgroundEditorProps) {
 
   return (
     <section className="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-8">
+      {/* 이력서·프로필·SNS 전용 규정 안내 배지 */}
+      <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/85 px-4 py-3 text-xs leading-relaxed text-amber-950 sm:text-sm">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+        <p>
+          {isEn
+            ? "Recommended for resumes, profiles, and SNS. Official passport, ID, and visa photos may be rejected if edited or background-replaced with AI—always check official portal rules first."
+            : "이력서·프로필·SNS 용도에 적합합니다. 여권·주민등록증·운전면허증 등 공식 신분증 사진은 AI 배경 제거·합성 시 반려될 수 있으니 제출처 규정을 먼저 확인하세요."}
+        </p>
+      </div>
+
       {/* 상단 100% 로컬 신뢰 배지 */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/75 px-4 py-3 text-xs font-semibold text-emerald-800 sm:text-sm">
         <span className="inline-flex items-center gap-2">
           <Lock className="h-4 w-4 shrink-0 text-emerald-600" />
           {isEn
-            ? "Your photos never leave your device — 100% local AI background removal."
-            : "사진은 서버로 전송되지 않으며 내 기기 안에서만 100% 안전하게 처리됩니다."}
+            ? "Your photo files are never uploaded to a server (processed locally in your browser)."
+            : "사진 파일은 서버로 전송되지 않습니다 (기기 내 브라우저 처리)."}
         </span>
         <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
           <ShieldCheck className="h-3.5 w-3.5" />
@@ -806,6 +826,16 @@ export function BackgroundEditor({ locale }: BackgroundEditorProps) {
                   </button>
                 </div>
               )}
+
+              <MobileSaveFallback
+                locale={locale}
+                imageUrl={fallbackImageUrl}
+                alt={
+                  isEn
+                    ? "Background edited photo preview"
+                    : "배경 편집 완료 사진 미리보기"
+                }
+              />
             </div>
           </div>
         </div>

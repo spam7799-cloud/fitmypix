@@ -91,7 +91,15 @@ export function PresetSeoGuide({ preset }: PresetSeoGuideProps) {
     },
     {
       label: "개인정보 보안",
-      value: "100% 브라우저 로컬 처리 (외부 서버 전송·저장 없음)",
+      value: "사진 파일은 서버로 전송되지 않습니다 (기기 내 브라우저 처리)",
+    },
+    {
+      label: "공식 규정 출처",
+      value: "[공식 출처 확인 필요]",
+    },
+    {
+      label: "규정 최종 확인일",
+      value: "[확인 필요]",
     },
   ];
 

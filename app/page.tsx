@@ -5,10 +5,10 @@ import { getAllPresets } from "@/lib/presets";
 export const metadata: Metadata = {
   title: {
     absolute:
-      "FitMyPix — 서버 전송 0% 로컬 AI 여권사진·얼굴 모자이크·신분증 가리기·용량 압축",
+      "FitMyPix — 사진을 올리지 않고 제출처에 맞게 끝내는 로컬 사진·프라이버시 도구",
   },
   description:
-    "얼굴·신분증 자동 모자이크부터 집에서 만드는 AI 여권사진 화이트 배경(4×6 인화지 8장), 정부24·큐넷 사진 크기·KB 용량 압축, 아이폰 HEIC 변환까지. 사진이 외부 서버로 단 1바이트도 나가지 않는 100% 브라우저 로컬 AI 사진·프라이버시 툴.",
+    "사진 파일은 서버로 전송되지 않습니다 (기기 내 브라우저 처리). 원본 배경 유지 여권·주민등록증·운전면허 규격 맞춤, KB 용량 압축, 불투명 신분증 가리기, 프로필 배경 편집을 무료로 이용하세요.",
   alternates: {
     canonical: "https://fitmypix.com",
     languages: {
@@ -20,9 +20,9 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title:
-      "FitMyPix — 서버 전송 0% 올인원 로컬 AI 여권사진 · 얼굴 모자이크 · 리사이징",
+      "FitMyPix — 사진을 올리지 않고, 제출처에 맞게 끝낸다",
     description:
-      "얼굴·신분증 자동 모자이크, AI 화이트 배경 여권사진(4×6 8장), KB 용량 압축까지 설치 없이 브라우저에서 100% 로컬 처리.",
+      "사진 파일은 서버로 전송되지 않습니다 (기기 내 브라우저 처리). 원본 배경 유지 여권·신분증 규격 맞춤, KB 용량 압축, 신분증 가리기까지 무료로 이용하세요.",
     url: "https://fitmypix.com",
     siteName: "FitMyPix",
     type: "website",

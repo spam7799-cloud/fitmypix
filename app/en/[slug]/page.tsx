@@ -29,7 +29,7 @@ const EN_CTR_SEO: Record<string, { title: string; description: string }> = {
   "india-visa-photo": {
     title: "Free India e-Visa Photo Resizer (2×2\", 600×600px, 10–300KB)",
     description:
-      "Pass Indian e-Visa & Passport Seva photo checks in 3 seconds: square 600×600px, 300 DPI JPEG between 10KB and 300KB with clean filename. 100% private local browser processing.",
+      "Format Indian e-Visa & Passport Seva photos locally: square 600×600px, 300 DPI JPEG between 10KB and 300KB with clean filename. Photo files are never uploaded to a server.",
   },
   "canada-passport-photo": {
     title: "Free Canada Passport & IRCC Visa Photo Tool (50×70mm, <240KB)",
@@ -39,12 +39,12 @@ const EN_CTR_SEO: Record<string, { title: string; description: string }> = {
   "k-eta-photo": {
     title: "Free Korea K-ETA Photo Resizer (700×700px, Under 100KB, No Upload)",
     description:
-      "Fix South Korea K-ETA photo upload errors in 3 seconds. Auto-crop to 700×700px square and compress strictly under 100KB JPG locally in your browser—supports iPhone HEIC.",
+      "Fix South Korea K-ETA photo upload errors locally. Auto-crop to 700×700px square and compress strictly under 100KB JPG inside your browser—supports iPhone HEIC.",
   },
   "compress-50kb": {
     title: "Compress Image to 50KB Free — JPG, PNG & HEIC (No Server Upload)",
     description:
-      "Shrink any photo, signature, or passport image strictly under 50KB in 3 seconds while preserving aspect ratio. Free 100% local browser compressor with batch ZIP download.",
+      "Shrink any photo, signature, or passport image strictly under 50KB locally while preserving aspect ratio. Free browser-local compressor with batch ZIP download.",
   },
   "compress-100kb": {
     title: "Compress Image to 100KB Free — Exact <100KB Passport & Form Tool",

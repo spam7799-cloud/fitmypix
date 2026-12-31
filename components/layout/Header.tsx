@@ -206,12 +206,12 @@ export function Header() {
           homeAria: "返回 FitMyPix 首页",
           navAria: "主导航",
           passport: "证件照",
-          removeBg: "抠图换背景",
+          removeBg: "背景编辑",
           privacyMenu: "隐私打码",
-          resize: "尺寸调整",
+          resize: "压缩·转换",
           langAria: "切换语言",
           menuAria: "打开菜单",
-          trustFooter: "🔒 无需上传服务器，全部在本地设备安全打码",
+          trustFooter: "🔒 照片文件绝不上传服务器（浏览器本地处理）",
           subItems: [
             {
               href: faceBlurHref,
@@ -223,12 +223,12 @@ export function Header() {
               href: idMaskingHref,
               icon: ShieldCheck,
               title: "证件号·文档遮挡",
-              desc: "身份证·合同敏感信息遮盖",
+              desc: "默认不透明纯黑遮盖（防还原）",
             },
             {
               href: `${idMaskingHref}#manual`,
               icon: Square,
-              title: "自由区域模糊/马赛克",
+              title: "自由区域打码",
               desc: "车牌号·背景等手动涂抹",
             },
           ],
@@ -237,14 +237,14 @@ export function Header() {
         ? {
             homeAria: "FitMyPix Home",
             navAria: "Main navigation",
-            passport: "Passport",
-            removeBg: "Remove BG",
-            privacyMenu: "Blur & Mask",
-            resize: "Resize",
+            passport: "ID Photos",
+            removeBg: "Background",
+            privacyMenu: "Redact & Blur",
+            resize: "Resize & Convert",
             langAria: "Switch language",
             menuAria: "Toggle navigation menu",
             trustFooter:
-              "🔒 Redacted safely on your device — zero server uploads",
+              "🔒 Photo files are never uploaded to a server (local browser processing)",
             subItems: [
               {
                 href: faceBlurHref,
@@ -256,12 +256,12 @@ export function Header() {
                 href: idMaskingHref,
                 icon: ShieldCheck,
                 title: "ID & Document Redaction",
-                desc: "Hide ID numbers, phones & sensitive text",
+                desc: "Opaque solid black boxes for IDs & text",
               },
               {
                 href: `${idMaskingHref}#manual`,
                 icon: Square,
-                title: "Freeform Blur & Mosaic",
+                title: "Freeform Masking",
                 desc: "License plates, backgrounds & custom boxes",
               },
             ],
@@ -269,13 +269,13 @@ export function Header() {
         : {
             homeAria: "FitMyPix 홈으로 이동",
             navAria: "주요 메뉴",
-            passport: "여권사진",
-            removeBg: "배경 제거·변경",
-            privacyMenu: "모자이크·가리기",
-            resize: "리사이징",
+            passport: "제출용 사진",
+            removeBg: "배경 편집",
+            privacyMenu: "가리기",
+            resize: "용량·변환",
             langAria: "언어 선택",
             menuAria: "메뉴 열기",
-            trustFooter: "🔒 서버 전송 없이 내 기기에서 안전하게 가려집니다",
+            trustFooter: "🔒 사진 파일은 서버로 전송되지 않습니다 (기기 내 브라우저 처리)",
             subItems: [
               {
                 href: faceBlurHref,
@@ -286,14 +286,14 @@ export function Header() {
               {
                 href: idMaskingHref,
                 icon: ShieldCheck,
-                title: "주민번호·서류 가리기",
-                desc: "신분증·문서 민감정보",
+                title: "신분증·서류 가리기",
+                desc: "복원 방지 불투명 검은 박스 기본",
               },
               {
                 href: `${idMaskingHref}#manual`,
                 icon: Square,
-                title: "자유 영역 블러/모자이크",
-                desc: "번호판·배경 등",
+                title: "자유 영역 가리기",
+                desc: "번호판·배경 등 수동 드래그",
               },
             ],
           };
@@ -324,7 +324,7 @@ export function Header() {
           </span>
         </Link>
 
-        {/* 중앙: 핵심 GNB 메뉴 (모자이크·가리기 호버 드롭다운 + NEW 배지 포함) */}
+        {/* 중앙: 핵심 4개 메뉴 (제출용 사진 · 용량·변환 · 가리기 · 배경 편집) */}
         <nav
           aria-label={labels.navAria}
           className="hidden items-center gap-1 md:flex"
@@ -341,17 +341,13 @@ export function Header() {
           </Link>
 
           <Link
-            href={removeBgHref}
-            className={`rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
-              pathname === removeBgHref
-                ? "bg-white/14 text-white"
-                : "text-indigo-100/85 hover:bg-white/8 hover:text-white"
-            }`}
+            href={resizeHref}
+            className="rounded-full px-3.5 py-2 text-sm font-semibold text-indigo-100/85 transition-colors hover:bg-white/8 hover:text-white"
           >
-            {labels.removeBg}
+            {labels.resize}
           </Link>
 
-          {/* 모자이크·가리기 호버/클릭 드롭다운 */}
+          {/* 가리기 호버/클릭 드롭다운 */}
           <div
             ref={privacyDropdownRef}
             className="relative"
@@ -370,9 +366,6 @@ export function Header() {
               }`}
             >
               <span>{labels.privacyMenu}</span>
-              <span className="-mt-3 ml-0.5 rounded-full bg-[#F5B400] px-1.5 py-[1px] text-[9px] leading-tight font-extrabold tracking-wide text-[#07061A] shadow-xs">
-                NEW
-              </span>
               <ChevronDown
                 className={`ml-0.5 h-3.5 w-3.5 text-indigo-200/75 transition-transform duration-150 ${
                   privacyMenuOpen ? "rotate-180 text-white" : ""
@@ -429,10 +422,14 @@ export function Header() {
           </div>
 
           <Link
-            href={resizeHref}
-            className="rounded-full px-3.5 py-2 text-sm font-semibold text-indigo-100/85 transition-colors hover:bg-white/8 hover:text-white"
+            href={removeBgHref}
+            className={`rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
+              pathname === removeBgHref
+                ? "bg-white/14 text-white"
+                : "text-indigo-100/85 hover:bg-white/8 hover:text-white"
+            }`}
           >
-            {labels.resize}
+            {labels.removeBg}
           </Link>
         </nav>
 

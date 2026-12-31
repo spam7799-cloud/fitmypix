@@ -9,9 +9,9 @@ const SITE_URL = "https://fitmypix.com";
 
 export const metadata: Metadata = {
   title:
-    "Free AI Passport Photo Maker (White Background & 4×6 Print Sheet) — 100% Local",
+    "Free Passport Photo Cropper & 4×6 Print Sheet (Original BG · Local Browser)",
   description:
-    "Click any person in a photo to auto-crop to US (2×2in) or Korea/EU (35×45mm) passport specs, replace the background with pure white using local MODNet AI, and download a 300 DPI single JPG + 4×6 print sheet. Zero server uploads.",
+    "Keep your original plain-wall background to avoid AI retouching rejection. Auto-crop to US (2×2in), Korea/EU (35×45mm), or 30×40mm specs and export a 300 DPI single JPG + 4×6 print sheet locally in your browser.",
   alternates: {
     canonical: `${SITE_URL}/en/passport-photo`,
     languages: {
@@ -21,9 +21,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Free AI Passport Photo Maker (White BG & 4×6 Sheet) | FitMyPix",
+    title: "Free Passport Photo Cropper & 4×6 Print Sheet | FitMyPix",
     description:
-      "100% browser-local AI portrait matting (MODNet Apache 2.0), official crop guides, pure white background, and 300 DPI 4×6 print sheet export.",
+      "Your photo files are never uploaded to a server. Original-background official crop guides and 300 DPI 4×6 print sheet export.",
     url: `${SITE_URL}/en/passport-photo`,
     siteName: "FitMyPix",
     type: "website",
@@ -33,20 +33,20 @@ export const metadata: Metadata = {
 
 const FAQ_ITEMS = [
   {
-    q: "Can I pick one person out of a group photo to make a passport photo?",
-    a: "Yes. Local MediaPipe AI detects all faces in your image. If two or more people appear, simply click the person you want to extract and FitMyPix automatically centers and crops them to official passport proportions.",
+    q: "Why is AI background replacement disabled on official passport presets?",
+    a: "Many official passport and visa authorities reject photos that have been AI-edited or background-replaced. Keeping your original plain-wall background while adjusting crop, pixels, DPI, and 4×6 sheet layout minimizes rejection risk. [Official source verification needed]",
   },
   {
-    q: "Is my face photo uploaded to a cloud server for background removal?",
-    a: "Never. The lightweight MODNet FP16 (Apache 2.0) model runs locally inside your browser Web Worker using ONNX Runtime Web (MIT) and caches in your browser—zero bytes of your photo ever leave your device.",
+    q: "Can I pick one person out of a group photo to crop to passport size?",
+    a: "Yes. Local MediaPipe AI detects face positions in your image. If two or more people appear, simply click the person you want and FitMyPix centers and crops them while keeping the original background.",
+  },
+  {
+    q: "Are my photo files ever uploaded to a server?",
+    a: "Your photo files are never uploaded to a server (processed locally in your browser). Face detection, cropping, and 4×6 print sheet export run directly inside your browser.",
   },
   {
     q: "What is included in the 4×6 print sheet download?",
     a: "You get a print-ready 300 DPI 4×6 inch (1800×1200px) JPG layout with thin dashed cut lines: 6 photos (3×2) for US 2×2 inch passports or 8 photos (4×2) for 35×45mm / 30×40mm formats.",
-  },
-  {
-    q: "How do I clean up faint gray edges around hair?",
-    a: "Use the real-time Edge Threshold (Halo Cut) and Edge Softness sliders on the result screen to refine hair edges cleanly against the white background.",
   },
 ];
 
@@ -81,14 +81,14 @@ export default function EnPassportPhotoPage() {
       <header className="mt-5 mb-7">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-blue-100">
           <BadgeCheck className="h-3.5 w-3.5 text-[#3B6EF6]" />
-          <span>Local AI White Background · 4×6 Print Sheet · 0 Bytes Uploaded</span>
+          <span>Original Background Preserved · 4×6 Print Sheet · Browser-Local</span>
         </div>
 
         <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
-          AI Passport Photo Maker (White BG &amp; 4×6 Sheet)
+          Passport Photo Cropper &amp; 4×6 Print Sheet
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[#6B7280] sm:text-base">
-          Click any person in a photo to auto-crop to US 2×2 inch, Korea/EU 35×45mm, or 30×40mm specs, replace the background with pure white locally in your browser, and download both an online 300 DPI JPG and a 4×6 print sheet.
+          Keep your original plain-wall background to avoid AI retouching rejection. Auto-crop to US 2×2 inch, Korea/EU 35×45mm, or 30×40mm specs and export a 300 DPI single JPG + 4×6 print sheet locally in your browser.
         </p>
       </header>
 

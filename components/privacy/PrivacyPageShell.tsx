@@ -56,7 +56,10 @@ export function PrivacyPageShell({
       : null;
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+    <main
+      className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12"
+      data-script-isolation={variant === "id-masking" ? "id-masking" : undefined}
+    >
       {faqJsonLd && (
         <script
           type="application/ld+json"
@@ -90,13 +93,16 @@ export function PrivacyPageShell({
 
       <PrivacyBlurEditor locale={locale} variant={variant} />
 
-      <div className="mt-8">
-        <AdSlot
-          slotId={`privacy-${locale}-${variant}-mid`}
-          locale={locale}
-          label={isEn ? "Guide section advertisement" : "가이드 영역 광고"}
-        />
-      </div>
+      {/* 신분증 가리기(/id-masking) 경로는 민감 서류 보호를 위해 외부 광고/추적 슬롯을 완전히 격리 */}
+      {variant !== "id-masking" && (
+        <div className="mt-8">
+          <AdSlot
+            slotId={`privacy-${locale}-${variant}-mid`}
+            locale={locale}
+            label={isEn ? "Guide section advertisement" : "가이드 영역 광고"}
+          />
+        </div>
+      )}
 
       {/* 고유 SEO 가이드 */}
       <section

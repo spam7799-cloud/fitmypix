@@ -163,8 +163,8 @@ export default function EnRemoveBackgroundPage() {
           {[
             {
               href: "/en/passport-photo",
-              title: "AI Passport Photo Maker",
-              desc: "White background & 4×6 print sheet (6 or 8 photos)",
+              title: "Passport Photo Cropper",
+              desc: "Original BG crop & 4×6 print sheet (6 or 8 photos)",
             },
             {
               href: "/en/face-blur",
