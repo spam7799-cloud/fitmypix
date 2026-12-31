@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 const FAQ_ITEMS = [
   {
     q: "사진 배경을 제거하거나 바꿀 때 이미지가 외부 서버로 전송되나요?",
-    a: "절대 전송되지 않습니다. 경량 MODNet FP16(Apache 2.0) 모델이 사용자의 브라우저 Web Worker 안에서 직접 실행되어 사진 데이터는 외부 서버로 단 1바이트도 업로드되지 않습니다.",
+    a: "사진 파일은 서버로 전송되지 않습니다 (기기 내 브라우저 처리). 경량 MODNet FP16(Apache 2.0) 모델이 사용자의 브라우저 Web Worker 안에서 직접 실행됩니다.",
   },
   {
     q: "투명 배경(누끼) PNG로 저장해서 PPT나 쇼핑몰 이미지에 바로 쓸 수 있나요?",
@@ -95,9 +95,9 @@ export default function RemoveBackgroundPage() {
           AI 사진 배경 제거 · 변경 (무료 로컬 누끼)
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[#6B7280] sm:text-base">
-          여권사진뿐 아니라 프로필·전신·일상 사진도 원본 비율 그대로 배경을
-          투명 PNG로 제거하거나 단색·그라데이션·배경 흐림(아웃포커싱)·내 배경
-          사진으로 즉시 교체하세요.
+          이력서·프로필·SNS 사진의 배경을 원본 비율 그대로 투명 PNG로 제거하거나
+          단색·그라데이션·배경 흐림(아웃포커싱)·내 배경 사진으로 교체하세요.
+          (공식 여권·신분증은 제출처 규정을 먼저 확인하세요.)
         </p>
       </header>
 
@@ -162,8 +162,8 @@ export default function RemoveBackgroundPage() {
           {[
             {
               href: "/passport-photo",
-              title: "AI 여권사진 메이커",
-              desc: "화이트 배경 교체 · 4×6 인화지 8장 자동 배치",
+              title: "여권사진 규격 크롭 · 4×6 배치",
+              desc: "원본 배경 유지 크롭 · 4×6 인화지 8장 자동 배치",
             },
             {
               href: "/face-blur",

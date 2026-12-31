@@ -8,6 +8,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
+  AlertTriangle,
   CheckCircle2,
   Download,
   Eye,
@@ -24,6 +25,7 @@ import {
   Trash2,
   Undo2,
 } from "lucide-react";
+import { MobileSaveFallback } from "@/components/wizard/MobileSaveFallback";
 import {
   isHeicFile,
   prepareImagePreview,
@@ -79,6 +81,7 @@ export function PrivacyBlurEditor({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoToast, setInfoToast] = useState<string | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [fallbackImageUrl, setFallbackImageUrl] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
 
   // 경로(variant)별 기본 옵션: /id-masking은 주민번호 뒷자리 + 전화번호 + 검은 박스 ON
@@ -603,14 +606,19 @@ export function PrivacyBlurEditor({
     setIsExporting(true);
     setErrorMsg(null);
     try {
+      const effectiveStyle: MaskStyle = isIdMode ? "solid" : maskStyle;
       const exported = await exportCleanMaskedImage(
         img,
         regions,
-        maskStyle,
+        effectiveStyle,
         intensity,
         format
       );
       triggerBrowserDownload(exported.blob, exported.filename);
+      setFallbackImageUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(exported.blob);
+      });
       setExportNotice(
         isEn
           ? `Saved ${exported.filename} (${exported.width}×${exported.height}px · EXIF & GPS stripped)`
@@ -636,8 +644,8 @@ export function PrivacyBlurEditor({
         <span className="inline-flex items-center gap-2">
           <Lock className="h-4 w-4 shrink-0 text-emerald-600" />
           {isEn
-            ? "Your photo is never uploaded to any server — processed 100% locally on your device."
-            : "사진은 서버로 전송되지 않으며 내 기기 안에서만 안전하게 처리됩니다."}
+            ? "Your photo files are never uploaded to a server (processed locally in your browser)."
+            : "사진 파일은 서버로 전송되지 않습니다 (기기 내 브라우저 처리)."}
         </span>
         <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
           <ShieldCheck className="h-3.5 w-3.5" />
@@ -862,40 +870,62 @@ export function PrivacyBlurEditor({
                   <Square className="h-4 w-4 text-[#3B6EF6]" />
                   {isEn ? "Masking Style" : "마스킹 스타일"}
                 </span>
-                <div className="mt-2.5 grid grid-cols-3 gap-2">
-                  {(
-                    [
-                      {
-                        id: "pixelate",
-                        ko: "모자이크",
-                        en: "Pixelate",
-                      },
-                      {
-                        id: "blur",
-                        ko: "블러",
-                        en: "Blur",
-                      },
-                      {
-                        id: "solid",
-                        ko: "검은 박스",
-                        en: "Solid Black",
-                      },
-                    ] as const
-                  ).map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setMaskStyle(item.id)}
-                      className={`h-10 rounded-full px-2 text-xs font-bold transition-colors sm:text-sm ${
-                        maskStyle === item.id
-                          ? "bg-[#3B6EF6] text-white shadow-xs"
-                          : "border border-slate-200 bg-white text-[#111827] hover:border-[#3B6EF6] hover:text-[#3B6EF6]"
-                      }`}
-                    >
-                      {isEn ? item.en : item.ko}
-                    </button>
-                  ))}
-                </div>
+                {isIdMode ? (
+                  <div className="mt-2.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#374151]">
+                    <p className="font-bold text-[#111827]">
+                      {isEn
+                        ? "Solid Black Box Locked (Safest for IDs & Documents)"
+                        : "완전 불투명 검은 박스 고정 (신분증·서류 안전 기본값)"}
+                    </p>
+                    <p className="mt-1 text-[#6B7280]">
+                      {isEn
+                        ? "Blur/mosaic can sometimes be partially reversed on text or digits. ID redaction uses 100% opaque pixel overwrite."
+                        : "문자·신분증·번호판은 흐림(블러)보다 복원 우려가 적은 불투명 단색 박스로 픽셀을 완전히 덮어씁니다."}
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="mt-2.5 grid grid-cols-3 gap-2">
+                      {(
+                        [
+                          {
+                            id: "pixelate",
+                            ko: "모자이크",
+                            en: "Pixelate",
+                          },
+                          {
+                            id: "blur",
+                            ko: "블러",
+                            en: "Blur",
+                          },
+                          {
+                            id: "solid",
+                            ko: "검은 박스",
+                            en: "Solid Black",
+                          },
+                        ] as const
+                      ).map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setMaskStyle(item.id)}
+                          className={`h-10 rounded-full px-2 text-xs font-bold transition-colors sm:text-sm ${
+                            maskStyle === item.id
+                              ? "bg-[#3B6EF6] text-white shadow-xs"
+                              : "border border-slate-200 bg-white text-[#111827] hover:border-[#3B6EF6] hover:text-[#3B6EF6]"
+                          }`}
+                        >
+                          {isEn ? item.en : item.ko}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-[11px] leading-relaxed text-[#6B7280]">
+                      {isEn
+                        ? "Recommended: Use Solid Black Box for text, ID numbers, and license plates to prevent visual recovery."
+                        : "권장: 문자·신분증·차량 번호판은 복원 우려가 적은 '검은 박스(불투명 단색)' 사용을 권장합니다."}
+                    </p>
+                  </>
+                )}
               </div>
 
               <div className="border-t border-slate-200/70 pt-4">
@@ -1078,6 +1108,16 @@ export function PrivacyBlurEditor({
             </div>
           )}
 
+          {/* 저장 전 직접 확인 필수 안내 */}
+          <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs leading-relaxed font-medium text-amber-950 sm:text-sm">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <span>
+              {isEn
+                ? "Auto-detection may miss some faces or text. Always inspect the preview carefully and drag to cover any missed area before saving."
+                : "자동 탐지는 일부 얼굴·문자를 놓칠 수 있습니다. 저장 전 미리보기를 직접 확인하고 누락된 부분은 드래그해 가려주세요."}
+            </span>
+          </div>
+
           {/* 원본 해상도 다운로드 액션 버튼 */}
           <div className="flex flex-col gap-3 pt-1">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1122,6 +1162,16 @@ export function PrivacyBlurEditor({
               <RotateCcw className="h-4 w-4" />
               <span>{isEn ? "Choose Another Photo" : "다른 사진 선택하기"}</span>
             </button>
+
+            <MobileSaveFallback
+              locale={locale}
+              imageUrl={fallbackImageUrl}
+              alt={
+                isEn
+                  ? "Redacted image preview for mobile save"
+                  : "가리기 완료 이미지 저장용 미리보기"
+              }
+            />
           </div>
         </div>
       )}

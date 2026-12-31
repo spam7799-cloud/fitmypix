@@ -101,7 +101,15 @@ export function EnPresetSeoGuide({ preset }: EnPresetSeoGuideProps) {
     },
     {
       label: "Privacy Protection",
-      value: "100% Local Browser Processing (Zero Server Uploads)",
+      value: "Photo files are never uploaded to a server (local browser processing)",
+    },
+    {
+      label: "Official Source",
+      value: "[Official source verification needed]",
+    },
+    {
+      label: "Last Verified Date",
+      value: "[Verification needed]",
     },
   ];
 

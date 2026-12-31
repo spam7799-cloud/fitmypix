@@ -30,6 +30,7 @@ import type { CropAreaPixels, EnPreset, ImageProcessResult } from "@/lib/types";
 import { AdSlot } from "@/components/AdSlot";
 import { CompletionRecommendations } from "@/components/wizard/CompletionRecommendations";
 import { FaceGuideOverlay } from "@/components/wizard/FaceGuideOverlay";
+import { MobileSaveFallback } from "@/components/wizard/MobileSaveFallback";
 import { WizardBackgroundOption } from "@/components/wizard/WizardBackgroundOption";
 import { WizardStepIndicator } from "@/components/wizard/WizardStepIndicator";
 
@@ -472,6 +473,7 @@ export function EnSinglePhotoWizard({ preset }: EnSinglePhotoWizardProps) {
 
           <WizardBackgroundOption
             locale="en"
+            presetSlug={preset.slug}
             value={bgColorHex}
             onChange={setBgColorHex}
             disabled={Boolean(busyMessage)}
@@ -687,6 +689,12 @@ export function EnSinglePhotoWizard({ preset }: EnSinglePhotoWizardProps) {
               </button>
             </div>
           </div>
+
+          <MobileSaveFallback
+            locale="en"
+            imageUrl={result.objectUrl}
+            alt={`${preset.title} converted image for mobile save`}
+          />
 
           <CompletionRecommendations currentSlug={preset.slug} locale="en" />
 

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "FitMyPix — 100% 本地处理护照·签证证件照裁剪与压图",
     description:
-      "无需上传服务器，3 秒内精准匹配官方像素尺寸、300DPI 与 KB 文件大小限制。",
+      "照片文件绝不上传服务器（浏览器本地处理），精准匹配官方像素尺寸、300DPI 与 KB 文件大小限制。",
     url: "https://fitmypix.com/zh",
     siteName: "FitMyPix",
     type: "website",

@@ -4,6 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import messages from "@/data/messages.ko.json";
 
+/** 실제 유료 결제 도입 시 true로 전환해 푸터에 환불정책 링크 노출 */
+const SHOW_REFUND_LINKS = false;
+
 export function Footer() {
   const pathname = usePathname() || "/";
   const locale =
@@ -104,12 +107,14 @@ export function Footer() {
             >
               {termsLabel}
             </Link>
-            <Link
-              href={refundHref}
-              className="font-medium transition-colors hover:text-[#111827]"
-            >
-              {refundLabel}
-            </Link>
+            {SHOW_REFUND_LINKS && (
+              <Link
+                href={refundHref}
+                className="font-medium transition-colors hover:text-[#111827]"
+              >
+                {refundLabel}
+              </Link>
+            )}
             <a
               href="mailto:contact@fitmypix.com"
               className="font-medium text-[#3B6EF6] transition-colors hover:text-[#2554D6]"

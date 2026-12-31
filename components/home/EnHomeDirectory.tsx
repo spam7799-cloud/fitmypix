@@ -8,18 +8,18 @@ import {
   type MouseEvent,
 } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   ArrowUpRight,
   CircleHelp,
-  FileImage,
   Flag,
   Globe,
+  ImagePlus,
   Layers,
   Lock,
   MapPinOff,
   Palette,
-  ScanFace,
   Search,
   ShieldCheck,
   SlidersHorizontal,
@@ -47,95 +47,72 @@ const CATEGORY_TABS: { id: EnFilterCategory; label: string }[] = [
   { id: "tools", label: "Tools" },
 ];
 
-const AI_SHOWCASE_CARDS = [
-  {
-    href: "/en/passport-photo",
-    icon: UserCheck,
-    iconColor: "text-amber-300",
-    glowClass: "icon-glow-amber",
-    badge: "NEW · AI White BG",
-    title: "AI Passport Photo Maker",
-    desc: "Skip the photo booth — click to pick a person, pure white background, and 4×6 print sheet (6 or 8 photos).",
-    cta: "Create Passport Photo",
-  },
-  {
-    href: "/en/remove-background",
-    icon: Palette,
-    iconColor: "text-violet-300",
-    glowClass: "icon-glow-violet",
-    badge: "NEW · PNG & Custom BG",
-    title: "AI Background Remover",
-    desc: "Keep original ratio — transparent PNG cutout, solid colors, gradients, portrait blur, or custom photo BG.",
-    cta: "Remove / Change BG",
-  },
-  {
-    href: "/en/face-blur",
-    icon: ScanFace,
-    iconColor: "text-sky-300",
-    glowClass: "icon-glow-sky",
-    badge: "NEW · Local AI Blur",
-    title: "Private Online Face Blur",
-    desc: "Auto AI multi-face detection for travel & group photos — click your own face to unblur, drag to add boxes.",
-    cta: "Start Face Blur",
-  },
-  {
-    href: "/en/id-masking",
-    icon: ShieldCheck,
-    iconColor: "text-emerald-300",
-    glowClass: "icon-glow-cyan",
-    badge: "NEW · Local OCR",
-    title: "ID & Document Redaction",
-    desc: "Zero cloud risk — local OCR ID & phone redaction plus irreversible solid black boxes and EXIF stripping.",
-    cta: "Redact ID Safely",
-  },
+const EN_QUICK_DESTINATIONS = [
+  { href: "/en/ds-160-photo-tool", label: "US Visa DS-160 Photo (Original BG · 600×600px · <240KB)" },
+  { href: "/en/uk-eu-passport-photo", label: "UK / Schengen / AU Passport (35×45mm · <200KB)" },
+  { href: "/en/passport-photo", label: "Passport 4×6 Print Sheet (Original BG · 6 or 8 photos)" },
+  { href: "/en/compress-20kb", label: "Compress Image to 20KB (Exam & Form Portals)" },
+  { href: "/en/compress-100kb", label: "Compress Image to 100KB (Passport & Documents)" },
+  { href: "/en/id-masking", label: "ID & Document Redaction (Opaque Solid Black Box)" },
+  { href: "/en/face-blur", label: "Auto Face Blur (Group & Travel Photos)" },
+  { href: "/en/remove-background", label: "Background Editor — Resumes, Profiles & SNS" },
+  { href: "/en/heic-to-jpg", label: "iPhone HEIC to JPG Converter" },
 ] as const;
 
-const QUICK_FEATURE_CARDS = [
+const EN_CORE_SIX_TOOLS = [
   {
     num: "01",
-    href: "/en/passport-photo",
-    icon: Globe,
+    href: "/en/ds-160-photo-tool",
+    icon: Flag,
     iconColor: "text-sky-300",
     glowClass: "icon-glow-sky",
-    title: "Passport & Visa",
-    subtitle: "AI white BG & 4×6 sheet",
+    title: "US Visa / DS-160",
+    subtitle: "Original BG · 600×600px · Under 240KB",
   },
   {
     num: "02",
-    href: "/en/ds-160-photo-tool",
-    icon: Flag,
+    href: "/en/uk-eu-passport-photo",
+    icon: Globe,
     iconColor: "text-violet-300",
     glowClass: "icon-glow-violet",
-    title: "US 2×2 / DS-160",
-    subtitle: "600×600px under 240KB",
+    title: "UK / EU Passport",
+    subtitle: "Original BG · 35×45mm · Under 200KB",
   },
   {
     num: "03",
-    href: "/en/heic-to-jpg",
-    icon: FileImage,
-    iconColor: "text-cyan-300",
-    glowClass: "icon-glow-cyan",
-    title: "HEIC to JPG",
-    subtitle: "Batch iPhone conversion",
-  },
-  {
-    num: "04",
     href: "/en/compress-20kb",
     icon: SlidersHorizontal,
     iconColor: "text-amber-300",
     glowClass: "icon-glow-amber",
-    title: "Exact KB Resize",
-    subtitle: "10KB–100KB precision cap",
+    title: "Exact KB Compression",
+    subtitle: "10KB–100KB precision local compressor",
+  },
+  {
+    num: "04",
+    href: "/en/passport-photo",
+    icon: UserCheck,
+    iconColor: "text-cyan-300",
+    glowClass: "icon-glow-cyan",
+    title: "Passport 4×6 Sheet",
+    subtitle: "Original BG crop · 6 or 8 cut print layout",
   },
   {
     num: "05",
-    href: "/en/face-blur",
+    href: "/en/id-masking",
     icon: ShieldCheck,
     iconColor: "text-emerald-300",
     glowClass: "icon-glow-cyan",
-    title: "Privacy & Face Blur",
-    subtitle: "Blur faces, IDs & docs locally",
-    isNew: true,
+    title: "ID & Face Redaction",
+    subtitle: "Solid black boxes · Auto EXIF/GPS strip",
+  },
+  {
+    num: "06",
+    href: "/en/remove-background",
+    icon: Palette,
+    iconColor: "text-pink-300",
+    glowClass: "icon-glow-violet",
+    title: "Background Editor",
+    subtitle: "Transparent PNG & colors (Resumes / SNS)",
   },
 ] as const;
 
@@ -159,16 +136,16 @@ const WHY_FITMYPIX = [
 
 const EN_HOME_FAQ: PresetFaqItem[] = [
   {
-    q: "Are my photos ever uploaded for AI passport background removal, face blur, or OCR?",
-    a: "Never. Every Apache 2.0 model (MODNet, MediaPipe FaceDetector, Tesseract.js) runs 100% locally inside your browser memory—zero bytes of your photo ever leave your device.",
+    q: "Are my photo files ever uploaded to a server?",
+    a: "Your photo files are never uploaded to a server (processed locally in your browser). Cropping, KB compression, face detection, OCR, and background editing run directly inside your device memory.",
+  },
+  {
+    q: "Why is AI background replacement disabled on official passport and visa presets?",
+    a: "Many government and embassy portals reject AI-edited or background-replaced passport and visa photos. Keeping your original plain-wall background while formatting crop, DPI, and KB size reduces rejection risk. For resumes, profiles, and SNS, use our dedicated Background Editor.",
   },
   {
     q: "Does FitMyPix strip hidden GPS coordinates and EXIF camera data?",
     a: "Yes. All exported images are cleanly re-encoded through HTML5 Canvas, automatically stripping GPS location, camera model, and timestamps.",
-  },
-  {
-    q: "Can I still use all existing passport resizers, 10KB–100KB compressors, and HEIC to JPG?",
-    a: "Yes. Every existing preset and tool remains cleanly organized right below in the Resizing, KB Compression & HEIC section.",
   },
 ];
 
@@ -185,8 +162,12 @@ function handleCardPointerMove(event: MouseEvent<HTMLElement>) {
 }
 
 export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
+  const router = useRouter();
   const mainRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const [selectedDest, setSelectedDest] = useState<string>(
+    EN_QUICK_DESTINATIONS[0].href
+  );
   const [selectedCategory, setSelectedCategory] =
     useState<EnFilterCategory>("all");
   const [query, setQuery] = useState("");
@@ -257,7 +238,7 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
             <div className="hero-rise hero-rise-1 flex flex-wrap items-center justify-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-200 backdrop-blur-md">
                 <Lock className="h-3.5 w-3.5 text-emerald-400" strokeWidth={2.3} />
-                <span>Zero Server Uploads</span>
+                <span>Photo Files Never Uploaded (Browser-Local)</span>
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/25 bg-sky-300/10 px-3 py-1 text-xs font-semibold text-sky-100 backdrop-blur-md">
                 <MapPinOff className="h-3.5 w-3.5 text-sky-300" strokeWidth={2.2} />
@@ -265,96 +246,100 @@ export function EnHomeDirectory({ presets }: EnHomeDirectoryProps) {
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-xs font-semibold text-amber-100 backdrop-blur-md">
                 <Zap className="h-3.5 w-3.5 text-amber-300" strokeWidth={2.2} />
-                <span>Free &amp; Instant — No Install</span>
+                <span>Free · No Sign-Up</span>
               </span>
             </div>
 
             <h1 className="hero-rise hero-rise-2 mt-6 text-2xl leading-[1.2] font-extrabold tracking-tight text-white sm:text-4xl sm:leading-[1.15] lg:text-[46px]">
-              100% Local AI Photo &amp; Privacy Toolkit —{" "}
+              Format &amp; Protect Photos Privately —{" "}
               <span className="bg-gradient-to-r from-white via-indigo-100 to-sky-200 bg-clip-text text-transparent">
-                Zero Server Uploads
+                Without Uploading
               </span>
             </h1>
 
             <p className="hero-rise hero-rise-3 mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-indigo-100/82 sm:text-base lg:text-lg">
-              Auto face blur, ID redaction, white-background passport photos,
-              and instant resizing. Everything runs privately inside your
-              browser.
+              Your photo files are never uploaded to a server (processed locally
+              in your browser). Keep original backgrounds for official IDs,
+              compress KB size, or redact sensitive details.
             </p>
           </div>
 
-          <div className="hero-rise hero-rise-4 mx-auto mt-10 grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {AI_SHOWCASE_CARDS.map((card) => {
-              const Icon = card.icon;
-              return (
-                <Link
-                  key={card.href}
-                  href={card.href}
-                  onMouseMove={handleCardPointerMove}
-                  className="glass-hero-card group flex flex-col justify-between rounded-2xl p-6 text-left"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#F5B400]/35 bg-[#F5B400]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#FCD34D]">
-                        {card.badge}
-                      </span>
-                      <Icon
-                        className={`${card.glowClass} h-6 w-6 shrink-0 ${card.iconColor} transition-transform duration-300 group-hover:scale-110`}
-                        strokeWidth={1.9}
-                      />
-                    </div>
-
-                    <h2 className="mt-4 text-lg font-extrabold tracking-tight text-white sm:text-xl">
-                      {card.title}
-                    </h2>
-                    <p className="mt-2 text-xs leading-relaxed text-indigo-100/80 sm:text-sm">
-                      {card.desc}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#F5B400] transition-colors group-hover:text-[#FFD65A]">
-                    <span>{card.cta}</span>
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </div>
-                </Link>
-              );
-            })}
+          {/* 1. Quick-Start Destination Selector */}
+          <div className="hero-rise hero-rise-4 mx-auto mt-8 max-w-3xl rounded-3xl border border-white/15 bg-white/[0.07] p-4 shadow-2xl backdrop-blur-xl sm:p-6">
+            <label
+              htmlFor="en-home-destination-select"
+              className="block text-left text-xs font-bold tracking-wide text-indigo-100/90 sm:text-sm"
+            >
+              Where are you submitting your photo?
+            </label>
+            <div className="mt-2.5 flex flex-col gap-2.5 sm:flex-row">
+              <select
+                id="en-home-destination-select"
+                value={selectedDest}
+                onChange={(e) => setSelectedDest(e.target.value)}
+                className="h-12 flex-1 rounded-2xl border border-white/20 bg-[#0d0a2b] px-4 text-sm font-semibold text-white focus:border-[#F5B400] focus:outline-none"
+              >
+                {EN_QUICK_DESTINATIONS.map((dest) => (
+                  <option key={dest.href} value={dest.href}>
+                    {dest.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => router.push(selectedDest)}
+                className="cta-gold-sheen inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#F5B400] px-6 text-sm font-extrabold text-[#07061A] shadow-sm hover:bg-[#FFC629]"
+              >
+                <ImagePlus className="h-4 w-4" />
+                <span>Open Tool</span>
+              </button>
+            </div>
+            <p className="mt-2.5 text-left text-[11px] text-indigo-200/75">
+              Processing time may vary by device · Keep your original plain-wall background for official passport &amp; visa checks.
+            </p>
           </div>
-          {/* 5-Column Responsive Quick Feature Cards (01–05) */}
-          <div className="hero-rise hero-rise-5 mx-auto mt-6 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {QUICK_FEATURE_CARDS.map((item) => {
+
+          {/* 2. Core 6 Tool Cards */}
+          <div className="hero-rise hero-rise-5 mx-auto mt-6 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3">
+            {EN_CORE_SIX_TOOLS.map((item) => {
               const Icon = item.icon;
-              const isNew = "isNew" in item && item.isNew;
               return (
                 <Link
                   key={item.num}
                   href={item.href}
                   onMouseMove={handleCardPointerMove}
-                  className={`glass-hero-card glass-hero-card-float group flex flex-col items-center justify-center rounded-2xl px-3.5 py-5 text-center ${
-                    item.num === "05" ? "col-span-2 sm:col-span-1" : ""
-                  }`}
+                  className="glass-hero-card glass-hero-card-float group flex flex-col items-start justify-between rounded-2xl p-4 text-left sm:p-5"
                 >
-                  <span className="chrome-kicker absolute top-2.5 left-3 text-indigo-200/50 transition-colors group-hover:text-white">
-                    {item.num}
-                  </span>
-                  {isNew && (
-                    <span className="absolute top-2.5 right-2.5 rounded-full bg-[#F5B400] px-1.5 py-[1px] text-[9px] font-extrabold text-[#07061A]">
-                      NEW
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span className="chrome-kicker text-indigo-200/60 transition-colors group-hover:text-white">
+                      {item.num}
                     </span>
-                  )}
-                  <Icon
-                    className={`${item.glowClass} mt-2 h-6 w-6 ${item.iconColor} transition-transform duration-300 group-hover:scale-110`}
-                    strokeWidth={1.9}
-                  />
-                  <span className="mt-2.5 text-xs font-bold tracking-tight text-white sm:text-sm">
-                    {item.title}
-                  </span>
-                  <span className="mt-1 text-[11px] leading-snug text-indigo-200/75">
-                    {item.subtitle}
-                  </span>
+                    <Icon
+                      className={`${item.glowClass} h-5 w-5 ${item.iconColor} transition-transform duration-300 group-hover:scale-110`}
+                      strokeWidth={1.9}
+                    />
+                  </div>
+                  <div className="mt-3">
+                    <span className="block text-sm font-extrabold tracking-tight text-white sm:text-base">
+                      {item.title}
+                    </span>
+                    <span className="mt-1 block text-[11px] leading-snug text-indigo-200/80 sm:text-xs">
+                      {item.subtitle}
+                    </span>
+                  </div>
                 </Link>
               );
             })}
+          </div>
+
+          <div className="mt-5 text-center">
+            <a
+              href="#directory"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-100/90 transition-colors hover:text-white sm:text-sm"
+            >
+              <span>Browse all {presets.length} global formats</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </a>
           </div>
         </div>
       </section>

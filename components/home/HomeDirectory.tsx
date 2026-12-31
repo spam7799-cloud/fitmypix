@@ -8,21 +8,21 @@ import {
   type MouseEvent,
 } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   ArrowUpRight,
   Award,
   BookOpen,
+  Car,
   CircleHelp,
-  FileImage,
+  ImagePlus,
   Layers,
   Lock,
   MapPinOff,
   Palette,
-  ScanFace,
   Search,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
   UserCheck,
   X,
@@ -47,95 +47,74 @@ const CATEGORY_TABS: { id: FilterCategory; label: string }[] = [
   { id: "daily", label: "용량·HEIC·일상" },
 ];
 
-const AI_SHOWCASE_CARDS = [
-  {
-    href: "/passport-photo",
-    icon: UserCheck,
-    iconColor: "text-amber-300",
-    glowClass: "icon-glow-amber",
-    badge: "NEW · AI 화이트 배경",
-    title: "AI 여권사진 메이커",
-    desc: "사진관 2만 원 아끼기 — 사람 클릭 지정, 화이트 배경 교체, 4×6 인화지 8장 자동 배치",
-    cta: "여권사진 만들기",
-  },
-  {
-    href: "/remove-background",
-    icon: Palette,
-    iconColor: "text-violet-300",
-    glowClass: "icon-glow-violet",
-    badge: "NEW · 투명 PNG·합성",
-    title: "AI 사진 배경 제거·변경",
-    desc: "원본 비율 그대로 투명 누끼 PNG, 단색·그라데이션, 배경 흐림(아웃포커싱), 내 배경 사진 합성",
-    cta: "배경 제거·변경 시작",
-  },
-  {
-    href: "/face-blur",
-    icon: ScanFace,
-    iconColor: "text-sky-300",
-    glowClass: "icon-glow-sky",
-    badge: "NEW · AI 얼굴 탐지",
-    title: "AI 얼굴 자동 모자이크",
-    desc: "유치원·부동산·여행 사진 필수 — AI 자동 얼굴 탐지, 주인공만 클릭해서 제외, 수동 드래그",
-    cta: "얼굴 모자이크 시작",
-  },
-  {
-    href: "/id-masking",
-    icon: ShieldCheck,
-    iconColor: "text-emerald-300",
-    glowClass: "icon-glow-cyan",
-    badge: "NEW · 로컬 OCR 자동",
-    title: "신분증·서류 개인정보 마스킹",
-    desc: "외부 서버 업로드 걱정 끝 — 주민번호 뒷자리·전화번호 가리기 & 검은 박스 수동 마스킹",
-    cta: "신분증 안전 가리기",
-  },
+const QUICK_DESTINATIONS = [
+  { href: "/gov24-passport", label: "정부24 온라인 여권사진 (원본 배경 · 413×531px)" },
+  { href: "/gov24-id", label: "정부24 주민등록증 재발급 (원본 배경 · 100KB)" },
+  { href: "/driver-license-photo", label: "운전면허증 갱신·재발급 (원본 배경 · 350×450px)" },
+  { href: "/qnet-photo", label: "큐넷(Q-Net) 국가자격증 원서 (300×400px)" },
+  { href: "/resume-photo", label: "이력서·채용 증명사진 (3:4 · 500KB)" },
+  { href: "/passport-photo", label: "여권·반명함 4×6 인화지 8장 배치 (원본 배경)" },
+  { href: "/id-masking", label: "신분증·서류 가리기 (불투명 검은 박스)" },
+  { href: "/face-blur", label: "얼굴 자동 모자이크 (단체·여행 사진)" },
+  { href: "/remove-background", label: "배경 편집 — 이력서·프로필·SNS용 투명 PNG/합성" },
+  { href: "/compress-photo", label: "사진 용량 줄이기 (50~500KB)" },
+  { href: "/heic-to-jpg", label: "아이폰 HEIC → JPG 변환" },
 ] as const;
 
-const QUICK_FEATURE_CARDS = [
+const CORE_SIX_TOOLS = [
   {
     num: "01",
-    href: "/passport-photo",
+    href: "/gov24-passport",
     icon: BookOpen,
     iconColor: "text-sky-300",
     glowClass: "icon-glow-sky",
-    title: "여권·비자 사진",
-    subtitle: "AI 화이트 배경·4×6 인화",
+    title: "정부24 여권사진",
+    subtitle: "원본 배경 유지 · 413×531px · 500KB",
   },
   {
     num: "02",
+    href: "/driver-license-photo",
+    icon: Car,
+    iconColor: "text-amber-300",
+    glowClass: "icon-glow-amber",
+    title: "운전면허증 사진",
+    subtitle: "원본 배경 유지 · 350×450px · 250KB",
+  },
+  {
+    num: "03",
     href: "/qnet-photo",
     icon: Award,
     iconColor: "text-violet-300",
     glowClass: "icon-glow-violet",
-    title: "자격증·원서(큐넷 등)",
-    subtitle: "공식 픽셀·KB 자동 맞춤",
-  },
-  {
-    num: "03",
-    href: "/heic-to-jpg",
-    icon: FileImage,
-    iconColor: "text-cyan-300",
-    glowClass: "icon-glow-cyan",
-    title: "HEIC → JPG 변환",
-    subtitle: "아이폰 고화질 일괄 변환",
+    title: "큐넷·자격증 원서",
+    subtitle: "300×400px · 200KB 이하 자동 맞춤",
   },
   {
     num: "04",
-    href: "/compress-photo",
-    icon: SlidersHorizontal,
-    iconColor: "text-amber-300",
-    glowClass: "icon-glow-amber",
-    title: "자유 크기·용량 조절",
-    subtitle: "50~500KB 정밀 압축",
+    href: "/passport-photo",
+    icon: UserCheck,
+    iconColor: "text-cyan-300",
+    glowClass: "icon-glow-cyan",
+    title: "여권·4×6 인화 배치",
+    subtitle: "원본 배경 크롭 · 4×6 인화지 8장",
   },
   {
     num: "05",
-    href: "/face-blur",
+    href: "/id-masking",
     icon: ShieldCheck,
     iconColor: "text-emerald-300",
     glowClass: "icon-glow-cyan",
-    title: "개인정보·얼굴 모자이크",
-    subtitle: "얼굴·주민번호·서류 안전 가리기",
-    isNew: true,
+    title: "신분증·얼굴 가리기",
+    subtitle: "불투명 검은 박스 · EXIF/GPS 자동 삭제",
+  },
+  {
+    num: "06",
+    href: "/remove-background",
+    icon: Palette,
+    iconColor: "text-pink-300",
+    glowClass: "icon-glow-violet",
+    title: "배경 편집 (프로필·SNS)",
+    subtitle: "투명 PNG·단색·흐림 (이력서·프로필용)",
   },
 ] as const;
 
@@ -159,16 +138,16 @@ const WHY_FITMYPIX = [
 
 const HOME_FAQ: PresetFaqItem[] = [
   {
-    q: "AI 여권사진·얼굴 모자이크·신분증 가리기 시 사진이 외부 서버로 전송되나요?",
-    a: "절대 전송되지 않습니다. MODNet(배경 분리), MediaPipe(얼굴 탐지), Tesseract.js(로컬 OCR) 등 모든 Apache 2.0 오픈소스 모델이 사용자의 브라우저 메모리 안에서 직접 실행되어 서버 전송 0바이트를 보장합니다.",
+    q: "여권·신분증·모자이크 작업 시 사진 파일이 외부 서버로 전송되나요?",
+    a: "사진 파일은 서버로 전송되지 않습니다 (기기 내 브라우저 처리). 크롭·압축·얼굴 탐지·OCR·배경 분리 모두 사용자의 브라우저 메모리 안에서 직접 실행됩니다.",
+  },
+  {
+    q: "공식 여권·주민등록증·운전면허 사진에서 AI 배경 교체를 지원하지 않는 이유는 무엇인가요?",
+    a: "외교부 등 공식 신분증·여권 사진은 AI 편집·가공·배경 제거/합성 시 심사에서 반려될 수 있습니다. 흰색·단색 벽 앞에서 찍은 원본 배경 그대로 픽셀·용량·4×6 인화 배치만 맞추는 것이 안전합니다. 이력서·프로필·SNS용 배경 편집은 전용 배경 편집 도구에서 이용하실 수 있습니다.",
   },
   {
     q: "저장된 사진의 촬영 위치(GPS)와 기기 EXIF 정보도 삭제되나요?",
-    a: "네. 모든 결과물은 HTML5 Canvas에서 새롭게 재인코딩되어 저장되므로 GPS 좌표, 스마트폰 기종, 촬영 시각 등 숨겨진 EXIF 메타데이터가 자동으로 완전 제거됩니다.",
-  },
-  {
-    q: "기존 정부24 여권·주민등록증·큐넷·실손보험 리사이징과 HEIC 변환도 그대로 쓸 수 있나요?",
-    a: "네. 페이지 중간의 '리사이징 · KB 압축 · HEIC 변환' 디렉터리에서 기존 17종 공식 규격 페이지와 50KB~500KB 정밀 압축을 모두 동일하게 이용하실 수 있습니다.",
+    a: "네. 모든 결과물은 HTML5 Canvas에서 새롭게 재인코딩되어 저장되므로 GPS 좌표, 스마트폰 기종, 촬영 시각 등 숨겨진 EXIF 메타데이터가 자동으로 제거됩니다.",
   },
 ];
 
@@ -185,8 +164,12 @@ function handleCardPointerMove(event: MouseEvent<HTMLElement>) {
 }
 
 export function HomeDirectory({ presets }: HomeDirectoryProps) {
+  const router = useRouter();
   const mainRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const [selectedDest, setSelectedDest] = useState<string>(
+    QUICK_DESTINATIONS[0].href
+  );
   const [selectedCategory, setSelectedCategory] =
     useState<FilterCategory>("all");
   const [query, setQuery] = useState("");
@@ -258,7 +241,7 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
             <div className="hero-rise hero-rise-1 flex flex-wrap items-center justify-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-200 backdrop-blur-md">
                 <Lock className="h-3.5 w-3.5 text-emerald-400" strokeWidth={2.3} />
-                <span>서버 전송 0% (Zero-Upload)</span>
+                <span>사진 파일 서버 미전송 (브라우저 처리)</span>
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/25 bg-sky-300/10 px-3 py-1 text-xs font-semibold text-sky-100 backdrop-blur-md">
                 <MapPinOff className="h-3.5 w-3.5 text-sky-300" strokeWidth={2.2} />
@@ -266,96 +249,100 @@ export function HomeDirectory({ presets }: HomeDirectoryProps) {
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-xs font-semibold text-amber-100 backdrop-blur-md">
                 <Zap className="h-3.5 w-3.5 text-amber-300" strokeWidth={2.2} />
-                <span>설치 없이 무료 즉시 실행</span>
+                <span>회원가입·설치 없이 무료</span>
               </span>
             </div>
 
             <h1 className="hero-rise hero-rise-2 mt-6 text-2xl leading-[1.24] font-extrabold tracking-tight text-white sm:text-4xl sm:leading-[1.18] lg:text-[46px]">
-              서버 전송 0%, 내 기기에서 3초 만에 끝내는{" "}
+              사진을 올리지 않고,{" "}
               <span className="bg-gradient-to-r from-white via-indigo-100 to-sky-200 bg-clip-text text-transparent">
-                AI 사진·프라이버시 툴
+                제출처에 맞게 끝낸다
               </span>
             </h1>
 
             <p className="hero-rise hero-rise-3 mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-indigo-100/82 sm:text-base lg:text-lg">
-              얼굴·신분증 모자이크부터 집에서 만드는 여권사진 화이트 배경, KB
-              용량 압축까지. 사진이 외부 서버로 단 1바이트도 나가지 않습니다.
+              사진 파일은 서버로 전송되지 않습니다 (기기 내 브라우저 처리). 원본
+              배경을 유지한 여권·신분증 규격 맞춤, KB 용량 압축, 개인정보
+              가리기를 한곳에서 처리하세요.
             </p>
           </div>
 
-          {/* ② 신규 AI 킬러 기능 4종 쇼케이스 카드 (최상단 배치, NEW 배지) */}
-          <div className="hero-rise hero-rise-4 mx-auto mt-10 grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {AI_SHOWCASE_CARDS.map((card) => {
-              const Icon = card.icon;
-              return (
-                <Link
-                  key={card.href}
-                  href={card.href}
-                  onMouseMove={handleCardPointerMove}
-                  className="glass-hero-card group flex flex-col justify-between rounded-2xl p-6 text-left"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#F5B400]/35 bg-[#F5B400]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#FCD34D]">
-                        {card.badge}
-                      </span>
-                      <Icon
-                        className={`${card.glowClass} h-6 w-6 shrink-0 ${card.iconColor} transition-transform duration-300 group-hover:scale-110`}
-                        strokeWidth={1.9}
-                      />
-                    </div>
-
-                    <h2 className="mt-4 text-lg font-extrabold tracking-tight text-white sm:text-xl">
-                      {card.title}
-                    </h2>
-                    <p className="mt-2 text-xs leading-relaxed text-indigo-100/80 sm:text-sm">
-                      {card.desc}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#F5B400] transition-colors group-hover:text-[#FFD65A]">
-                    <span>{card.cta}</span>
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </div>
-                </Link>
-              );
-            })}
+          {/* ① 최상단 빠른 시작: "어디에 제출하나요?" 선택기 + 파일 진입 */}
+          <div className="hero-rise hero-rise-4 mx-auto mt-8 max-w-3xl rounded-3xl border border-white/15 bg-white/[0.07] p-4 shadow-2xl backdrop-blur-xl sm:p-6">
+            <label
+              htmlFor="home-destination-select"
+              className="block text-left text-xs font-bold tracking-wide text-indigo-100/90 sm:text-sm"
+            >
+              어디에 제출하나요?
+            </label>
+            <div className="mt-2.5 flex flex-col gap-2.5 sm:flex-row">
+              <select
+                id="home-destination-select"
+                value={selectedDest}
+                onChange={(e) => setSelectedDest(e.target.value)}
+                className="h-12 flex-1 rounded-2xl border border-white/20 bg-[#0d0a2b] px-4 text-sm font-semibold text-white focus:border-[#F5B400] focus:outline-none"
+              >
+                {QUICK_DESTINATIONS.map((dest) => (
+                  <option key={dest.href} value={dest.href}>
+                    {dest.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => router.push(selectedDest)}
+                className="cta-gold-sheen inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#F5B400] px-6 text-sm font-extrabold text-[#07061A] shadow-sm hover:bg-[#FFC629]"
+              >
+                <ImagePlus className="h-4 w-4" />
+                <span>사진 고르러 가기</span>
+              </button>
+            </div>
+            <p className="mt-2.5 text-left text-[11px] text-indigo-200/75">
+              기기 환경에 따라 처리 시간이 달라질 수 있습니다 · 공식 여권·신분증은 원본 배경 그대로 규격만 맞추세요.
+            </p>
           </div>
-          {/* 히어로 하단 5열 반응형 핵심 기능 카드 (01~05, 05번 개인정보·얼굴 모자이크 추가) */}
-          <div className="hero-rise hero-rise-5 mx-auto mt-6 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {QUICK_FEATURE_CARDS.map((item) => {
+
+          {/* ② 자주 쓰는 핵심 6개 도구 카드 */}
+          <div className="hero-rise hero-rise-5 mx-auto mt-6 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3">
+            {CORE_SIX_TOOLS.map((item) => {
               const Icon = item.icon;
-              const isNew = "isNew" in item && item.isNew;
               return (
                 <Link
                   key={item.num}
                   href={item.href}
                   onMouseMove={handleCardPointerMove}
-                  className={`glass-hero-card glass-hero-card-float group flex flex-col items-center justify-center rounded-2xl px-3.5 py-5 text-center ${
-                    item.num === "05" ? "col-span-2 sm:col-span-1" : ""
-                  }`}
+                  className="glass-hero-card glass-hero-card-float group flex flex-col items-start justify-between rounded-2xl p-4 text-left sm:p-5"
                 >
-                  <span className="chrome-kicker absolute top-2.5 left-3 text-indigo-200/50 transition-colors group-hover:text-white">
-                    {item.num}
-                  </span>
-                  {isNew && (
-                    <span className="absolute top-2.5 right-2.5 rounded-full bg-[#F5B400] px-1.5 py-[1px] text-[9px] font-extrabold text-[#07061A]">
-                      NEW
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span className="chrome-kicker text-indigo-200/60 transition-colors group-hover:text-white">
+                      {item.num}
                     </span>
-                  )}
-                  <Icon
-                    className={`${item.glowClass} mt-2 h-6 w-6 ${item.iconColor} transition-transform duration-300 group-hover:scale-110`}
-                    strokeWidth={1.9}
-                  />
-                  <span className="mt-2.5 text-xs font-bold tracking-tight text-white sm:text-sm">
-                    {item.title}
-                  </span>
-                  <span className="mt-1 text-[11px] leading-snug text-indigo-200/75">
-                    {item.subtitle}
-                  </span>
+                    <Icon
+                      className={`${item.glowClass} h-5 w-5 ${item.iconColor} transition-transform duration-300 group-hover:scale-110`}
+                      strokeWidth={1.9}
+                    />
+                  </div>
+                  <div className="mt-3">
+                    <span className="block text-sm font-extrabold tracking-tight text-white sm:text-base">
+                      {item.title}
+                    </span>
+                    <span className="mt-1 block text-[11px] leading-snug text-indigo-200/80 sm:text-xs">
+                      {item.subtitle}
+                    </span>
+                  </div>
                 </Link>
               );
             })}
+          </div>
+
+          <div className="mt-5 text-center">
+            <a
+              href="#directory"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-100/90 transition-colors hover:text-white sm:text-sm"
+            >
+              <span>전체 {presets.length}개 제출처 규격 목록 보기</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </a>
           </div>
         </div>
       </section>

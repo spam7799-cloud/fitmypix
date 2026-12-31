@@ -3,11 +3,11 @@
     "name": "FitMyPix",
     "localBadge": "🔒 서버 전송 없음 (100% 로컬)",
     "localBadgeShort": "🔒 100% 로컬 처리",
-    "tagline": "내 기기 안에서 3초 만에 제출처 사진 규격 완성"
+    "tagline": "사진을 올리지 않고, 제출처에 맞게 끝낸다"
   },
   "home": {
     "heroTitle": "어디에 제출할 사진인가요?",
-    "heroSubtitle": "서버 전송 없이, 내 기기에서 3초 만에 공식 규격 통과",
+    "heroSubtitle": "사진 파일은 서버로 전송되지 않습니다 (기기 내 브라우저 처리)",
     "featuredHeading": "가장 많이 찾는 제출처",
     "allHeading": "전체 14종 모두 보기",
     "searchPlaceholder": "예: 여권, 주민등록증, 큐넷, K-ETA, 미국비자, 실손보험",

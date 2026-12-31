@@ -163,7 +163,7 @@ export function ZhHomeDirectory({ presets }: ZhHomeDirectoryProps) {
             您需要哪种证件照规格？
           </h1>
           <p className="mt-3 text-sm font-normal text-blue-100/90 sm:text-lg">
-            无需上传服务器，3 秒内在本机完成官方像素裁剪与 KB 压缩
+            照片文件绝不上传服务器（浏览器本地处理），轻松完成官方像素裁剪与 KB 压缩
           </p>
 
           {/* 半透明暗色胶囊搜索栏 */}

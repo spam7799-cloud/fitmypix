@@ -7,7 +7,10 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import Link from "next/link";
 import {
+  AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   Download,
   Eye,
@@ -19,25 +22,22 @@ import {
   RotateCcw,
   ScanFace,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
   Users,
   ZoomIn,
 } from "lucide-react";
+import { MobileSaveFallback } from "@/components/wizard/MobileSaveFallback";
 import {
   isHeicFile,
   prepareImagePreview,
   triggerBrowserDownload,
 } from "@/lib/imageProcessor";
 import {
-  BG_PRESETS,
   PASSPORT_SPECS,
-  compositePassportBackground,
   computeAutoPassportCrop,
   export4x6PrintSheetJpg,
   exportSinglePassportJpg,
   getCropRectFromTransform,
-  inferModnetAlphaMatte,
   renderCroppedSourceCanvas,
   type CropTransform,
   type PassportSpec,
@@ -64,11 +64,6 @@ export function PassportPhotoMaker({ locale }: PassportPhotoMakerProps) {
   const imgRef = useRef<HTMLImageElement | null>(null);
   const previewUrlRef = useRef<string | null>(null);
   const croppedSourceRef = useRef<HTMLCanvasElement | null>(null);
-  const matteRef = useRef<{
-    matte: Float32Array;
-    width: number;
-    height: number;
-  } | null>(null);
   const panStartRef = useRef<{
     clientX: number;
     clientY: number;
@@ -96,11 +91,7 @@ export function PassportPhotoMaker({ locale }: PassportPhotoMakerProps) {
     null
   );
   const [showGuide, setShowGuide] = useState<boolean>(true);
-
-  // 3단계: 배경색 & 경계선 다듬기 슬라이더
-  const [bgHex, setBgHex] = useState<string>("#FFFFFF");
-  const [edgeThreshold, setEdgeThreshold] = useState<number>(45);
-  const [edgeSoftness, setEdgeSoftness] = useState<number>(35);
+  const [resultPreviewUrl, setResultPreviewUrl] = useState<string | null>(null);
 
   const currentSpec: PassportSpec =
     PASSPORT_SPECS.find((s) => s.id === specId) ?? PASSPORT_SPECS[0];
@@ -234,29 +225,21 @@ export function PassportPhotoMaker({ locale }: PassportPhotoMakerProps) {
     drawCropPreview();
   }, [drawCropPreview]);
 
-  // 3단계: MODNet 알파 매트 기반 실시간 배경 합성 & 경계선 다듬기 렌더링
+  // 3단계: 원본 배경 유지 규격 완성본 렌더링
   const drawResultPreview = useCallback(() => {
     if (stage !== "result") return;
     const targetCanvas = resultCanvasRef.current;
     const srcCanvas = croppedSourceRef.current;
-    const matte = matteRef.current;
-    if (!targetCanvas || !srcCanvas || !matte) return;
+    if (!targetCanvas || !srcCanvas) return;
 
-    const composited = compositePassportBackground(
-      srcCanvas,
-      matte,
-      bgHex,
-      edgeThreshold,
-      edgeSoftness
-    );
-    targetCanvas.width = composited.width;
-    targetCanvas.height = composited.height;
+    targetCanvas.width = srcCanvas.width;
+    targetCanvas.height = srcCanvas.height;
     const ctx = targetCanvas.getContext("2d");
     if (ctx) {
       ctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
-      ctx.drawImage(composited, 0, 0);
+      ctx.drawImage(srcCanvas, 0, 0);
     }
-  }, [stage, bgHex, edgeThreshold, edgeSoftness]);
+  }, [stage]);
 
   useEffect(() => {
     drawResultPreview();
@@ -410,49 +393,17 @@ export function PassportPhotoMaker({ locale }: PassportPhotoMakerProps) {
     panStartRef.current = null;
   };
 
-  // 3단계: MODNet FP16 Web Worker 실행
-  const handleRunBackgroundRemoval = async () => {
+  // 3단계: 원본 배경 유지 규격 확정 (공식 여권·신분증 AI 배경 편집 차단)
+  const handleFinalizeOriginalBackground = () => {
     const img = imgRef.current;
     if (!img || !cropTransform) return;
 
     setErrorMsg(null);
     setDownloadNotice(null);
-    setProgressPct(5);
-    setBusyLabel(
-      isEn
-        ? "Loading MODNet AI model locally (12.4MB, cached in browser)..."
-        : "로컬 AI 배경 분리 모델(MODNet FP16) 불러오는 중..."
-    );
-
-    try {
-      const cropped = renderCroppedSourceCanvas(img, cropTransform, currentSpec);
-      croppedSourceRef.current = cropped;
-
-      const matte = await inferModnetAlphaMatte(cropped, (pct, st) => {
-        setProgressPct(pct);
-        if (st === "inferring") {
-          setBusyLabel(
-            isEn
-              ? "Separating portrait & synthesizing white background..."
-              : "인물 윤곽선 분리 및 화이트 배경 합성 중..."
-          );
-        }
-      });
-
-      matteRef.current = matte;
-      setStage("result");
-    } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : isEn
-            ? "MODNet background removal failed. Please retry."
-            : "로컬 배경 분리 실행 중 오류가 발생했어요. 다시 시도해 주세요."
-      );
-    } finally {
-      setBusyLabel(null);
-      setProgressPct(null);
-    }
+    const cropped = renderCroppedSourceCanvas(img, cropTransform, currentSpec);
+    croppedSourceRef.current = cropped;
+    setResultPreviewUrl(cropped.toDataURL("image/jpeg", 0.94));
+    setStage("result");
   };
 
   const handleDownloadSingle = async () => {
@@ -506,7 +457,7 @@ export function PassportPhotoMaker({ locale }: PassportPhotoMakerProps) {
     }
     imgRef.current = null;
     croppedSourceRef.current = null;
-    matteRef.current = null;
+    setResultPreviewUrl(null);
     setFaces([]);
     setSelectedFace(null);
     setCropTransform(null);
@@ -517,13 +468,23 @@ export function PassportPhotoMaker({ locale }: PassportPhotoMakerProps) {
 
   return (
     <section className="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm sm:p-8">
+      {/* 상단 규정 준수 경고 배지 (공식 여권·신분증 AI 배경 교체 차단 안내) */}
+      <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/85 px-4 py-3 text-xs leading-relaxed text-amber-950 sm:text-sm">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+        <p>
+          {isEn
+            ? "Official passport, ID, and visa photos may be rejected if edited or background-replaced with AI. Keep your original plain-wall background and format crop, pixels, DPI, and 4×6 print layout only. Check your country's official guidelines first."
+            : "외교부 등 공식 신분증·여권 사진은 AI 편집·가공·배경 제거/합성 시 반려될 수 있습니다. 흰색/단색 벽 앞에서 찍은 원본 배경 그대로 규격(크롭·300 DPI·4×6 인화 배치)만 맞추세요."}
+        </p>
+      </div>
+
       {/* 상단 100% 로컬 신뢰 배지 */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/75 px-4 py-3 text-xs font-semibold text-emerald-800 sm:text-sm">
         <span className="inline-flex items-center gap-2">
           <Lock className="h-4 w-4 shrink-0 text-emerald-600" />
           {isEn
-            ? "Your face photo is never uploaded to any server — processed 100% safely on your device."
-            : "얼굴 사진은 서버로 전송되지 않으며 내 기기 안에서만 100% 안전하게 처리됩니다."}
+            ? "Your photo files are never uploaded to a server (processed locally in your browser)."
+            : "사진 파일은 서버로 전송되지 않습니다 (기기 내 브라우저 처리)."}
         </span>
         <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
           <ShieldCheck className="h-3.5 w-3.5" />
@@ -610,8 +571,8 @@ export function PassportPhotoMaker({ locale }: PassportPhotoMakerProps) {
           </p>
           <p className="mt-1 text-xs text-[#6B7280]">
             {isEn
-              ? "Supports JPG, PNG, WebP & iPhone HEIC · Auto white background + 4×6 print sheet"
-              : "JPG · PNG · WebP · 아이폰 HEIC 지원 · 화이트 배경 합성 + 4×6 인화지 8장 배치"}
+              ? "Supports JPG, PNG, WebP & iPhone HEIC · Original background preserved + 4×6 print sheet"
+              : "JPG · PNG · WebP · 아이폰 HEIC 지원 · 원본 배경 유지 규격 크롭 + 4×6 인화지 8장 배치"}
           </p>
         </div>
       )}
@@ -775,14 +736,14 @@ export function PassportPhotoMaker({ locale }: PassportPhotoMakerProps) {
               <button
                 type="button"
                 disabled={progressPct !== null}
-                onClick={() => void handleRunBackgroundRemoval()}
+                onClick={handleFinalizeOriginalBackground}
                 className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#3B6EF6] px-6 text-base font-bold text-white shadow-sm transition-colors hover:bg-[#2554D6] disabled:opacity-60"
               >
                 <Sparkles className="h-5 w-5" />
                 <span>
                   {isEn
-                    ? "Remove Background & Apply White BG"
-                    : "AI 화이트 배경 제거 · 여권사진 만들기"}
+                    ? "Apply Official Crop (Keep Original Background)"
+                    : "원본 배경 그대로 여권 규격 완성하기"}
                 </span>
               </button>
 
@@ -809,7 +770,7 @@ export function PassportPhotoMaker({ locale }: PassportPhotoMakerProps) {
         </div>
       )}
 
-      {/* STEP 3: MODNet 화이트 배경 결과 & 경계선 다듬기 & 2종 다운로드 */}
+      {/* STEP 3: 규격 점검 & 2종 다운로드 (원본 배경 유지) */}
       {stage === "result" && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
@@ -832,77 +793,34 @@ export function PassportPhotoMaker({ locale }: PassportPhotoMakerProps) {
               </div>
             </div>
 
-            {/* 배경색 & 경계선 다듬기 컨트롤 */}
+            {/* 점검 체크리스트 & 2종 결과물 즉시 다운로드 */}
             <div className="space-y-5 rounded-2xl border border-slate-100 bg-[#F4F6FA]/75 p-5 md:col-span-7">
-              <div>
-                <span className="block text-sm font-bold text-[#111827]">
-                  {isEn ? "Background Color" : "배경색 선택"}
-                </span>
-                <div className="mt-2.5 grid grid-cols-3 gap-2">
-                  {BG_PRESETS.map((bg) => (
-                    <button
-                      key={bg.id}
-                      type="button"
-                      onClick={() => setBgHex(bg.hex)}
-                      className={`flex items-center justify-center gap-2 rounded-full border py-2.5 text-xs font-bold transition-colors ${
-                        bgHex === bg.hex
-                          ? "border-[#3B6EF6] bg-white text-[#3B6EF6] ring-1 ring-[#3B6EF6]"
-                          : "border-slate-200 bg-white text-[#111827] hover:border-[#3B6EF6]/50"
-                      }`}
-                    >
-                      <span
-                        className="h-4 w-4 rounded-full border border-slate-300"
-                        style={{ backgroundColor: bg.hex }}
-                      />
-                      <span>{isEn ? bg.en : bg.ko}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-3 border-t border-slate-200/70 pt-4">
-                <span className="flex items-center gap-1.5 text-sm font-bold text-[#111827]">
-                  <SlidersHorizontal className="h-4 w-4 text-[#3B6EF6]" />
+              <div className="rounded-2xl border border-emerald-200/70 bg-white p-4">
+                <p className="text-sm font-bold text-[#111827]">
                   {isEn
-                    ? "Edge Refinement (Remove Hair Halo)"
-                    : "경계선 다듬기 (머리카락 테두리 보정)"}
-                </span>
-
-                <div>
-                  <div className="flex justify-between text-xs font-semibold text-[#6B7280]">
-                    <span>
-                      {isEn ? "Edge Threshold (Halo Cut)" : "테두리 제거 강도"}
-                    </span>
-                    <span className="tabular-nums font-bold text-[#111827]">
-                      {edgeThreshold}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={edgeThreshold}
-                    onChange={(e) => setEdgeThreshold(Number(e.target.value))}
-                    className="mt-1.5 h-2 w-full cursor-pointer accent-[#3B6EF6]"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-semibold text-[#6B7280]">
-                    <span>{isEn ? "Edge Softness" : "경계선 부드러움"}</span>
-                    <span className="tabular-nums font-bold text-[#111827]">
-                      {edgeSoftness}%
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={edgeSoftness}
-                    onChange={(e) => setEdgeSoftness(Number(e.target.value))}
-                    className="mt-1.5 h-2 w-full cursor-pointer accent-[#3B6EF6]"
-                  />
-                </div>
+                    ? "Pre-Submission Check (Original Background Preserved)"
+                    : "저장 전 직접 확인 체크리스트 (원본 배경 유지)"}
+                </p>
+                <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-[#6B7280]">
+                  <li>
+                    •{" "}
+                    {isEn
+                      ? `Dimensions & DPI: ${currentSpec.width}×${currentSpec.height}px (${currentSpec.sizeMmLabel}) · 300 DPI · EXIF/GPS stripped`
+                      : `규격·해상도: ${currentSpec.width}×${currentSpec.height}px (${currentSpec.sizeMmLabel}) · 300 DPI · EXIF/GPS 자동 삭제`}
+                  </li>
+                  <li>
+                    •{" "}
+                    {isEn
+                      ? "Background is untouched (no AI retouching or artificial cutout) to prevent official passport rejection."
+                      : "여권·신분증 반려 방지를 위해 AI 배경 합성을 적용하지 않고 원본 배경을 그대로 유지했습니다."}
+                  </li>
+                  <li>
+                    •{" "}
+                    {isEn
+                      ? "Verify plain white/light background, no shadows, neutral expression, and clear eyes before submitting."
+                      : "제출 전 단색 밝은 배경, 그림자 없음, 무표정 정면 응시, 눈썹·귀 가림 여부를 직접 확인하세요."}
+                  </li>
+                </ul>
               </div>
 
               {downloadNotice && (
@@ -963,6 +881,32 @@ export function PassportPhotoMaker({ locale }: PassportPhotoMakerProps) {
                   </button>
                 </div>
               </div>
+
+              <MobileSaveFallback
+                locale={locale}
+                imageUrl={resultPreviewUrl}
+                alt={
+                  isEn
+                    ? "Formatted passport photo preview"
+                    : "여권사진 규격 완성 미리보기"
+                }
+              />
+
+              {/* 프로필·이력서용 배경 편집 도구 분리 안내 */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 text-xs">
+                <span className="text-[#6B7280]">
+                  {isEn
+                    ? "Need AI background removal for resumes, profiles, or SNS?"
+                    : "이력서·프로필·SNS용 AI 배경 제거·교체가 필요하신가요?"}
+                </span>
+                <Link
+                  href={isEn ? "/en/remove-background" : "/remove-background"}
+                  className="inline-flex items-center gap-1 font-bold text-[#3B6EF6] hover:underline"
+                >
+                  <span>{isEn ? "Open Background Editor" : "배경 편집 도구로 이동"}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -972,13 +916,13 @@ export function PassportPhotoMaker({ locale }: PassportPhotoMakerProps) {
       <div className="mt-6 space-y-2 border-t border-slate-100 pt-4 text-center">
         <p className="text-xs font-medium text-[#111827]/80">
           {isEn
-            ? "Tip: A front-facing photo taken in front of an evenly lit plain wall achieves the highest online passport approval rate."
-            : "안내: 그림자가 적은 단색 벽 앞에서 정면 촬영한 사진이 외교부/정부24 온라인 심사 통과율이 높습니다."}
+            ? "Tip: A front-facing photo taken in front of an evenly lit plain wall without AI retouching achieves the highest official approval rate."
+            : "안내: 그림자가 적은 흰색·단색 벽 앞에서 정면 촬영한 원본 사진으로 규격만 맞추는 것이 공식 심사 통과율이 가장 높습니다."}
         </p>
         <p className="text-[11px] leading-relaxed text-[#6B7280]">
           {isEn
-            ? "Open-source notice: Local portrait matting uses MODNet (Apache 2.0), face detection uses Google MediaPipe FaceDetector (Apache 2.0), and inference runs on ONNX Runtime Web (MIT)."
-            : "오픈소스 라이선스 고지: 로컬 인물 배경 분리는 MODNet (Apache 2.0), 얼굴 탐지는 Google MediaPipe FaceDetector (Apache 2.0), 추론 엔진은 ONNX Runtime Web (MIT)을 사용합니다."}
+            ? "Open-source notice: Local face detection uses Google MediaPipe FaceDetector (Apache 2.0). Processing time may vary depending on your device."
+            : "오픈소스 라이선스 고지: 로컬 인물 위치 탐지는 Google MediaPipe FaceDetector (Apache 2.0)를 사용합니다. 기기 환경에 따라 처리 시간이 달라질 수 있습니다."}
         </p>
       </div>
     </section>

@@ -5,6 +5,22 @@
 
 ---
 
+## `v2.3-compliance-v2` — 2026-12-31 (규정 준수 · 신뢰 문구 교정 · 가리기 안전성 · 홈/메뉴 UX · 모바일 저장 폴백 개편)
+
+- **디자인·UI 변경점**
+  - 상단 GNB를 **4개 핵심 메뉴(`제출용 사진 · 용량·변환 · 가리기 · 배경 편집`)**로 단순화(KO/EN/ZH 동시 반영)
+  - 국문(`/`)·영문(`/en`) 홈 첫 화면을 **"사진을 올리지 않고, 제출처에 맞게 끝낸다"** 슬로건 + 최상단 **`"어디에 제출하나요?"` 빠른 시작 선택기** + **자주 쓰는 핵심 6개 도구 카드** + 하단 전체 목록·안내 구조로 개편
+  - 유료 결제 도입 전 정합성을 위해 `Footer.tsx`에서 `/refund`·`/en/refund` 링크 숨김 처리(`SHOW_REFUND_LINKS = false`, 페이지 파일은 보존)
+- **기능·규정 준수·안전성·SEO 변경점**
+  - **공식 여권·주민등록증·운전면허증 AI 배경 교체 차단**: `/passport-photo`, `/gov24-passport`, `/gov24-id`, `/driver-license-photo`에서 AI 배경 합성을 비활성화하고 원본 배경 유지 크롭·300DPI·KB 압축·4×6 인화지 배치만 제공(해외 비자·K-ETA도 기본 잠금 및 공식 안내 확인 문구 표기, MODNet 배경 편집 엔진은 이력서·프로필·SNS용 `/remove-background`로 유지)
+  - **가리기 안전성 & 스크립트 격리**: `/id-masking`을 완전 불투명 검은 박스(`solid`)로 고정, `/face-blur`에 문자·번호판 불투명 박스 권장 안내 및 저장 전 직접 확인 경고 배치, `/id-masking`에서 `AdSlot` 제거 및 `data-script-isolation="id-masking"` 격리 적용
+  - **과장·불일치 문구 교정**: `"사진관 2만 원 아끼기"`, `"1바이트"`, `"3초 만에"` 등 문구를 `"사진 파일은 서버로 전송되지 않습니다 (기기 내 브라우저 처리)"`, `"기기 환경에 따라 처리 시간이 달라질 수 있습니다"`로 교정
+  - **모바일 저장 폴백 & 공식 출처 슬롯**: iOS Safari·카카오톡 등 인앱 브라우저용 길게 눌러 저장하기/외부 브라우저 열기 폴백(`MobileSaveFallback.tsx`)을 주요 5개 도구에 적용, 규격표에 `공식 출처: [공식 출처 확인 필요]` · `최종 확인일: [확인 필요]` 슬롯 추가
+- **변경된 주요 파일**
+  - `components/wizard/MobileSaveFallback.tsx`, `components/wizard/WizardBackgroundOption.tsx`, `components/passport/PassportPhotoMaker.tsx`, `components/privacy/PrivacyBlurEditor.tsx`, `components/privacy/PrivacyPageShell.tsx`, `components/background/BackgroundEditor.tsx`, `components/wizard/SinglePhotoWizard.tsx`, `components/wizard/EnSinglePhotoWizard.tsx`, `components/layout/Header.tsx`, `components/layout/Footer.tsx`, `components/home/HomeDirectory.tsx`, `components/home/EnHomeDirectory.tsx`, `components/home/ZhHomeDirectory.tsx`, `components/seo/PresetSeoGuide.tsx`, `components/seo/EnPresetSeoGuide.tsx`, `app/page.tsx`, `app/zh/page.tsx`, `app/passport-photo/page.tsx`, `app/en/passport-photo/page.tsx`, `app/remove-background/page.tsx`, `app/[slug]/page.tsx`, `app/en/[slug]/page.tsx`, `CHANGELOG.md`
+
+---
+
 ## `v2.2-lemon-squeezy-policies` — 2026-12-31 (LemonSqueezy 심사 대비 정책 페이지 3종 구축 및 죽은 SNS 링크 전수 점검)
 
 - **디자인·UI 변경점**
