@@ -43,7 +43,7 @@ export default function EnTermsPage() {
           Terms of Service
         </h1>
         <p className="mt-2 text-sm text-[#6B7280]">
-          Last updated: December 25, 2026
+          Last updated: December 30, 2026
         </p>
 
         <div className="mt-8 space-y-8 text-base leading-relaxed">
@@ -61,11 +61,12 @@ export default function EnTermsPage() {
               2. Nature of the Service
             </h2>
             <p className="mt-2 text-[#6B7280]">
-              FitMyPix is a free client-side web utility designed to help you
-              format your own images to target pixel dimensions, KB file sizes,
-              JPG format, and 300 DPI metadata. All processing takes place
-              locally inside your web browser without uploading files to our
-              servers.
+              FitMyPix is a client-side web utility designed to format images to
+              target pixel dimensions, KB limits, JPG format, and 300 DPI
+              metadata, as well as perform on-device AI background removal,
+              passport photo formatting, face blurring, and ID redaction. All
+              processing runs 100% locally inside your web browser with zero
+              server uploads.
             </p>
           </section>
 
@@ -84,14 +85,37 @@ export default function EnTermsPage() {
             </p>
           </section>
 
+          {/* [검토 필요] Review paid plan checkout & Merchant of Record clause before enabling LemonSqueezy products */}
           <section>
             <h2 className="text-lg font-bold text-[#111827]">
-              4. User Responsibility &amp; Contact
+              4. Paid Products &amp; Refunds
+            </h2>
+            <p className="mt-2 text-[#6B7280]">
+              Core FitMyPix tools are free to use. Any future paid digital plans
+              or licenses are processed by LemonSqueezy as Merchant of Record.
+              Refund eligibility and procedures are governed by our{" "}
+              <Link
+                href="/en/refund"
+                className="font-semibold text-[#3B6EF6] underline underline-offset-2 hover:text-[#2554D6]"
+              >
+                Refund Policy
+              </Link>
+              .
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-bold text-[#111827]">
+              5. Open-Source Licenses, User Responsibility &amp; Contact
             </h2>
             <p className="mt-2 text-[#6B7280]">
               You agree to process only images that you have the lawful right to
               use. All site source code, design assets, and written guides
-              belong to FitMyPix. For questions regarding these terms, contact{" "}
+              belong to FitMyPix. On-device AI features use commercially
+              permissive open-source models: Google MediaPipe FaceDetector
+              (Apache 2.0), Tesseract.js (Apache 2.0), MODNet (Apache 2.0), and
+              ONNX Runtime Web (MIT). For questions regarding these terms,
+              contact{" "}
               <a
                 href="mailto:contact@fitmypix.com"
                 className="font-semibold text-[#3B6EF6] underline underline-offset-2 hover:text-[#2554D6]"

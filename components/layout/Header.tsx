@@ -130,6 +130,7 @@ export function Header() {
         slug === "about" ||
         slug === "privacy" ||
         slug === "terms" ||
+        slug === "refund" ||
         slug === "face-blur" ||
         slug === "id-masking" ||
         slug === "passport-photo" ||
@@ -151,6 +152,7 @@ export function Header() {
         enSlug === "about" ||
         enSlug === "privacy" ||
         enSlug === "terms" ||
+        enSlug === "refund" ||
         enSlug === "face-blur" ||
         enSlug === "id-masking" ||
         enSlug === "passport-photo" ||

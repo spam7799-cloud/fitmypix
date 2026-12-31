@@ -48,7 +48,7 @@ export default function EnPrivacyPage() {
           Privacy Policy
         </h1>
         <p className="mt-2 text-sm text-[#6B7280]">
-          Last updated: December 25, 2026
+          Last updated: December 30, 2026
         </p>
 
         <div className="mt-8 space-y-8 text-base leading-relaxed">
@@ -69,19 +69,45 @@ export default function EnPrivacyPage() {
 
           <section>
             <h2 className="text-lg font-bold text-[#111827]">
-              2. Temporary Browser Memory &amp; Object URLs
+              2. Temporary Browser Memory, EXIF Stripping &amp; Model Cache
             </h2>
             <p className="mt-2 text-[#6B7280]">
               Temporary preview URLs (Object URLs) created locally during image
               conversion are automatically revoked from your device memory as
               soon as you choose another photo, reset the tool, or close the
-              browser tab.
+              browser tab. Exported images are re-encoded via HTML5 Canvas,
+              automatically stripping hidden GPS coordinates and EXIF camera
+              metadata. Public open-source AI model weights may be cached in
+              your browser Cache API for faster repeat visits, while your photos
+              are never stored or uploaded.
+            </p>
+          </section>
+
+          {/* [검토 필요] Review LemonSqueezy payment processor data handling disclosure before launching paid tiers */}
+          <section>
+            <h2 className="text-lg font-bold text-[#111827]">
+              3. Payment Processing &amp; Open-Source Model Licenses
+            </h2>
+            <p className="mt-2 text-[#6B7280]">
+              If you purchase a paid digital plan or license, payment
+              processing, tax compliance, and receipts are handled directly by
+              LemonSqueezy as Merchant of Record. FitMyPix does not collect or
+              store your credit card details. See our{" "}
+              <Link
+                href="/en/refund"
+                className="font-semibold text-[#3B6EF6] underline underline-offset-2 hover:text-[#2554D6]"
+              >
+                Refund Policy
+              </Link>{" "}
+              for billing and refund details. Local AI tools use Google
+              MediaPipe FaceDetector (Apache 2.0), Tesseract.js (Apache 2.0),
+              MODNet (Apache 2.0), and ONNX Runtime Web (MIT).
             </p>
           </section>
 
           <section>
             <h2 className="text-lg font-bold text-[#111827]">
-              3. Advertising &amp; Analytics Cookies
+              4. Advertising &amp; Analytics Cookies
             </h2>
             <p className="mt-2 text-[#6B7280]">
               To keep FitMyPix free without paywalls or watermarks, third-party
@@ -96,7 +122,7 @@ export default function EnPrivacyPage() {
 
           <section>
             <h2 className="text-lg font-bold text-[#111827]">
-              4. Policy Updates &amp; Contact
+              5. Policy Updates &amp; Contact
             </h2>
             <p className="mt-2 text-[#6B7280]">
               We may update this Privacy Policy to reflect legal or operational

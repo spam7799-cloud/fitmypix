@@ -40,7 +40,7 @@ export default function TermsPage() {
         <h1 className="text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
           이용약관
         </h1>
-        <p className="mt-2 text-sm text-[#6B7280]">최종 수정일: 2026년 12월 13일</p>
+        <p className="mt-2 text-sm text-[#6B7280]">최종 수정일: 2026년 12월 30일</p>
 
         <div className="mt-8 space-y-8 text-base leading-relaxed">
           <section>
@@ -55,8 +55,10 @@ export default function TermsPage() {
             <h2 className="text-lg font-bold text-[#111827]">2. 서비스의 성격</h2>
             <p className="mt-2 text-[#6B7280]">
               FitMyPix는 사용자가 보유한 이미지의 픽셀 크기, 용량(KB), 파일 형식(JPG),
-              DPI 메타데이터를 제출처 권장 규격에 맞게 정리할 수 있도록 돕는 무료 웹
-              도구입니다. 모든 파일 변환은 사용자 기기의 브라우저 내에서 로컬로 수행됩니다.
+              DPI 메타데이터 맞춤과 로컬 AI 기반 배경 제거·여권사진 화이트 배경·얼굴
+              모자이크·신분증 마스킹 기능을 제공하는 웹 도구입니다. 모든 이미지 변환과
+              AI 추론은 사용자 기기의 브라우저 내에서 100% 로컬로 수행되며 외부 서버로
+              사진이 전송되지 않습니다(서버 전송 0%).
             </p>
           </section>
 
@@ -80,6 +82,46 @@ export default function TermsPage() {
               사용자는 적법하게 이용 권한을 보유한 이미지 파일에 한해 본 서비스를 이용해야
               합니다. 서비스의 소스코드, 디자인, 문서 콘텐츠에 대한 권리는 FitMyPix에
               귀속됩니다.
+            </p>
+          </section>
+
+          {/* [검토 필요] 유료 상품 도입 시 LemonSqueezy 결제 대행 및 환불정책 연결 조항 최종 검토 필요 */}
+          <section>
+            <h2 className="text-lg font-bold text-[#111827]">
+              5. 유료 상품 결제 및 환불
+            </h2>
+            <p className="mt-2 text-[#6B7280]">
+              FitMyPix의 핵심 기능은 무료로 제공되며, 추후 유료 디지털 플랜 또는
+              라이선스를 구매하는 경우 결제는 공식 판매 대행사(Merchant of Record)인
+              LemonSqueezy를 통해 처리됩니다. 환불 기준과 절차는 별도의{" "}
+              <Link
+                href="/refund"
+                className="font-semibold text-[#3B6EF6] underline underline-offset-2 hover:text-[#2554D6]"
+              >
+                환불정책
+              </Link>
+              을 따릅니다.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-bold text-[#111827]">
+              6. 오픈소스 모델 라이선스 및 문의
+            </h2>
+            <p className="mt-2 text-[#6B7280]">
+              본 서비스의 로컬 AI 기능은 상업적 이용이 허용된 오픈소스 모델인 Google
+              MediaPipe FaceDetector(Apache 2.0), Tesseract.js(Apache 2.0),
+              MODNet(Apache 2.0), ONNX Runtime Web(MIT)을 사용합니다. 약관 및 서비스
+              이용 문의는 아래 공식 이메일로 연락해 주세요.
+            </p>
+            <p className="mt-3 text-sm font-semibold text-[#111827]">
+              공식 문의 이메일:{" "}
+              <a
+                href="mailto:contact@fitmypix.com"
+                className="text-[#3B6EF6] underline underline-offset-2 hover:text-[#2554D6]"
+              >
+                contact@fitmypix.com
+              </a>
             </p>
           </section>
         </div>
