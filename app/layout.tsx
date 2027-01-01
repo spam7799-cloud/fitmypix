@@ -23,8 +23,11 @@ export const metadata: Metadata = {
     ],
   },
   verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
     other: {
-      "naver-site-verification": "9e66f68a42b7eb021cb6e0275c2e2e9511e6a474",
+      "naver-site-verification":
+        process.env.NAVER_SITE_VERIFICATION ||
+        "9e66f68a42b7eb021cb6e0275c2e2e9511e6a474",
     },
   },
 };

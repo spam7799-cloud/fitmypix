@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "monitor": "node scripts/site-monitor.mjs"
+    "monitor": "node scripts/site-monitor.mjs",
+    "analytics": "node scripts/cf-analytics.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.5.0",

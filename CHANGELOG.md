@@ -5,6 +5,19 @@
 
 ---
 
+## `fix/policy-audit` — 2027-01-02 (신규 웹서비스 정책 감사 WARN 3건 일괄 보완)
+
+- **디자인·UI 변경점**
+  - 화면·디자인·레이아웃 변경 없음 (기존 `v2.3` UI 및 First Load JS 경량 구조 그대로 유지)
+- **기능·SEO·운영 보안 변경점**
+  - **독립 분석 환경 & `.env.example` 신설**: 최소 권한 Cloudflare 읽기 전용 토큰 안내 템플릿(`.env.example`)과 프로젝트 자체 `.env`만 참조하는 `scripts/cf-analytics.mjs` 및 `npm run analytics` 스크립트 추가
+  - **검색엔진 소유 확인 환경변수 통일**: `app/layout.tsx`의 `NAVER_SITE_VERIFICATION`을 환경변수 우선 + 기존 인증 코드 안전 폴백으로 전환하고, `GOOGLE_SITE_VERIFICATION` 조건부 자동 출력 추가
+  - **프리뷰 도메인 색인 방어**: Cloudflare Pages 배포 환경에 맞춰 `public/_headers`에 `https://*.pages.dev/*` 대상 `X-Robots-Tag: noindex, nofollow` 헤더 추가
+- **변경된 주요 파일**
+  - `.env.example`, `scripts/cf-analytics.mjs`, `package.json`, `app/layout.tsx`, `public/_headers`, `CHANGELOG.md`
+
+---
+
 ## `v2.3-compliance-v2` — 2026-12-31 (규정 준수 · 신뢰 문구 교정 · 가리기 안전성 · 홈/메뉴 UX · 모바일 저장 폴백 개편)
 
 - **디자인·UI 변경점**
